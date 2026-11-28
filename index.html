@@ -344,6 +344,13 @@
   .slot b.sn{font-family:"Bricolage Grotesque",sans-serif;font-size:.95rem}
   .slot label.flabel{margin-top:10px}
   .slot label.flabel:first-of-type{margin-top:6px}
+  .slot .mv-head{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:12px 0 2px}
+  .slot .mv-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  @media (max-width:420px){.slot .mv-grid{grid-template-columns:1fr}}
+  .slot .mv-grid label.flabel{margin-top:8px}
+  .slot select.ft-mvsel{width:100%}
+  .slot select.ft-mvsel:disabled{opacity:.55}
+  .slot .mv-note{font-size:.8rem;color:var(--ink2);margin:8px 0 0}
   .quick-picks{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   .qp{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.8rem;border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
   .qp:hover{border-color:var(--teal);color:var(--teal)}
@@ -2124,7 +2131,8 @@
       <!-- ======== FULL TEAM ======== -->
       <div id="opt-team" class="opt-panel" role="tabpanel" aria-labelledby="otab-team">
         <div class="gen" id="teamFull">
-          <p style="margin:0 0 6px;font-size:.94rem">Type your six Pokémon and their moves (comma-separated, up to 4 each). Leave a slot empty if your team is smaller — the check runs on what you give it, and says so. Moves decide your offensive coverage, so type them properly: <span class="mono" style="font-size:.85rem">Earthquake, Dragon Claw, …</span></p>
+          <p style="margin:0 0 6px;font-size:.94rem">Pick your six Pokémon, then pick each one's moves from the dropdowns — <strong>Moves · Slot 1–4</strong> under each Pokémon. Each dropdown lists <strong>only the moves that Pokémon is verified to be able to learn in PokeMMO</strong> (level-up, TM/HM, tutor and egg moves it can legally have), so an illegal move can't be entered at all; the options change when the Pokémon changes, and a move already picked in one slot can't be picked again in another. Leave a slot empty if your team is smaller — the check runs on what you give it, and says so. Moves decide your offensive coverage, so fill in all four where you can.</p>
+          <p style="margin:0 0 6px;font-size:.88rem;color:var(--ink2)">Learnset source: PikaMMO per-species learnsets as baked into this guide's PikaMMO-checked build dataset, plus hand-confirmed PikaMMO additions — not PokeAPI Gen 5 alone, which falsely flags legal PokeMMO moves (Shell Smash Cloyster, Flare Blitz Flareon, Slack Off Hippowdon…) as illegal. Where a species' full learnset hasn't been verified for PokeMMO, its dropdown shows <strong>only its verified legal moves</strong> and the slot says so, rather than risking an illegal pick.</p>
           <div class="slot-grid" id="opt-slots"></div>
           <div class="gen-actions">
             <button type="button" class="gen-go" id="opt-team-go">Analyze my team →</button>
@@ -3046,15 +3054,61 @@ var MOVE_TYPES={
 "dragon dance":"Dragon","swords dance":"Normal","calm mind":"Psychic","bulk up":"Fighting","quiver dance":"Bug","shell smash":"Normal","curse":"Ghost","nasty plot":"Dark",
 "tail wind":"Flying","tailwind":"Flying","thunder wave":"Electric","icy wind ":"Ice",
 "stealth rock":"Rock","spikes":"Ground","toxic spikes":"Poison","rapid spin":"Normal","defog":"Flying",
-"spore":"Grass","sleep powder":"Grass","stun spore":"Grass","hypnosis":"Psychic","toxic":"Poison","will-o-wisp":"Fire","encore":"Normal","taunt":"Dark","leech seed":"Grass","substitute":"Normal","roost":"Flying","recover":"Normal","rest":"Psychic","synthesis":"Grass","moonlight":"Fairy","slack off":"Normal","soft-boiled":"Normal","wide guard":"Normal","sunny day":"Fire","rain dance":"Water","false swipe":"Normal","sweet scent":"Normal","soak":"Water","sketch":"Normal"
+"spore":"Grass","sleep powder":"Grass","stun spore":"Grass","hypnosis":"Psychic","toxic":"Poison","will-o-wisp":"Fire","encore":"Normal","taunt":"Dark","leech seed":"Grass","substitute":"Normal","roost":"Flying","recover":"Normal","rest":"Psychic","synthesis":"Grass","moonlight":"Fairy","slack off":"Normal","soft-boiled":"Normal","wide guard":"Normal","sunny day":"Fire","rain dance":"Water","false swipe":"Normal","sweet scent":"Normal","soak":"Water","sketch":"Normal",
+"icicle spear":"Ice","agility":"Psychic","air cutter":"Flying","attack order":"Bug","aurora beam":"Ice","avalanche":"Ice","baton pass":"Normal","bind":"Normal","bite":"Dark","blaze kick":"Fire","bolt strike":"Electric","bone club":"Ground","bounce":"Flying","bug bite":"Bug","bulldoze":"Ground","charge":"Electric","charge beam":"Electric","confuse ray":"Ghost","confusion":"Psychic","counter":"Fighting","crabhammer":"Water","cross chop":"Fighting","cross poison":"Poison","cut":"Normal","destiny bond":"Ghost","dragon breath":"Dragon","dragon rage":"Dragon","dragon tail":"Dragon","drill peck":"Flying","dynamic punch":"Fighting","echoed voice":"Normal","electroweb":"Electric","endeavor":"Normal","fake out":"Normal","flail":"Normal","flame charge":"Fire","focus punch":"Fighting","frost breath":"Ice","future sight":"Psychic","gear grind":"Steel","glare":"Normal","grass knot":"Grass","grass whistle":"Grass","growth":"Normal","gust":"Flying","harden":"Normal","haze":"Ice","head charge":"Normal","headbutt":"Normal","heal bell":"Normal","heart stamp":"Psychic","heat crash":"Fire","hex":"Ghost","hidden power":"Normal","hidden power ice":"Ice","high jump kick":"Fighting","ice punch":"Ice","incinerate":"Fire","iron defense":"Steel","jump kick":"Fighting","knock off":"Dark","lava plume":"Fire","leaf storm":"Grass","leech life":"Bug","magnet rise":"Electric","magnitude":"Ground","mean look":"Normal","metal claw":"Steel","mirror coat":"Psychic","morning sun":"Normal","mud slap":"Ground","muddy water":"Water","natural gift":"Normal","needle arm":"Grass","ominous wind":"Ghost","payback":"Dark","pluck":"Flying","poison fang":"Poison","poison sting":"Poison","poison tail":"Poison","pound":"Normal","powder snow":"Ice","protect":"Normal","psybeam":"Psychic","psycho cut":"Psychic","psywave":"Psychic","pursuit":"Dark","razor leaf":"Grass","razor shell":"Water","reversal":"Fighting","roar":"Normal","rock blast":"Rock","rock climb":"Normal","rock polish":"Rock","rock smash":"Fighting","rock tomb":"Rock","rock wrecker":"Rock","round":"Normal","sacred fire":"Fire","safeguard":"Normal","scald":"Water","seismic toss":"Fighting","shadow force":"Ghost","shadow punch":"Ghost","shadow sneak":"Ghost","silver wind":"Bug","sing":"Normal","sky uppercut":"Fighting","slash":"Normal","sleep talk":"Normal","smack down":"Rock","snore":"Normal","spark":"Electric","splash":"Normal","steamroller":"Bug","strength":"Normal","string shot":"Bug","struggle bug":"Bug","super fang":"Normal","swift":"Normal","synchronoise":"Psychic","tackle":"Normal","take down":"Normal","thunder fang":"Electric","thunder shock":"Electric","transform":"Normal","trump card":"Normal","twister":"Dragon","u turn":"Bug","vacuum wave":"Fighting","vine whip":"Grass","volt tackle":"Electric","water pulse":"Water","whirlwind":"Normal","will o wisp":"Fire","wish":"Normal","wring out":"Normal","x scissor":"Bug","yawn":"Normal"
 };
-var PHYS_MOVES=["waterfall","aqua jet","aqua tail","flame wheel","shadow claw","night slash","crunch","sucker punch","poison jab","gunk shot","close combat","mach punch","hammer arm","superpower","low kick","drain punch","brick break","thunder punch","thunderpunch","wild charge","icicle crash","ice shard","ice fang","zen headbutt","earthquake","drill run","dragon claw","outrage","flare blitz","fire punch","fire fang","megahorn","x-scissor","u-turn","rock slide","stone edge","head smash","iron head","meteor mash","bullet punch","gyro ball","heavy slam","brave bird","aerial ace","acrobatics","fly","seed bomb","leaf blade","power whip","wood hammer","body slam","return","facade","explosion","quick attack","extreme speed","play rough","false swipe","rapid spin"];
-var SPEC_MOVES=["surf","water spout","hydro pump","shadow ball","dark pulse","sludge bomb","sludge wave","weather ball","focus blast","aura sphere","thunderbolt","volt switch","discharge","thunder","ice beam","blizzard","freeze-dry","icy wind","psychic","psyshock","extrasensory","earth power","dragon pulse","draco meteor","eruption","flamethrower","fire blast","fiery dance","overheat","heat wave","bug buzz","signal beam","ancient power","power gem","flash cannon","air slash","hurricane","giga drain","energy ball","solar beam","hyper voice","tri attack","dazzling gleam","moonblast"];
+var PHYS_MOVES=["waterfall","aqua jet","aqua tail","flame wheel","shadow claw","night slash","crunch","sucker punch","poison jab","gunk shot","close combat","mach punch","hammer arm","superpower","low kick","drain punch","brick break","thunder punch","thunderpunch","wild charge","icicle crash","ice shard","ice fang","zen headbutt","earthquake","drill run","dragon claw","outrage","flare blitz","fire punch","fire fang","megahorn","x-scissor","u-turn","u turn","rock slide","stone edge","head smash","iron head","meteor mash","bullet punch","gyro ball","heavy slam","brave bird","aerial ace","acrobatics","fly","seed bomb","leaf blade","power whip","wood hammer","body slam","return","facade","explosion","quick attack","extreme speed","play rough","false swipe","rapid spin","attack order","avalanche","bind","bite","blaze kick","bolt strike","bone club","bounce","bug bite","bulldoze","counter","crabhammer","cross chop","cross poison","cut","dragon tail","drill peck","dynamic punch","endeavor","fake out","flail","flame charge","focus punch","foul play","gear grind","head charge","headbutt","heart stamp","heat crash","high jump kick","ice punch","icicle spear","jump kick","knock off","leech life","magnitude","metal claw","natural gift","needle arm","payback","pluck","poison fang","poison sting","poison tail","pound","psycho cut","pursuit","razor leaf","razor shell","reversal","rock blast","rock climb","rock smash","rock tomb","rock wrecker","sacred fire","seismic toss","shadow force","shadow punch","shadow sneak","sky uppercut","slash","smack down","spark","steamroller","steel wing","strength","super fang","tackle","take down","thunder fang","vine whip","volt tackle","wring out","x scissor"];
+var SPEC_MOVES=["surf","water spout","hydro pump","shadow ball","dark pulse","sludge bomb","sludge wave","weather ball","focus blast","aura sphere","thunderbolt","volt switch","discharge","thunder","ice beam","blizzard","freeze-dry","icy wind","psychic","psyshock","extrasensory","earth power","dragon pulse","draco meteor","eruption","flamethrower","fire blast","fiery dance","overheat","heat wave","bug buzz","signal beam","ancient power","power gem","flash cannon","air slash","hurricane","giga drain","energy ball","solar beam","hyper voice","tri attack","dazzling gleam","moonblast","air cutter","aurora beam","charge beam","confusion","dragon breath","dragon rage","echoed voice","electroweb","frost breath","future sight","grass knot","gust","hex","hidden power","hidden power ice","incinerate","lava plume","leaf storm","mirror coat","mud slap","muddy water","night daze","ominous wind","psybeam","psywave","round","scald","silver wind","snore","struggle bug","swift","synchronoise","thunder shock","trump card","twister","vacuum wave","water pulse"];
 var SETUP_MOVES=["dragon dance","swords dance","calm mind","bulk up","quiver dance","shell smash","curse","nasty plot"];
-var PRIORITY_MOVES=["mach punch","ice shard","aqua jet","bullet punch","extreme speed","sucker punch","quick attack","shadow sneak","fake out"];
-var STATUS_MOVES=["spore","sleep powder","thunder wave","toxic","will-o-wisp","stun spore","hypnosis","encore","taunt","leech seed"];
-var SPEEDCTL_MOVES=["tailwind","tail wind","thunder wave","icy wind","electroweb"];
-var RECOVERY_MOVES=["roost","recover","rest","leech seed","giga drain","drain punch","synthesis","moonlight","slack off","soft-boiled"];
+var PRIORITY_MOVES=["mach punch","ice shard","aqua jet","bullet punch","extreme speed","sucker punch","quick attack","shadow sneak","fake out","vacuum wave"];
+var STATUS_MOVES=["spore","sleep powder","thunder wave","toxic","will-o-wisp","will o wisp","stun spore","hypnosis","encore","taunt","leech seed","glare","grass whistle","sing","yawn","confuse ray"];
+var SPEEDCTL_MOVES=["tailwind","tail wind","thunder wave","icy wind","electroweb","bulldoze","rock tomb"];
+var RECOVERY_MOVES=["roost","recover","rest","leech seed","giga drain","drain punch","synthesis","moonlight","slack off","soft-boiled","morning sun","wish"];
+/* ---- verified PokeMMO learnsets for the Full Team dropdowns ----
+   A species' dropdown lists ONLY moves verified legal for it in PokeMMO:
+   every move in its PikaMMO-checked builds in the dataset below (all five
+   jobs), plus the hand-confirmed PikaMMO additions in LEARNSET_EXTRA.
+   PokeAPI Gen 5 learnsets are deliberately NOT used on their own — they
+   falsely flag legal PokeMMO moves as illegal (Shell Smash / Icicle Spear
+   Cloyster, Flare Blitz / Superpower Flareon, Slack Off Hippowdon and
+   Slowking, Head Smash Aggron, Brave Bird / Sucker Punch Honchkrow,
+   Close Combat / Crunch Ursaring, Sucker Punch Slaking, Hypnosis
+   Ninetales, Hydro Pump Politoed, Leech Seed Meganium — all legal in
+   PokeMMO, all covered here). Where a species' full in-game learnset has
+   not been verified, the dropdown shows only its verified moves and the
+   slot says so, rather than listing a move it cannot legally have. */
+var LEARNSET_EXTRA={
+"cloyster":["Shell Smash","Icicle Spear"],
+"flareon":["Flare Blitz","Superpower"],
+"hippowdon":["Slack Off"],
+"slowking":["Slack Off"],
+"aggron":["Head Smash"],
+"honchkrow":["Brave Bird","Sucker Punch"],
+"ursaring":["Close Combat","Crunch"],
+"slaking":["Sucker Punch"],
+"ninetales":["Hypnosis"],
+"politoed":["Hydro Pump"],
+"meganium":["Leech Seed"]
+};
+function learnsetKeyFor(raw){
+  var k=normName(raw); if(!k)return null;
+  if(BUILDS[k]||NO_BUILD[k])return k;
+  var sq=squashName(raw); if(!sq)return null;
+  var found=null;
+  Object.keys(BUILDS).concat(Object.keys(NO_BUILD)).forEach(function(key){if(!found&&squashName(key)===sq)found=key;});
+  return found;
+}
+function learnsetFor(raw){
+  var key=learnsetKeyFor(raw); if(!key)return null;
+  if(NO_BUILD[key])return{key:key,moves:[],nobuild:true};
+  var e=BUILDS[key]; if(!e)return{key:key,moves:[],nobuild:false};
+  var seen={},out=[];
+  function add(mv){var n=normName(mv);if(n&&!seen[n]){seen[n]=true;out.push(mv);}}
+  Object.keys(e.builds||{}).forEach(function(j){var b=e.builds[j];if(b&&b.moves)b.moves.forEach(add);});
+  (LEARNSET_EXTRA[key]||[]).forEach(add);
+  out.sort(function(a,b){return a<b?-1:a>b?1:0;});
+  return{key:key,moves:out,nobuild:false};
+}
 function B(nature,ability,item,evs,ivs,moves,role,notes){return{nature:nature,ability:ability,item:item,evs:evs,ivs:ivs,moves:moves,role:role,notes:notes};}
 var BUILD_TYPES={story:"Story / PvE",pvp:"PvP",rerun:"Gym Rerun",catching:"Catching",boss:"Boss Rebattle"};
 var BUILDS={
@@ -6314,7 +6368,81 @@ function allSpeciesNames(){
   var dexCount=document.getElementById("opt-dex-count");
   if(dexCount)dexCount.textContent=String(allSpeciesNames().length);
   var host=document.getElementById("opt-slots");
-  if(host){for(var i=1;i<=6;i++){var d=document.createElement("div");d.className="slot";d.innerHTML='<b class="sn">Slot '+i+'</b><label class="flabel" for="ft-sp-'+i+'">Pokémon</label><input type="text" id="ft-sp-'+i+'" class="ft-species" list="opt-species-list" placeholder="Species…" autocomplete="off" /><label class="flabel" for="ft-mv-'+i+'">Its moves — comma-separated</label><input type="text" id="ft-mv-'+i+'" class="ft-moves" placeholder="e.g. Earthquake, Dragon Claw, Swords Dance" autocomplete="off" />';host.appendChild(d);}}
+  if(host){for(var i=1;i<=6;i++){var d=document.createElement("div");d.className="slot";d.innerHTML='<b class="sn">Slot '+i+'</b><label class="flabel" for="ft-sp-'+i+'">Pokémon</label><input type="text" id="ft-sp-'+i+'" class="ft-species" list="opt-species-list" placeholder="Species…" autocomplete="off" /><p class="mv-head" id="ft-mvh-'+i+'">Moves</p><div class="mv-grid" role="group" aria-labelledby="ft-mvh-'+i+'">'
+    +[1,2,3,4].map(function(s){return '<div><label class="flabel" for="ft-mv-'+i+'-'+s+'">Slot '+s+'</label><select id="ft-mv-'+i+'-'+s+'" class="ft-mvsel" data-slot="'+i+'" data-mvslot="'+s+'" disabled><option value="">— pick a Pokémon first —</option></select></div>';}).join("")
+    +'</div><p class="mv-note" id="ft-mvnote-'+i+'">Pick a Pokémon and its four move dropdowns fill with only the moves it can legally learn in PokeMMO.</p>';host.appendChild(d);}}
+  /* Full Team move dropdowns: options come only from the species' verified
+     PokeMMO learnset (learnsetFor), refresh when the species changes, keep
+     still-legal picks across a species change, and a move already picked in
+     one slot is disabled in the other three so it can't be picked twice. */
+  function ftSelects(i){return [1,2,3,4].map(function(s){return document.getElementById("ft-mv-"+i+"-"+s);});}
+  var ftMemory={};
+  function ftRefreshMoves(i,keep){
+    var spEl=document.getElementById("ft-sp-"+i);
+    var note=document.getElementById("ft-mvnote-"+i);
+    var sels=ftSelects(i);
+    /* remember current picks so retyping a species name keystroke by
+       keystroke doesn't wipe them before the new name resolves */
+    var domPicks=sels.map(function(s){return s?s.value:"";});
+    if(domPicks.some(Boolean))ftMemory[i]=domPicks;
+    if(keep&&!(spEl&&spEl.value.trim()))ftMemory[i]=null;
+    var prev=(keep?(ftMemory[i]||domPicks):["","","",""]).slice();
+    var raw=spEl?spEl.value.trim():"";
+    var ls=raw?learnsetFor(raw):null;
+    sels.forEach(function(sel,sx){
+      if(!sel)return;
+      if(!raw){sel.innerHTML='<option value="">— pick a Pokémon first —</option>';sel.disabled=true;sel.value="";return;}
+      if(!ls){sel.innerHTML='<option value="">— species not recognized —</option>';sel.disabled=true;sel.value="";return;}
+      if(ls.nobuild){sel.innerHTML='<option value="">— no verified moves —</option>';sel.disabled=true;sel.value="";return;}
+      if(!ls.moves.length){sel.innerHTML='<option value="">— no verified moves —</option>';sel.disabled=true;sel.value="";return;}
+      var pickedElsewhere={};
+      prev.forEach(function(v,ox){if(ox!==sx&&v)pickedElsewhere[normName(v)]=true;});
+      var html='<option value="">— none —</option>'+ls.moves.map(function(mv){
+        var dis=pickedElsewhere[normName(mv)]?" disabled":"";
+        return '<option value="'+esc(mv)+'"'+dis+'>'+esc(mv)+'</option>';
+      }).join("");
+      sel.innerHTML=html;
+      sel.disabled=false;
+      var pv=prev[sx];
+      sel.value=(pv&&ls.moves.some(function(mv){return normName(mv)===normName(pv);}))?ls.moves.filter(function(mv){return normName(mv)===normName(pv);})[0]:"";
+    });
+    if(note){
+      if(!raw)note.textContent="Pick a Pokémon and its four move dropdowns fill with only the moves it can legally learn in PokeMMO.";
+      else if(!ls)note.textContent="That species isn't in the Gen 1–5 selection — check the spelling; no moves can be offered for it.";
+      else if(ls.nobuild)note.textContent="No verified moves: this Pokémon can't be kept and played in PokeMMO, so it has no legal moveset to pick from.";
+      else if(!ls.moves.length)note.textContent="No verified moves for this Pokémon yet — nothing is listed rather than risk an illegal move.";
+      else note.textContent="Verified PokeMMO learnset — only moves verified legal for this Pokémon are listed (from its PikaMMO-checked builds plus confirmed PikaMMO additions). Its full in-game learnset may be larger; unverified moves are left out rather than risk an illegal pick.";
+    }
+    if(ls&&ls.moves&&ls.moves.length)ftMemory[i]=sels.map(function(s){return s?s.value:"";});
+  }
+  function ftGetMoves(i){
+    return ftSelects(i).map(function(s){return s?s.value:"";}).filter(Boolean);
+  }
+  function ftSetSlot(i,sp,movesArr){
+    var a=document.getElementById("ft-sp-"+i);if(a)a.value=sp;
+    ftRefreshMoves(i,false);
+    var sels=ftSelects(i);
+    (movesArr||[]).slice(0,4).forEach(function(mv,sx){
+      var sel=sels[sx];if(!sel||sel.disabled)return;
+      var match=null;
+      Array.prototype.forEach.call(sel.options,function(o){if(normName(o.value)===normName(mv))match=o.value;});
+      if(match)sel.value=match;
+    });
+    /* rebuild once more so picks already made are disabled in the other slots */
+    ftRefreshMoves(i,true);
+  }
+  window.__ftRefreshMoves=ftRefreshMoves;
+  window.__ftGetMoves=ftGetMoves;
+  window.__ftSetSlot=ftSetSlot;
+  for(var fi=1;fi<=6;fi++){
+    (function(i){
+      var spEl=document.getElementById("ft-sp-"+i);
+      if(spEl){spEl.addEventListener("change",function(){ftRefreshMoves(i,true);});spEl.addEventListener("input",function(){ftRefreshMoves(i,true);});}
+      ftSelects(i).forEach(function(sel){
+        if(sel)sel.addEventListener("change",function(){ftRefreshMoves(i,true);});
+      });
+    })(fi);
+  }
 })();
 /* ---- single build lookup ---- */
 var BUILD_ORDER=["story","pvp","rerun","catching","boss"];
@@ -6394,9 +6522,9 @@ function analyzeTeam(){
   var out=document.getElementById("opt-team-out");if(!out)return;
   var members=[],unknown=[],unknownMoves=[];
   for(var i=1;i<=6;i++){
-    var spEl=document.getElementById("ft-sp-"+i),mvEl=document.getElementById("ft-mv-"+i);
+    var spEl=document.getElementById("ft-sp-"+i);
     var sp=spEl?spEl.value.trim():""; if(!sp)continue;
-    var moves=mvEl?mvEl.value.split(",").map(function(x){return x.trim();}).filter(Boolean).slice(0,4):[];
+    var moves=window.__ftGetMoves?window.__ftGetMoves(i):[];
     var e=speciesEntry(sp);
     if(!e){unknown.push(sp);members.push({name:sp,types:null,moves:moves});continue;}
     moves.forEach(function(mv){if(!moveTypeOf(mv)&&SETUP_MOVES.indexOf(normName(mv))<0&&STATUS_MOVES.indexOf(normName(mv))<0&&RECOVERY_MOVES.indexOf(normName(mv))<0&&["substitute","sweet scent","stealth rock","rapid spin","defog","tailwind","wide guard","sunny day","rain dance","sketch","soak"].indexOf(normName(mv))<0)unknownMoves.push(mv+" ("+e.name+")");});
@@ -6706,7 +6834,7 @@ function swapFor(atk){
 }
 (function(){
   var go=document.getElementById("opt-team-go");if(go)go.addEventListener("click",analyzeTeam);
-  function setSlot(i,sp,mv){var a=document.getElementById("ft-sp-"+i),b=document.getElementById("ft-mv-"+i);if(a)a.value=sp;if(b)b.value=mv;}
+  function setSlot(i,sp,mv){var moves=mv?mv.split(",").map(function(x){return x.trim();}).filter(Boolean):[];if(window.__ftSetSlot)window.__ftSetSlot(i,sp,moves);}
   function clearAll(){for(var i=1;i<=6;i++)setSlot(i,"","");var o=document.getElementById("opt-team-out");if(o)o.innerHTML="";}
   var clr=document.getElementById("opt-team-clear");if(clr)clr.addEventListener("click",clearAll);
   var exK=document.getElementById("opt-team-ex-kanto");
