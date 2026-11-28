@@ -38,12 +38,66 @@
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
   .wrap{max-width:1180px;margin:0 auto;padding:0 18px 72px}
 
-  /* ---------- top bar ---------- */
-  .topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .topbar-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:.01em}
+  /* ---------- top bar + selection bar ---------- */
+  :root{--header-h:118px}
+  .topbar{position:sticky;top:0;z-index:60;background:color-mix(in srgb, var(--bg) 94%, transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:box-shadow .2s ease}
+  .topbar.is-scrolled{box-shadow:0 8px 24px rgba(28,36,48,.10)}
+  .scroll-progress{position:absolute;top:0;left:0;right:0;height:3px;background:transparent;z-index:2}
+  .scroll-progress span{display:block;height:100%;width:0%;background:var(--red);transition:width .08s linear}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:10px 18px 6px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.08rem;letter-spacing:.01em;white-space:nowrap}
   .ball{width:26px;height:26px;border-radius:50%;flex:none;background:linear-gradient(to bottom,var(--red) 0 46%,var(--ink) 46% 54%,var(--surface) 54% 100%);border:2px solid var(--ink);position:relative}
   .ball::after{content:"";position:absolute;inset:0;margin:auto;width:7px;height:7px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+  .now{display:flex;align-items:center;gap:8px;margin-left:8px;min-width:0;color:var(--ink2);font-size:.86rem}
+  .now-label{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+  .now strong{color:var(--ink);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);flex:none}
+  .top-actions{display:flex;gap:6px;margin-left:auto;flex:none}
+  .top-actions button{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:.84rem;border-radius:999px;padding:7px 13px;cursor:pointer;min-height:36px;white-space:nowrap}
+  .top-actions button:hover{border-color:var(--teal);color:var(--teal)}
+  .top-actions button.is-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .top-actions button.is-primary:hover{color:var(--bg);opacity:.92}
+  /* selection bar — segmented chapters, always fits, no sideways scroll */
+  .selection-bar{max-width:1180px;margin:0 auto;padding:2px 18px 10px}
+  .selection-in{display:flex;gap:6px}
+  .sel{flex:1 1 0;min-width:0;text-decoration:none;color:var(--ink2);display:flex;flex-direction:column;gap:6px;padding:2px 1px 0}
+  .sel-bar{display:block;height:4px;border-radius:999px;background:var(--line);overflow:hidden;position:relative}
+  .sel-bar::after{content:"";position:absolute;inset:0;background:var(--teal);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+  .sel-label{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.80rem;font-weight:700;line-height:1.15;text-align:center;white-space:nowrap}
+  .sel:hover{color:var(--ink)}
+  .sel:hover .sel-bar::after{transform:scaleX(.35)}
+  .sel.is-done{color:var(--ink2)}
+  .sel.is-done .sel-bar{background:color-mix(in srgb, var(--teal) 45%, var(--line))}
+  .sel.is-done .sel-bar::after{transform:scaleX(0)}
+  .sel.is-active{color:var(--ink)}
+  .sel.is-active .sel-label{font-weight:800}
+  .sel.is-active .sel-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);flex:none}
+  .sel.is-active .sel-bar{background:var(--line)}
+  .sel.is-active .sel-bar::after{transform:scaleX(1);background:var(--red)}
+  .sel:focus-visible,.top-actions button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .topbar.on-tool .selection-bar{display:none}
+  .topbar.on-tool{--header-h:64px}
+  @media (max-width:720px){
+    :root{--header-h:108px}
+    .now-label{display:none}
+    .now{margin-left:2px}
+    .now strong{font-size:.84rem}
+    .top-actions button{padding:7px 10px;font-size:.80rem}
+    .top-actions .hide-sm{display:none}
+    .selection-bar{padding:2px 10px 10px}
+    .selection-in{gap:4px}
+    .sel{padding:2px 0 0}
+    .sel-label{font-size:clamp(.56rem,2.6vw,.68rem);letter-spacing:-.02em;gap:3px}
+    .brand{font-size:1rem}
+  }
+  @media (max-width:420px){
+    .now{display:none}
+    .selection-bar{padding:2px 6px 10px}
+    .selection-in{gap:3px}
+    .sel-label{font-size:clamp(.54rem,2.55vw,.62rem)}
+    .sel.is-active .sel-label::before{display:none}
+  }
+  /* legacy topnav buttons (tool chrome etc.) */
   .topnav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
   .topnav a{color:var(--ink2);text-decoration:none;font-weight:700;font-size:.86rem;padding:9px 10px;border-radius:8px;min-height:36px;display:inline-flex;align-items:center}
   .topnav a:hover{background:var(--surface2);color:var(--ink)}
@@ -66,6 +120,20 @@
   .sec-head h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:800}
   .sec-head .tag{font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--red-ink);border:1.5px solid var(--red);border-radius:999px;padding:4px 10px}
   .sec-sub{color:var(--ink2);max-width:72ch;margin:4px 0 20px}
+
+  /* ---------- collapsible guide sections (accordion) ---------- */
+  .sec-collapsible .sec-head{align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);cursor:pointer}
+  .sec-collapsible .sec-head:hover{border-color:var(--teal)}
+  .sec-collapsible.is-collapsed{margin-top:16px}
+  .sec-collapsible.is-collapsed .sec-head{margin-bottom:0}
+  .sec-collapsible.is-collapsed .sec-body{display:none}
+  .sec-toggle{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .sec-toggle svg{width:18px;height:18px;flex:none;transition:transform .25s ease}
+  .sec-collapsible:not(.is-collapsed) .sec-toggle svg{transform:rotate(180deg)}
+  .sec-toggle:hover{border-color:var(--teal);color:var(--teal)}
+  .sec-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  @media (max-width:640px){ .sec-collapsible .sec-head{padding:12px 12px;gap:10px} .sec-collapsible .sec-head h2{font-size:1.35rem} }
+  @media print{ .sec-collapsible .sec-body{display:block!important} .sec-toggle{display:none} }
 
   .traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
   .trap{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:14px 16px}
@@ -160,7 +228,7 @@
   .gen-out:empty{display:none}
   .verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
   .verdict .price{background:var(--surface2)}
-  .anchor{scroll-margin-top:76px}
+  .anchor{scroll-margin-top:calc(var(--header-h) + 14px)}
   /* cap matrix stays a compact real table on phones instead of scrolling */
   @media (max-width:640px){
     .capmatrix{overflow:visible!important}
@@ -189,7 +257,7 @@
   .ev-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;font-weight:700;color:var(--ink2);margin-top:8px}
 
   /* ---------- main view tabs (guide / tools) ---------- */
-  .main-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 4px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .main-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:24px 0 4px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
   .mtab{flex:1 1 170px;appearance:none;border:1.5px solid transparent;background:transparent;color:var(--ink2);font:inherit;font-weight:800;font-size:1rem;border-radius:10px;padding:12px 16px;cursor:pointer;min-height:48px}
   .mtab small{display:block;font-weight:600;font-size:.74rem;color:inherit;opacity:.75}
   .mtab:hover{color:var(--ink);background:var(--surface2)}
@@ -281,21 +349,27 @@
 </style>
 </head>
 <body>
-<header class="topbar">
+<header class="topbar" id="topbar">
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
   <div class="topbar-in">
     <div class="brand"><span class="ball" aria-hidden="true"></span>PokeMMO Guide</div>
-    <nav class="topnav" aria-label="Sections">
-      <a href="#traps">Traps first</a>
-      <a href="#regions">Regions &amp; strongest teams</a>
-      <a href="#systems">Mechanics</a>
-      <a href="#updates">Monthly Updates</a>
-      <button type="button" data-open-view="view-ev-tool">EV Training</button>
-      <a href="#breeding">Breeding — 6×31</a>
-      <a href="#money">Money &amp; GTL</a>
-      <a href="#postgame">Post Game</a>
-      <button type="button" data-open-view="view-tools">Tools — Breeding, GTL &amp; Team</button>
-    </nav>
+    <div class="now" aria-live="polite"><span class="now-dot" aria-hidden="true"></span><span class="now-label">You&rsquo;re in</span><strong id="nowSection">Top of guide</strong></div>
+    <div class="top-actions">
+      <button type="button" data-open-view="view-ev-tool" class="hide-sm">EV Training</button>
+      <button type="button" data-open-view="view-tools" class="is-primary">Tools</button>
+    </div>
   </div>
+  <nav class="selection-bar" aria-label="Guide sections">
+    <div class="selection-in" id="selectionBar">
+      <a class="sel" href="#traps" data-section="traps" data-label="Traps first"><span class="sel-bar" aria-hidden="true"></span><span class="sel-label">Traps</span></a>
+      <a class="sel" href="#updates" data-section="updates" data-label="Monthly Updates"><span class="sel-bar" aria-hidden="true"></span><span class="sel-label">Updates</span></a>
+      <a class="sel" href="#regions" data-section="regions" data-label="Regions &amp; strongest teams"><span class="sel-bar" aria-hidden="true"></span><span class="sel-label">Regions</span></a>
+      <a class="sel" href="#systems" data-section="systems" data-label="Mechanics"><span class="sel-bar" aria-hidden="true"></span><span class="sel-label">Mechanics</span></a>
+      <a class="sel" href="#breeding" data-section="breeding" data-label="Breeding — 6×31"><span class="sel-bar" aria-hidden="true"></span><span class="sel-label">Breeding</span></a>
+      <a class="sel" href="#money" data-section="money" data-label="Money &amp; GTL"><span class="sel-bar" aria-hidden="true"></span><span class="sel-label">Money</span></a>
+      <a class="sel" href="#postgame" data-section="postgame" data-label="Post Game"><span class="sel-bar" aria-hidden="true"></span><span class="sel-label">Post Game</span></a>
+    </div>
+  </nav>
 </header>
 
 <div class="wrap">
@@ -2098,7 +2172,7 @@ if(pcEx)pcEx.addEventListener("click",function(){
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-view]'), function(btn){
       btn.addEventListener('click', function(){ show(btn.getAttribute('data-open-view'), true); });
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.topnav a[href^="#"]'), function(a){
+    Array.prototype.forEach.call(document.querySelectorAll('.topnav a[href^="#"], .selection-bar a[href^="#"]'), function(a){
       a.addEventListener('click', function(){ show('view-guide', false); });
     });
     if(location.hash === '#tools' || location.hash === '#toolsPage') show('view-tools', false);
@@ -3408,6 +3482,155 @@ function swapFor(atk){
     analyzeTeam();
   });
 })();
+})();
+</script>
+<script>
+(function(){
+  var topbar=document.getElementById('topbar');
+  var bar=document.getElementById('scrollProgress');
+  var nowEl=document.getElementById('nowSection');
+  var wrapEl=document.querySelector('.wrap');
+  if(!topbar||!nowEl) return;
+  var ORDER=['traps','updates','regions','systems','breeding','money','postgame'];
+  var links={}, sections=[];
+  ORDER.forEach(function(id){
+    var link=document.querySelector('.sel[data-section="'+id+'"]');
+    var sec=document.getElementById(id);
+    if(link) links[id]=link;
+    if(sec) sections.push({id:id,el:sec,link:link});
+  });
+  var VIEW_LABELS={'view-guide':null,'view-ev-tool':'EV Training','view-tools':'Tools','view-breeding-tool':'Tools — Breeding Generator','view-gtl-tool':'Tools — GTL Price Checker','view-team-tool':'Tools — Team Optimizer'};
+  function activeViewId(){
+    var v=document.querySelector('.main-view.active');
+    return v ? v.id : 'view-guide';
+  }
+  function syncHeaderHeight(){
+    var h=topbar.offsetHeight||118;
+    document.documentElement.style.setProperty('--header-h', h+'px');
+  }
+  var ticking=false;
+  function update(){
+    ticking=false;
+    syncHeaderHeight();
+    var y=window.scrollY||window.pageYOffset||0;
+    topbar.classList.toggle('is-scrolled', y>8);
+    var doc=document.documentElement;
+    var max=Math.max(1,(doc.scrollHeight-window.innerHeight));
+    var pct=Math.min(100,Math.max(0,(y/max)*100));
+    if(bar) bar.style.width=pct.toFixed(1)+'%';
+    var viewId=activeViewId();
+    var isGuide=(viewId==='view-guide');
+    topbar.classList.toggle('on-tool', !isGuide);
+    if(!isGuide){
+      if(nowEl) nowEl.textContent=VIEW_LABELS[viewId]||'Tools';
+      sections.forEach(function(s){ if(s.link){s.link.classList.remove('is-active','is-done'); s.link.removeAttribute('aria-current');} });
+      syncHeaderHeight();
+      return;
+    }
+    var headerH=topbar.offsetHeight||118;
+    var pos=y+headerH+28;
+    var current=null, currentIdx=-1;
+    sections.forEach(function(s,i){
+      var top=s.el.getBoundingClientRect().top + y;
+      if(top<=pos){ current=s; currentIdx=i; }
+    });
+    if((window.innerHeight + y) >= (doc.scrollHeight-40) && sections.length){ current=sections[sections.length-1]; currentIdx=sections.length-1; }
+    sections.forEach(function(s,i){
+      if(!s.link) return;
+      var active=(current && s.id===current.id);
+      s.link.classList.toggle('is-active', !!active);
+      s.link.classList.toggle('is-done', currentIdx>=0 && i<currentIdx);
+      if(active) s.link.setAttribute('aria-current','location'); else s.link.removeAttribute('aria-current');
+    });
+    nowEl.textContent=current ? (current.link ? current.link.getAttribute('data-label') : current.id) : 'Top of guide';
+  }
+  function requestUpdate(){ if(!ticking){ ticking=true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', requestUpdate, {passive:true});
+  window.addEventListener('resize', requestUpdate);
+  document.addEventListener('click', function(){ setTimeout(requestUpdate, 60); setTimeout(requestUpdate, 350); });
+  if(wrapEl && window.MutationObserver){
+    new MutationObserver(requestUpdate).observe(wrapEl,{attributes:true,attributeFilter:['class']});
+  }
+  document.querySelectorAll('.main-view').forEach(function(v){
+    if(window.MutationObserver) new MutationObserver(requestUpdate).observe(v,{attributes:true,attributeFilter:['class']});
+  });
+  update();
+  setTimeout(update, 250);
+})();
+</script>
+<script>
+(function(){
+  var ORDER=['traps','updates','regions','systems','breeding','money','postgame'];
+  var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items=[];
+  ORDER.forEach(function(id){
+    var sec=document.getElementById(id);
+    if(!sec) return;
+    var head=sec.querySelector('.sec-head');
+    if(!head) return;
+    var body=document.createElement('div');
+    body.className='sec-body';
+    body.id=id+'-body';
+    var node=head.nextSibling;
+    while(node){ var next=node.nextSibling; body.appendChild(node); node=next; }
+    sec.appendChild(body);
+    sec.classList.add('sec-collapsible');
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='sec-toggle';
+    btn.setAttribute('aria-expanded','true');
+    btn.setAttribute('aria-controls',body.id);
+    btn.setAttribute('aria-label','Collapse this section');
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    head.appendChild(btn);
+    var item={id:id,sec:sec,head:head,body:body,btn:btn};
+    items.push(item);
+    head.addEventListener('click',function(e){
+      if(e.target.closest('a,input,select,textarea')) return;
+      if(sec.classList.contains('is-collapsed')){ openOnly(item,true); }
+      else { setOpen(item,false); ping(); }
+    });
+  });
+  function setOpen(item,open){
+    item.sec.classList.toggle('is-collapsed',!open);
+    item.btn.setAttribute('aria-expanded',open?'true':'false');
+    item.btn.setAttribute('aria-label',open?'Collapse this section':'Expand this section');
+  }
+  function find(id){ for(var i=0;i<items.length;i++){ if(items[i].id===id) return items[i]; } return null; }
+  function ping(){ window.dispatchEvent(new Event('scroll')); }
+  function scrollTo(item){
+    setTimeout(function(){
+      item.sec.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'});
+      ping();
+      setTimeout(ping,380);
+    },30);
+  }
+  function openOnly(item,scroll){
+    items.forEach(function(it){ setOpen(it,it===item); });
+    if(scroll) scrollTo(item); else ping();
+  }
+  /* sticky selection bar: open the chosen section, collapse the rest */
+  document.querySelectorAll('.sel[data-section]').forEach(function(link){
+    link.addEventListener('click',function(e){
+      var item=find(link.getAttribute('data-section'));
+      if(!item) return;
+      e.preventDefault();
+      openOnly(item,true);
+      if(window.history&&history.replaceState) history.replaceState(null,'','#'+item.id);
+    });
+  });
+  /* any other in-page link to a section opens it first, so the jump never lands on hidden content */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if(!a||a.classList.contains('sel')) return;
+    var item=find(a.getAttribute('href').slice(1));
+    if(item) openOnly(item,false);
+  });
+  /* starting state: the linked section if there is one, otherwise Traps open and the rest collapsed */
+  var start=(window.location&&location.hash) ? find(location.hash.slice(1)) : null;
+  if(!start) start=items[0]||null;
+  if(start) openOnly(start,false);
+  setTimeout(ping,300);
 })();
 </script>
 </body>
