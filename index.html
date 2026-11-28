@@ -251,6 +251,33 @@
   .build-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
   .build-grid .price{background:var(--surface2);text-align:left}
   .build-grid .price b{font-family:"Bricolage Grotesque",sans-serif;font-size:1rem}
+  /* ---------- tools on their own page ---------- */
+  .wrap.on-tool-page .hero,.wrap.on-tool-page #mainTabs{display:none}
+  .wrap.on-tool-page .main-view.active{padding-top:6px}
+  .tool-chrome{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow);margin-top:22px}
+  .tool-back{appearance:none;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:800;font-size:.88rem;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:44px}
+  .tool-back:hover{border-color:var(--teal);color:var(--teal)}
+  .tool-seg{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .tool-seg button{appearance:none;border:1.5px solid transparent;background:transparent;color:var(--ink2);font:inherit;font-weight:800;font-size:.9rem;border-radius:10px;padding:9px 13px;cursor:pointer;min-height:44px}
+  .tool-seg button:hover{background:var(--surface2);color:var(--ink)}
+  .tool-seg button.on{background:var(--ink);color:var(--bg)}
+  .tools-hero{padding:30px 0 4px}
+  .tools-hero .tag{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--red-ink);border:1.5px solid var(--red);border-radius:999px;padding:4px 10px;margin-bottom:12px}
+  .tools-hero h2{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;max-width:18ch}
+  .tools-hero h2 em{font-style:normal;color:var(--red)}
+  .tools-hero p{font-size:1.1rem;color:var(--ink2);max-width:64ch;margin:12px 0 0}
+  .tool-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:24px}
+  .tool-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .tool-card .tc-tag{align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:3px 10px;color:#fff;background:var(--teal)}
+  .tool-card .tc-tag.red{background:var(--red)} .tool-card .tc-tag.gold{background:var(--gold);color:#221a05}
+  .tool-card h3{font-size:1.45rem;font-weight:800;margin:12px 0 6px}
+  .tool-card p{margin:0;font-size:.95rem;color:var(--ink2)}
+  .tool-card ul{margin:12px 0 0;padding-left:19px;font-size:.93rem}
+  .tool-card li{margin:5px 0}
+  .tool-card .open-view-btn{margin-top:auto;padding-top:0}
+  .tool-card .tc-btn-wrap{margin-top:18px}
+  .wrap.on-tool-page section.block{margin-top:28px}
+  .wrap.on-tool-page #view-tools section.block{margin-top:0}
 </style>
 </head>
 <body>
@@ -266,9 +293,7 @@
       <a href="#breeding">Breeding — 6×31</a>
       <a href="#money">Money &amp; GTL</a>
       <a href="#postgame">Post Game</a>
-      <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
-      <button type="button" data-open-view="view-gtl-tool">GTL Price Checker</button>
-      <button type="button" data-open-view="view-team-tool">Team Optimizer</button>
+      <button type="button" data-open-view="view-tools">Tools — Breeding, GTL &amp; Team</button>
     </nav>
   </div>
 </header>
@@ -295,10 +320,8 @@
   <!-- ================= MAIN TABS ================= -->
   <div class="main-tabs" role="tablist" aria-label="Guide and tools" id="mainTabs">
     <button type="button" class="mtab" role="tab" id="mtab-guide" aria-controls="view-guide" aria-selected="true" data-view="view-guide">The Guide<small>Regions, breeding &amp; money — the full book</small></button>
-    <button type="button" class="mtab" role="tab" id="mtab-breeding" aria-controls="view-breeding-tool" aria-selected="false" data-view="view-breeding-tool">Breeding Generator<small>Parents in — next step to 6×31 out</small></button>
-    <button type="button" class="mtab" role="tab" id="mtab-gtl" aria-controls="view-gtl-tool" aria-selected="false" data-view="view-gtl-tool">GTL Price Checker<small>Stats in — rough listing range out</small></button>
     <button type="button" class="mtab" role="tab" id="mtab-ev" aria-controls="view-ev-tool" aria-selected="false" data-view="view-ev-tool">EV Training<small>Region + stat in — map &amp; spot out</small></button>
-    <button type="button" class="mtab" role="tab" id="mtab-team" aria-controls="view-team-tool" aria-selected="false" data-view="view-team-tool">Team Optimizer<small>Single builds &amp; full team check</small></button>
+    <button type="button" class="mtab" role="tab" id="mtab-tools" aria-controls="view-tools" aria-selected="false" data-view="view-tools">Tools — its own page<small>Breeding Generator · GTL Price Checker · Team Optimizer</small></button>
   </div>
 
   <div id="view-guide" class="main-view active">
@@ -363,6 +386,7 @@
       <div class="changelog">
         <h4>Checked 28 November 2026 — what changed in this edition</h4>
         <ul>
+          <li><b>Breeding Generator, GTL Price Checker and Team Optimizer moved to their own Tools page:</b> the three tools no longer sit as tabs under the guide — they have a dedicated Tools page, and each tool opens on its own page with its own navigation (All tools / Guide / switch between the three). The guide's main tabs are now just The Guide, EV Training and Tools. Nothing about how the tools calculate has changed.</li>
           <li><b>EV Training expanded in full:</b> every one of the 30 spots now carries EVs per Pokémon and per horde, hordes needed for 252 and for a full 252 / 252 / 6 spread, a numbered step-by-step run from the Fly point, a what-to-bring list, season warnings, and a master table of all 30 spots.</li>
           <li><b>Monthly check notes added:</b> the season-rotation explainer, the changes / doesn't-change tables, and the start-of-month checklist in this section, with the last-checked date and next scheduled check stated plainly.</li>
           <li><b>Freshness flags added</b> to the price-sensitive sections (Money &amp; GTL, Breeding costs, GTL Checker) so it's obvious what to re-verify in-game.</li>
@@ -894,7 +918,7 @@
   <section class="block">
     <div class="sec-head"><h2>Team Optimizer</h2><span class="tag">One generator · two tabs</span></div>
     <p class="sec-sub">Look up a single Pokémon and pick the job — catching, PvP, story / PvE or gym rerun — to get its best build for that job: nature, ability, item, EVs and full moveset. Or paste in your full six with their moves and get a team check: shared weaknesses, missing coverage, duplicate roles, and the specific swaps that would make it stronger.</p>
-    <p><button type="button" class="open-view-btn" data-open-view="view-team-tool">Open the Team Optimizer tab →</button></p>
+    <p><button type="button" class="open-view-btn" data-open-view="view-team-tool">Open the Team Optimizer — on the Tools page →</button></p>
   </section>
 
   <!-- ================= BREEDING ================= -->
@@ -1025,7 +1049,7 @@
         </ul></div>
     </div>
 
-      <p><button type="button" class="open-view-btn" data-open-view="view-breeding-tool">Open the Breeding Generator tab →</button></p>
+      <p><button type="button" class="open-view-btn" data-open-view="view-breeding-tool">Open the Breeding Generator — on the Tools page →</button></p>
   </section>
 
   <!-- ================= MONEY & GTL ================= -->
@@ -1276,7 +1300,7 @@
     </div>
 
 <div class="warnbox"><b>Still unsettled — verify in-game:</b> gym rerun payouts and strat rates above are the Nov 2026 recheck against ShoutWiki (Guide:Money Making) and Crimson Core (Gym Reruns) — rates move with patches and charm prices, so re-price before a big build. Also unsettled: the Kanto/Johto E4 rematch cooldown (sources say 6h and 18h), Lt. Surge / Koga / Blaine's first-battle teams, and Cynthia's Undella team level (listed as both Lv. 75–77 and Lv. 90–92). Where sources disagreed, this guide flags it instead of picking a winner — check Menu → Instance Info and the in-game team preview before spending around any of them.</div>
-    <p><button type="button" class="open-view-btn" data-open-view="view-gtl-tool">Open the GTL Price Checker tab →</button></p>
+    <p><button type="button" class="open-view-btn" data-open-view="view-gtl-tool">Open the GTL Price Checker — on the Tools page →</button></p>
   </section>
 
   <!-- ================= POST GAME ================= -->
@@ -1393,7 +1417,7 @@
       </ul></div>
     </div>
 
-    <div class="note"><b>What catcher to bring — for every legendary above:</b> the <b>Poison Heal Breloom</b> from the Breeding section (Spore — 100% sleep, False Swipe — leaves exactly 1 HP, Substitute, Rock Slide; EVs 18 HP / 252 Atk / 240 Spe; Toxic Orb in the field, <b>removed before an Alpha-style fight so it can't be Thiefed</b>, pre-poisoned in a random battle, and <b>never healed at a PC mid-hunt</b> or the poison is lost). Sleep + 1 HP is the best legal catch setup (Sleep/Freeze = 2× catch multiplier). Pair it with a <b>Sweet Scent puller</b> (Oddish / Gloom / Vileplume line — Breloom can't learn Sweet Scent) for roaming hunts, bring <b>Timer Balls</b> (they improve the longer the fight runs — exactly the legendary / Alpha profile) alongside Ultra Balls, and lead the catcher or a fast sleeper so turn 1 is always sleep, never damage. Full build: Team Optimizer tab → Single Build → Catching → Breloom.</div>
+    <div class="note"><b>What catcher to bring — for every legendary above:</b> the <b>Poison Heal Breloom</b> from the Breeding section (Spore — 100% sleep, False Swipe — leaves exactly 1 HP, Substitute, Rock Slide; EVs 18 HP / 252 Atk / 240 Spe; Toxic Orb in the field, <b>removed before an Alpha-style fight so it can't be Thiefed</b>, pre-poisoned in a random battle, and <b>never healed at a PC mid-hunt</b> or the poison is lost). Sleep + 1 HP is the best legal catch setup (Sleep/Freeze = 2× catch multiplier). Pair it with a <b>Sweet Scent puller</b> (Oddish / Gloom / Vileplume line — Breloom can't learn Sweet Scent) for roaming hunts, bring <b>Timer Balls</b> (they improve the longer the fight runs — exactly the legendary / Alpha profile) alongside Ultra Balls, and lead the catcher or a fast sleeper so turn 1 is always sleep, never damage. Full build: Tools page → Team Optimizer → Single Build → Catching → Breloom.</div>
 
     <h3 class="subh" style="margin-top:34px">Things to do — the post-game loop</h3>
     <p class="sec-sub" style="margin-bottom:6px">With every area completed, PokeMMO stops being a story and becomes a rotation. This is the whole loop, sectioned by how often it resets.</p>
@@ -1421,14 +1445,67 @@
         <li><b>Shinies:</b> 1 in 30,000 — horde hunting is ~6,000 expected hordes per shiny. Hunt species whose shiny you'd love or whose GTL price justifies it; never put a shiny into the breeding tree (both parents are consumed, and shiny parents don't guarantee shiny children — see Breeding).</li>
       </ul></div>
       <div class="card"><h4>Build — breeding &amp; PvP</h4><ul>
-        <li><b>Breeding projects:</b> with endgame money, the 5×31 natured build (~$650k–$1.1M worst case from scratch) becomes routine — Ditto stock from Desert Underpass, the tier-by-tier tree in the Breeding section, and the Breeding Generator tab to plan each breed.</li>
-        <li><b>PvP:</b> EV-train properly at last (post-game hordes make a spread a 20-minute job — EV Training tab), build with the Team Optimizer tab, and take finished teams into ranked / matchmaking and tournaments. BP from Trainer Tower / Battle Frontier funds the held items.</li>
+        <li><b>Breeding projects:</b> with endgame money, the 5×31 natured build (~$650k–$1.1M worst case from scratch) becomes routine — Ditto stock from Desert Underpass, the tier-by-tier tree in the Breeding section, and the Breeding Generator on the Tools page to plan each breed.</li>
+        <li><b>PvP:</b> EV-train properly at last (post-game hordes make a spread a 20-minute job — EV Training tab), build with the Team Optimizer on the Tools page, and take finished teams into ranked / matchmaking and tournaments. BP from Trainer Tower / Battle Frontier funds the held items.</li>
         <li><b>Boss-ready teams:</b> Lv. 100 E4 rematches (Sinnoh runs to Lv. 100 Cynthia) and the Cynthia / Morimoto team in the Money section are the PvE endgame test of the same builds.</li>
       </ul></div>
     </div>
     <div class="warnbox"><b>Post-game honesty check:</b> payouts, charm prices, swarm schedules, event spawns and legendary availability all move with patches and the monthly season — this section was checked <b>28 November 2026</b>. Anything above marked <b>flagged</b> was not settled by this guide's sources; verify it in-game (Menu → Instance Info for cooldowns, the Pokédex for encounters, announcements for legendaries / events) before spending money or a month of hunting around it.</div>
   </section>
   </div><!-- /view-guide -->
+
+  <!-- ================= TOOLS (own page) ================= -->
+  <div id="view-tools" class="main-view">
+    <div class="tool-chrome" aria-label="Tools page navigation">
+      <button type="button" class="tool-back" data-open-view="view-guide">← Back to the Guide</button>
+      <nav class="tool-seg" aria-label="Choose a tool">
+        <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
+        <button type="button" data-open-view="view-gtl-tool">GTL Price Checker</button>
+        <button type="button" data-open-view="view-team-tool">Team Optimizer</button>
+      </nav>
+    </div>
+    <div class="tools-hero">
+      <span class="tag">Tools · Own page</span>
+      <h2>Three tools. <em>Their own page.</em></h2>
+      <p>The Breeding Generator, GTL Price Checker and Team Optimizer live here now — separate from the guide, so you can go straight to the tool you need. Each one opens on its own page with its own navigation; the guide stays a book, this stays a toolbox.</p>
+    </div>
+    <div class="tool-cards">
+      <article class="tool-card">
+        <span class="tc-tag">Breeding</span>
+        <h3>Breeding Generator</h3>
+        <p>Parents in — the next step to 6×31 out. Builds one tier at a time, with the correct nature locked in at the end.</p>
+        <ul>
+          <li>Species A + Species B, each with its own IVs, nature and held item</li>
+          <li>Shiny toggle per parent</li>
+          <li>Plans only the next tier: 1×31 → 2×31 → … → 6×31</li>
+        </ul>
+        <div class="tc-btn-wrap"><button type="button" class="open-view-btn" data-open-view="view-breeding-tool">Open Breeding Generator →</button></div>
+      </article>
+      <article class="tool-card">
+        <span class="tc-tag red">GTL</span>
+        <h3>GTL Price Checker</h3>
+        <p>Stats in — a rough listing range out. Not a quote: a starting point to check against completed sales in-game.</p>
+        <ul>
+          <li>Species, typed IV numbers (0–31 per stat) and nature</li>
+          <li>Alpha / shiny status and moveset factored in</li>
+          <li>Price ladder last checked 28 November 2026</li>
+        </ul>
+        <div class="tc-btn-wrap"><button type="button" class="open-view-btn" data-open-view="view-gtl-tool">Open GTL Price Checker →</button></div>
+      </article>
+      <article class="tool-card">
+        <span class="tc-tag gold">Team</span>
+        <h3>Team Optimizer</h3>
+        <p>One generator, two modes: a best build for a single Pokémon by job, or a full check of your six and their moves.</p>
+        <ul>
+          <li>Single Build — Story/PvE, PvP, Gym Rerun, Catching, Boss Rebattle</li>
+          <li>Full Team — coverage, weaknesses and what to change</li>
+          <li>Complete Gen 1–5 picker — 657 entries with real typing</li>
+        </ul>
+        <div class="tc-btn-wrap"><button type="button" class="open-view-btn" data-open-view="view-team-tool">Open Team Optimizer →</button></div>
+      </article>
+    </div>
+    <div class="note" style="margin-top:16px"><b>Looking for EV Training?</b> That one keeps its own tab in the guide — pick a region and a stat and it gives you the horde, the spot on the real region map, and the full session maths. <button type="button" class="leader-btn" data-open-view="view-ev-tool">Open EV Training →</button></div>
+  </div><!-- /view-tools -->
 
   <!-- ================= EV TRAINING (own tab) ================= -->
   <div id="view-ev-tool" class="main-view">
@@ -1514,10 +1591,19 @@
   </div>
 
 
-  <!-- ================= BREEDING GENERATOR (own tab) ================= -->
+  <!-- ================= BREEDING GENERATOR (own page) ================= -->
   <div id="view-breeding-tool" class="main-view">
+    <div class="tool-chrome" aria-label="Tools page navigation">
+      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
+      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
+      <nav class="tool-seg" aria-label="Choose a tool">
+        <button type="button" class="on" aria-current="page" data-open-view="view-breeding-tool">Breeding Generator</button>
+        <button type="button" data-open-view="view-gtl-tool">GTL Price Checker</button>
+        <button type="button" data-open-view="view-team-tool">Team Optimizer</button>
+      </nav>
+    </div>
     <section class="block">
-<div class="sec-head"><h2>Breeding Generator</h2><span class="tag">Tool</span></div>
+<div class="sec-head"><h2>Breeding Generator</h2><span class="tag">Tools · Own page</span></div>
     <p class="sec-sub" style="margin-bottom:6px">Put in <strong>Species A and Species B</strong>, each parent's IVs, nature and whether it's shiny. The result only ever builds <strong>one tier at a time</strong> — 1×31 → 2×31 → 3×31 → 4×31 → 5×31 → 6×31 — with the correct nature locked in at the end. Rules used: 3 IVs pass directly, 3 are averaged, a brace forces one stat, Everstone passes nature at 100%, Destiny Knot does nothing, and both parents are used up.</p>
 
     <div class="gen" id="breedGen">
@@ -1557,10 +1643,19 @@
     </section>
   </div>
 
-  <!-- ================= GTL PRICE CHECKER (own tab) ================= -->
+  <!-- ================= GTL PRICE CHECKER (own page) ================= -->
   <div id="view-gtl-tool" class="main-view">
+    <div class="tool-chrome" aria-label="Tools page navigation">
+      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
+      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
+      <nav class="tool-seg" aria-label="Choose a tool">
+        <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
+        <button type="button" class="on" aria-current="page" data-open-view="view-gtl-tool">GTL Price Checker</button>
+        <button type="button" data-open-view="view-team-tool">Team Optimizer</button>
+      </nav>
+    </div>
     <section class="block">
-<div class="sec-head"><h2>GTL Price Checker</h2><span class="tag">Tool</span></div>
+<div class="sec-head"><h2>GTL Price Checker</h2><span class="tag">Tools · Own page</span></div>
     <p class="sec-sub" style="margin-bottom:6px">Just the basics: species, its actual IV numbers typed in per stat, nature, Alpha / shiny, and its moveset. You get a rough listing range — not a quote. <strong>Price ladder last checked 28 November 2026</strong> — GTL prices move monthly and daily, so confirm against completed sales in-game before listing.</p>
     <div class="gen" id="gtlChecker">
       <label class="flabel" for="pc-species">Species</label>
@@ -1587,10 +1682,19 @@
     </section>
   </div>
 
-  <!-- ================= TEAM OPTIMIZER (own tab) ================= -->
+  <!-- ================= TEAM OPTIMIZER (own page) ================= -->
   <div id="view-team-tool" class="main-view">
+    <div class="tool-chrome" aria-label="Tools page navigation">
+      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
+      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
+      <nav class="tool-seg" aria-label="Choose a tool">
+        <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
+        <button type="button" data-open-view="view-gtl-tool">GTL Price Checker</button>
+        <button type="button" class="on" aria-current="page" data-open-view="view-team-tool">Team Optimizer</button>
+      </nav>
+    </div>
     <section class="block">
-      <div class="sec-head"><h2>Team Optimizer</h2><span class="tag">Generator</span></div>
+      <div class="sec-head"><h2>Team Optimizer</h2><span class="tag">Tools · Own page</span></div>
       <p class="sec-sub" style="margin-bottom:6px">One generator, two tabs. <strong>Single Build</strong> looks up one Pokémon and gives it the best build for the job you pick — catching, PvP, story / PvE, gym rerun or boss rebattle — with nature, ability, item, EVs and a full moveset. <strong>Full Team</strong> takes your six and their moves and tells you where the team is weak and what to change. Builds reuse this guide's own strongest-six and money-team data wherever a species appears in it.</p>
       <p class="sec-sub" style="margin-bottom:6px"><strong>Selection double-checked:</strong> the Pokémon picker in both tabs lists the <strong>complete Gen 1–5 dex — all 649 species</strong>, every pre-evolution and mid-stage included, plus Sylveon and the Rotom forms PokeMMO also has (<span id="opt-dex-count">657</span> entries in total with the guide's build species). So every Gen 1–5 Pokémon that is in PokeMMO is in this selection — if a species has no dedicated build in this guide, it still works in the Full Team type check and the Single Build tab says so honestly instead of inventing one.</p>
 
@@ -1644,7 +1748,7 @@
           </ul></div>
           <div class="card"><h4>PokeMMO notes baked into every build</h4><ul>
             <li><b>Gengar has Cursed Body, not Levitate</b> — no Ground immunity, Earthquake hits it. Every Gengar build here is planned around that.</li>
-            <li><b>No Destiny Knot thinking:</b> if a build is worth having, it's worth breeding properly — braces + Everstone, one tier at a time (Breeding Generator tab).</li>
+            <li><b>No Destiny Knot thinking:</b> if a build is worth having, it's worth breeding properly — braces + Everstone, one tier at a time (Breeding Generator, on the Tools page).</li>
             <li>Builds marked <b>“adapted”</b> take this guide's core build for that species and re-tune item / EVs / one move slot for the job you picked — the dedicated builds (catching Breloom, rerun Typhlosion, boss Garchomp…) are the guide's own, word for word.</li>
           </ul></div>
         </div>
@@ -1969,10 +2073,18 @@ if(pcEx)pcEx.addEventListener("click",function(){
     var mtabs = Array.prototype.slice.call(document.querySelectorAll('.mtab'));
     var views = Array.prototype.slice.call(document.querySelectorAll('.main-view'));
     var tabBar = document.getElementById('mainTabs');
+    var wrapEl = document.querySelector('.wrap');
+    var TOOL_PAGES = {'view-tools':true,'view-breeding-tool':true,'view-gtl-tool':true,'view-team-tool':true};
+    function isToolPage(id){ return !!TOOL_PAGES[id]; }
+    function tabFor(id){ return isToolPage(id) ? 'view-tools' : id; }
     function show(id, scroll){
       views.forEach(function(v){ v.classList.toggle('active', v.id === id); });
-      mtabs.forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-view') === id ? 'true' : 'false'); });
-      if(scroll && tabBar) tabBar.scrollIntoView({block:'start'});
+      mtabs.forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-view') === tabFor(id) ? 'true' : 'false'); });
+      if(wrapEl) wrapEl.classList.toggle('on-tool-page', isToolPage(id));
+      if(scroll){
+        if(isToolPage(id)){ window.scrollTo(0,0); }
+        else if(tabBar){ tabBar.scrollIntoView({block:'start'}); }
+      }
     }
     mtabs.forEach(function(tab, i){
       tab.addEventListener('click', function(){ show(tab.getAttribute('data-view'), true); });
@@ -1989,10 +2101,11 @@ if(pcEx)pcEx.addEventListener("click",function(){
     Array.prototype.forEach.call(document.querySelectorAll('.topnav a[href^="#"]'), function(a){
       a.addEventListener('click', function(){ show('view-guide', false); });
     });
-    if(location.hash === '#breedGen') show('view-breeding-tool', false);
-    if(location.hash === '#gtlChecker') show('view-gtl-tool', false);
+    if(location.hash === '#tools' || location.hash === '#toolsPage') show('view-tools', false);
+    if(location.hash === '#breedGen' || location.hash === '#breeding-generator') show('view-breeding-tool', false);
+    if(location.hash === '#gtlChecker' || location.hash === '#gtl-checker') show('view-gtl-tool', false);
     if(location.hash === '#evTool' || location.hash === '#ev-training') show('view-ev-tool', false);
-    if(location.hash === '#teamTool' || location.hash === '#teamSingle' || location.hash === '#teamFull') show('view-team-tool', false);
+    if(location.hash === '#teamTool' || location.hash === '#teamSingle' || location.hash === '#teamFull' || location.hash === '#team-optimizer') show('view-team-tool', false);
   })();
 </script>
 <script>
