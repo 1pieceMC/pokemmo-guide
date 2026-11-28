@@ -2139,12 +2139,12 @@
             <li><b>Defense:</b> every member's real type chart multiplied out — 2× and 4× weaknesses counted per attacking type, with resists and immunities alongside. Gengar is <em>not</em> counted as Ground-immune (Cursed Body, no Levitate).</li>
             <li><b>Offense:</b> the types of the moves you entered (plus STAB when a slot has no moves) — which defending types you can hit super-effectively, and which important ones you can't touch.</li>
             <li><b>Structure:</b> duplicate types and roles, physical / special split, and missing tools — priority, status, set-up, speed control.</li>
-            <li><b>Suggestions:</b> after the check, every member with a guide build gets a moveset verdict against that build, the weakest slots get named swap-outs — a stronger Pokémon, why it is stronger, and what it fixes — and a suggested replacement team is shown when swaps apply.</li>
+            <li><b>Suggestions:</b> after the check, every member gets a moveset verdict against its build in the full 655-species dataset — with the full recommended build (nature, ability, item, EVs, IVs, all four moves) shown inline — and when the synergy is off, a swap-ins section names the specific replacement Pokémon for the weakest slots, what coverage it fixes, and its full moveset, plus a suggested replacement team.</li>
           </ul></div>
           <div class="card"><h4>What it can't do</h4><ul>
             <li>It doesn't know your levels, IVs, natures or items — a well-built team below a region's level cap still loses. Check caps in the Regions section.</li>
             <li>Unknown species or moves are flagged, not guessed: that member is skipped for the type maths and the gap is named in the result.</li>
-            <li>Swap suggestions name Pokémon this guide already builds — open the Single Build tab for the exact build to swap in.</li>
+            <li>Swap suggestions only name Pokémon with a real build in the full dataset — never an unobtainable species or one with no build for the job — and each swap-in's full moveset is shown right in the result.</li>
           </ul></div>
         </div>
       </div>
@@ -3025,21 +3025,21 @@ Fairy:{Fire:0.5,Fighting:2,Poison:0.5,Dragon:2,Dark:2,Steel:0.5}
 };
 function chartMult(atk,def){var row=TYPE_CHART[atk];if(!row)return 1;var v=row[def];return v===undefined?1:v;}
 var MOVE_TYPES={
-"surf":"Water","waterfall":"Water","water spout":"Water","aqua jet":"Water","hydro pump":"Water",
+"surf":"Water","waterfall":"Water","water spout":"Water","aqua jet":"Water","aqua tail":"Water","hydro pump":"Water",
 "shadow ball":"Ghost","shadow claw":"Ghost","night slash":"Dark","crunch":"Dark","sucker punch":"Dark","dark pulse":"Dark",
-"sludge bomb":"Poison","poison jab":"Poison","gunk shot":"Poison",
+"sludge bomb":"Poison","sludge wave":"Poison","poison jab":"Poison","gunk shot":"Poison",
 "focus blast":"Fighting","close combat":"Fighting","aura sphere":"Fighting","mach punch":"Fighting","hammer arm":"Fighting","superpower":"Fighting","low kick":"Fighting","drain punch":"Fighting","brick break":"Fighting",
 "thunderbolt":"Electric","thunder punch":"Electric","thunderpunch":"Electric","wild charge":"Electric","volt switch":"Electric","discharge":"Electric","thunder":"Electric",
 "ice beam":"Ice","icicle crash":"Ice","ice shard":"Ice","ice fang":"Ice","blizzard":"Ice","freeze-dry":"Ice","icy wind":"Ice",
 "psychic":"Psychic","psyshock":"Psychic","zen headbutt":"Psychic","extrasensory":"Psychic",
 "earthquake":"Ground","earth power":"Ground","drill run":"Ground",
 "dragon claw":"Dragon","dragon pulse":"Dragon","outrage":"Dragon","draco meteor":"Dragon",
-"eruption":"Fire","flamethrower":"Fire","fire blast":"Fire","flare blitz":"Fire","fire punch":"Fire","fire fang":"Fire","fiery dance":"Fire","overheat":"Fire","heat wave":"Fire",
+"eruption":"Fire","flamethrower":"Fire","flame wheel":"Fire","fire blast":"Fire","flare blitz":"Fire","fire punch":"Fire","fire fang":"Fire","fiery dance":"Fire","overheat":"Fire","heat wave":"Fire",
 "bug buzz":"Bug","megahorn":"Bug","x-scissor":"Bug","signal beam":"Bug","u-turn":"Bug",
 "rock slide":"Rock","stone edge":"Rock","head smash":"Rock","ancient power":"Rock","power gem":"Rock",
 "steel wing":"Steel","iron head":"Steel","meteor mash":"Steel","bullet punch":"Steel","flash cannon":"Steel","gyro ball":"Steel","heavy slam":"Steel",
 "air slash":"Flying","brave bird":"Flying","aerial ace":"Flying","acrobatics":"Flying","hurricane":"Flying","fly":"Flying",
-"giga drain":"Grass","seed bomb":"Grass","leaf blade":"Grass","energy ball":"Grass","power whip":"Grass","wood hammer":"Grass","solar beam":"Grass",
+"giga drain":"Grass","seed bomb":"Grass","leaf blade":"Grass","energy ball":"Grass","power whip":"Grass","wood hammer":"Grass","solar beam":"Grass","weather ball":"Normal",
 "hyper voice":"Normal","body slam":"Normal","return":"Normal","facade":"Normal","explosion":"Normal","quick attack":"Normal","extreme speed":"Normal","tri attack":"Normal",
 "dazzling gleam":"Fairy","moonblast":"Fairy","play rough":"Fairy",
 "dark pulse ":"Dark","foul play":"Dark","night daze":"Dark",
@@ -3048,8 +3048,8 @@ var MOVE_TYPES={
 "stealth rock":"Rock","spikes":"Ground","toxic spikes":"Poison","rapid spin":"Normal","defog":"Flying",
 "spore":"Grass","sleep powder":"Grass","stun spore":"Grass","hypnosis":"Psychic","toxic":"Poison","will-o-wisp":"Fire","encore":"Normal","taunt":"Dark","leech seed":"Grass","substitute":"Normal","roost":"Flying","recover":"Normal","rest":"Psychic","synthesis":"Grass","moonlight":"Fairy","slack off":"Normal","soft-boiled":"Normal","wide guard":"Normal","sunny day":"Fire","rain dance":"Water","false swipe":"Normal","sweet scent":"Normal","soak":"Water","sketch":"Normal"
 };
-var PHYS_MOVES=["waterfall","aqua jet","shadow claw","night slash","crunch","sucker punch","poison jab","gunk shot","close combat","mach punch","hammer arm","superpower","low kick","drain punch","brick break","thunder punch","thunderpunch","wild charge","icicle crash","ice shard","ice fang","zen headbutt","earthquake","drill run","dragon claw","outrage","flare blitz","fire punch","fire fang","megahorn","x-scissor","u-turn","rock slide","stone edge","head smash","iron head","meteor mash","bullet punch","gyro ball","heavy slam","brave bird","aerial ace","acrobatics","fly","seed bomb","leaf blade","power whip","wood hammer","body slam","return","facade","explosion","quick attack","extreme speed","play rough","false swipe","rapid spin"];
-var SPEC_MOVES=["surf","water spout","hydro pump","shadow ball","dark pulse","sludge bomb","focus blast","aura sphere","thunderbolt","volt switch","discharge","thunder","ice beam","blizzard","freeze-dry","icy wind","psychic","psyshock","extrasensory","earth power","dragon pulse","draco meteor","eruption","flamethrower","fire blast","fiery dance","overheat","heat wave","bug buzz","signal beam","ancient power","power gem","flash cannon","air slash","hurricane","giga drain","energy ball","solar beam","hyper voice","tri attack","dazzling gleam","moonblast"];
+var PHYS_MOVES=["waterfall","aqua jet","aqua tail","flame wheel","shadow claw","night slash","crunch","sucker punch","poison jab","gunk shot","close combat","mach punch","hammer arm","superpower","low kick","drain punch","brick break","thunder punch","thunderpunch","wild charge","icicle crash","ice shard","ice fang","zen headbutt","earthquake","drill run","dragon claw","outrage","flare blitz","fire punch","fire fang","megahorn","x-scissor","u-turn","rock slide","stone edge","head smash","iron head","meteor mash","bullet punch","gyro ball","heavy slam","brave bird","aerial ace","acrobatics","fly","seed bomb","leaf blade","power whip","wood hammer","body slam","return","facade","explosion","quick attack","extreme speed","play rough","false swipe","rapid spin"];
+var SPEC_MOVES=["surf","water spout","hydro pump","shadow ball","dark pulse","sludge bomb","sludge wave","weather ball","focus blast","aura sphere","thunderbolt","volt switch","discharge","thunder","ice beam","blizzard","freeze-dry","icy wind","psychic","psyshock","extrasensory","earth power","dragon pulse","draco meteor","eruption","flamethrower","fire blast","fiery dance","overheat","heat wave","bug buzz","signal beam","ancient power","power gem","flash cannon","air slash","hurricane","giga drain","energy ball","solar beam","hyper voice","tri attack","dazzling gleam","moonblast"];
 var SETUP_MOVES=["dragon dance","swords dance","calm mind","bulk up","quiver dance","shell smash","curse","nasty plot"];
 var PRIORITY_MOVES=["mach punch","ice shard","aqua jet","bullet punch","extreme speed","sucker punch","quick attack","shadow sneak","fake out"];
 var STATUS_MOVES=["spore","sleep powder","thunder wave","toxic","will-o-wisp","stun spore","hypnosis","encore","taunt","leech seed"];
@@ -6447,7 +6447,7 @@ function analyzeTeam(){
   critical.forEach(function(r){fixes.push({p:1,txt:"<b>Critical — "+esc(r.atk)+" weakness:</b> "+r.weakCount+" of your "+known.length+" known members are weak to "+esc(r.atk)+" ("+esc(r.weak.concat(r.weak4).join(", "))+") and nothing resists or is immune. "+swapFor(r.atk)});});
   heavy.forEach(function(r){if(fixes.length<8)fixes.push({p:2,txt:"<b>Heavy — "+esc(r.atk)+" pressure:</b> "+r.weakCount+" members weak ("+esc(r.weak.concat(r.weak4).join(", "))+"), covered only by "+esc((r.res.concat(r.imm).join(", ")||"nothing"))+". One more resist, or accept that "+esc(r.atk)+" leads are a bad matchup."});});
   keyMissing.forEach(function(k){fixes.push({p:2,txt:"<b>Coverage hole:</b> "+esc(k)});});
-  dupTypes.forEach(function(t){fixes.push({p:3,txt:"<b>Duplicate typing — "+esc(t)+" ×"+typeCount[t]+":</b> three or more members sharing a type usually means sharing its weaknesses too. Swap one for a different type that keeps the same job (see Single Build for candidates)."});});
+  dupTypes.forEach(function(t){fixes.push({p:3,txt:"<b>Duplicate typing — "+esc(t)+" ×"+typeCount[t]+":</b> three or more members sharing a type usually means sharing its weaknesses too. Swap one for a different type that keeps the same job (named candidates are in the swap-ins section below when one applies)."});});
   dupSpecies.forEach(function(k){fixes.push({p:3,txt:"<b>Duplicate species — "+esc(k)+":</b> deliberate on rerun teams (Double Typhlosion is a real strat), a wasted slot everywhere else — a different species brings new coverage for free."});});
   if(!hasWater&&known.length>=4)fixes.push({p:3,txt:"<b>No Water type:</b> you have no switch-in that resists Fire and Water at once. Starmie or Gyarados (Kanto), Swampert (Hoenn) or Blastoise all fix this while adding coverage."});
   if(!hasGroundImmune&&known.length>=4)fixes.push({p:3,txt:"<b>No Ground immunity:</b> nothing on the team can switch into Earthquake for free. A Flying type or Levitate user (Dragonite, Gyarados, Togekiss, Flygon) fixes it — note Gengar does NOT count in PokeMMO (Cursed Body, no Levitate)."});
@@ -6465,96 +6465,197 @@ function analyzeTeam(){
   var syn=[];
   defRows.forEach(function(r){if(r.weakCount>=1&&r.weakCount<=2&&(r.res.length+r.imm.length)>=1)syn.push(r.atk+": "+r.weakCount+" weak, but "+esc(r.res.concat(r.imm).join(", "))+" covers it");});
   /* ---- suggestions & recommendations ----
-     Moveset verdicts compare the entered moves with this guide's own core build
-     for the species; swaps only ever name species this guide already builds.
-     A species with no dedicated build gets an honest "no build" line — nothing
-     is invented for it. */
-  function refBuild(entry){
+     Moveset verdicts and swap-ins both come from the FULL build dataset — the
+     same 655-species data behind the Single Build tab (BUILDS), not a core
+     subset. Every member with a build in that dataset gets a verdict and the
+     full recommended build inline. The reference build is the Story / PvE one
+     wherever it exists; a species the dataset leaves empty for a job is never
+     filled in here, and the 16 species that cannot be kept in PokeMMO
+     (NO_BUILD) get an honest no-build line instead of an invented moveset. */
+  var JOB_PREF=["story","pvp","rerun","boss","catching"];
+  function buildComplete(b){return !!(b&&b.nature&&b.ability&&b.item&&b.moves&&b.moves.length===4);}
+  function pickBuild(entry){
     if(!entry||!entry.builds)return null;
-    return entry.builds.story||entry.builds[Object.keys(entry.builds)[0]];
+    var j;
+    for(j=0;j<JOB_PREF.length;j++){var cb=entry.builds[JOB_PREF[j]];if(buildComplete(cb))return{b:cb,job:JOB_PREF[j]};}
+    for(j=0;j<JOB_PREF.length;j++){var fb=entry.builds[JOB_PREF[j]];if(fb&&fb.moves&&fb.moves.length)return{b:fb,job:JOB_PREF[j]};}
+    return null;
   }
+  function refBuild(entry){var p=pickBuild(entry);return p?p.b:null;}
+  function buildCardHtml(b){
+    function fld(v){return v?esc(v):"&mdash;";}
+    return '<div class="build-grid" style="margin-top:8px">'
+      +'<div class="price"><b>'+fld(b.nature)+'</b><span>Nature</span></div>'
+      +'<div class="price"><b>'+fld(b.ability)+'</b><span>Ability</span></div>'
+      +'<div class="price"><b>'+fld(b.item)+'</b><span>Held item</span></div>'
+      +'<div class="price"><b>'+fld(b.evs)+'</b><span>EVs</span></div>'
+      +'<div class="price"><b>'+fld(b.ivs)+'</b><span>IVs that matter</span></div></div>'
+      +'<div class="moves" style="margin-top:6px">'+b.moves.map(function(mv){return '<span class="move">'+esc(mv)+'</span>';}).join("")+'</div>';
+  }
+  function isDamaging(mv){var k=normName(mv);return PHYS_MOVES.indexOf(k)>=0||SPEC_MOVES.indexOf(k)>=0;}
   var moveRecs=[];
   members.forEach(function(m){
     if(!m.types)return; /* unrecognized species — already flagged above */
-    var rb=refBuild(m.entry);
-    if(!rb){moveRecs.push({name:m.name,kind:"nobuild",txt:"<b>"+esc(m.name)+":</b> this guide has no dedicated build for it, so no moveset is recommended rather than an invented one — its typing still counted in every check above."});return;}
+    if(m.entry&&m.entry.nobuild){
+      var nbNotes=(m.entry.snotes||[]).join(" ");
+      moveRecs.push({name:m.name,kind:"nobuild",txt:"<b>"+esc(m.name)+":</b> no build exists for it in the full dataset and none is invented — "+(nbNotes?esc(nbNotes):"it cannot be kept and played in PokeMMO.")+" Its typing still counted in every check above."});
+      return;
+    }
+    var pb=pickBuild(m.entry);
+    if(!pb){moveRecs.push({name:m.name,kind:"nobuild",txt:"<b>"+esc(m.name)+":</b> the full build dataset carries no build for it for any job, so no moveset is recommended rather than an invented one — its typing still counted in every check above."});return;}
+    var rb=pb.b;
+    var evoNote=null;
+    (m.entry.snotes||[]).forEach(function(n){if(n.indexOf("Unevolved")===0)evoNote=n;});
     var entered=m.moves.map(normName), refMoves=rb.moves.map(normName);
     var missing=rb.moves.filter(function(mv,ix){return entered.indexOf(refMoves[ix])<0;});
     var extra=m.moves.filter(function(mv,ix){return refMoves.indexOf(entered[ix])<0;});
     var seenT={},dupT=null,dupPair=null;
-    m.moves.forEach(function(mv){var t=moveTypeOf(mv);if(t){if(seenT[t]){dupT=t;dupPair=seenT[t]+" + "+mv;}seenT[t]=mv;}});
-    var hasStab=m.moves.some(function(mv){var t=moveTypeOf(mv);return t&&m.types.indexOf(t)>=0;});
+    m.moves.forEach(function(mv){if(!isDamaging(mv))return;var t=moveTypeOf(mv);if(t){if(seenT[t]){dupT=t;dupPair=seenT[t]+" + "+mv;}seenT[t]=mv;}});
+    var hasStab=m.moves.some(function(mv){if(!isDamaging(mv))return false;var t=moveTypeOf(mv);return t&&m.types.indexOf(t)>=0;});
     var issues=[];
-    if(dupT)issues.push("it runs two "+dupT+"-type moves ("+dupPair+") — the second one adds almost nothing");
-    if(m.moves.length&&!hasStab)issues.push("none of its moves is STAB for a "+m.types.join(" / ")+" type");
+    if(dupT)issues.push("it runs two damaging "+dupT+"-type moves ("+dupPair+") — the second one adds almost nothing");
+    if(m.moves.length&&!hasStab)issues.push("none of its damaging moves is STAB for a "+m.types.join(" / ")+" type");
+    var jobTag=" ("+esc(BUILD_TYPES[pb.job])+" build)";
     if(!m.moves.length){
-      moveRecs.push({name:m.name,kind:"full",build:rb,txt:"<b>"+esc(m.name)+":</b> no moves were entered for it, so here is the guide build to run — "+esc(rb.role)+"."});
+      moveRecs.push({name:m.name,kind:"full",build:rb,job:pb.job,evoNote:evoNote,txt:"<b>"+esc(m.name)+":</b> no moves were entered for it, so here is the recommended build to run — "+esc(rb.role)+jobTag+"."});
     }else if(!missing.length&&!issues.length){
-      moveRecs.push({name:m.name,kind:"ok",txt:"<b>"+esc(m.name)+":</b> already runs the guide&rsquo;s core moveset — nothing to change."});
+      moveRecs.push({name:m.name,kind:"ok",build:rb,job:pb.job,evoNote:evoNote,txt:"<b>"+esc(m.name)+":</b> already runs the recommended moveset — nothing to change. The build it matches:"});
     }else if(missing.length===1&&!issues.length){
-      moveRecs.push({name:m.name,kind:"one",txt:"<b>"+esc(m.name)+":</b> one change — swap "+(extra.length?esc(extra[0]):"its flex slot")+" for <b>"+esc(missing[0])+"</b>, the missing piece of the guide build ("+esc(rb.role)+")."});
+      moveRecs.push({name:m.name,kind:"one",build:rb,job:pb.job,evoNote:evoNote,txt:"<b>"+esc(m.name)+":</b> one change — swap "+(extra.length?esc(extra[0]):"its flex slot")+" for <b>"+esc(missing[0])+"</b>, the missing piece of the recommended build ("+esc(rb.role)+"). The full build:"});
     }else{
-      moveRecs.push({name:m.name,kind:"full",build:rb,txt:"<b>"+esc(m.name)+":</b> "+(issues.length?("its current moves have real problems: "+issues.join("; ")+". "):"its current moves leave out too much of the guide build ("+missing.map(esc).join(", ")+" missing). ")+"Recommended moveset — "+esc(rb.role)+":"});
+      moveRecs.push({name:m.name,kind:"full",build:rb,job:pb.job,evoNote:evoNote,txt:"<b>"+esc(m.name)+":</b> "+(issues.length?("its current moves have real problems: "+issues.join("; ")+". "):"its current moves leave out too much of the recommended build ("+missing.map(esc).join(", ")+" missing). ")+"Recommended moveset — "+esc(rb.role)+jobTag+":"});
     }
   });
-  /* swap-outs: name a specific stronger replacement from the guide's build pool */
-  var pool=Object.keys(BUILDS).map(function(k){return entryForKey(k);}).filter(function(e){return e&&e.full;});
+  /* swap-ins: named replacements from the SAME full dataset, each shown with
+     its full recommended build inline. A candidate must be keepable in
+     PokeMMO and have a complete build in the dataset (pickBuild non-null) —
+     unobtainable / King-of-the-Hill species are never in BUILDS, and a
+     species with no build for the job is never suggested. Triggers, in
+     order: a critical weakness, a heavy weakness (3+ members), a duplicated
+     type whose sharers share a weakness, a heavy weakness (2 members), a
+     duplicated species, then a missing role (priority / set-up) when moves
+     were actually entered. Capped at three swaps so the team stays yours. */
+  var pool=Object.keys(BUILDS).map(function(k){return entryForKey(k);}).filter(function(e){return e&&e.full&&pickBuild(e);});
   var onTeam={};members.forEach(function(m){onTeam[normName(m.name)]=true;});
   var swaps=[],swappedOut={},swappedIn={};
+  function weaknessScore(m){
+    var s=0;
+    defRows.forEach(function(r){if(r.weakCount>=2){var mm=defMult(m.types,r.atk);if(mm>=4)s+=2;else if(mm>=2)s+=1;}});
+    m.types.forEach(function(t){if(typeCount[t]>=2)s+=0.5;});
+    return s;
+  }
+  function pickVictim(atkType){
+    var best=null,bestScore=-1,bestIx=-1;
+    known.forEach(function(m,ix){
+      if(swappedOut[normName(m.name)]||defMult(m.types,atkType)<2)return;
+      var s=weaknessScore(m)+(defMult(m.types,atkType)>=4?1:0);
+      if(s>bestScore||(s===bestScore&&ix>bestIx)){best=m;bestScore=s;bestIx=ix;}
+    });
+    return best;
+  }
   function pickReplacement(atkType){
     var cands=pool.filter(function(e){return !onTeam[normName(e.name)]&&!swappedIn[normName(e.name)]&&defMult(e.types,atkType)<1;});
     cands.sort(function(a,b){
       var ah=a.types.some(function(t){return chartMult(t,atkType)>=2;})?0:1;
       var bh=b.types.some(function(t){return chartMult(t,atkType)>=2;})?0:1;
-      return ah-bh;
+      if(ah!==bh)return ah-bh;
+      return weaknessScore({types:a.types})-weaknessScore({types:b.types});
     });
     return cands[0]||null;
   }
-  critical.forEach(function(r){
+  function addSwap(victim,repl,txt){
+    swappedOut[normName(victim.name)]=true;swappedIn[normName(repl.name)]=true;
+    var pb=pickBuild(repl);
+    swaps.push({out:victim.name,into:repl,build:pb?pb.b:null,job:pb?pb.job:null,txt:txt});
+  }
+  function holeSwap(r,label){
     if(swaps.length>=3)return;
-    var victim=null;
-    known.forEach(function(m){if(defMult(m.types,r.atk)>=2&&!swappedOut[normName(m.name)]){if(!victim)victim=m;if(!refBuild(m.entry))victim=m;}});
+    var victim=pickVictim(r.atk);
     var repl=pickReplacement(r.atk);
     if(victim&&repl){
-      swappedOut[normName(victim.name)]=true;swappedIn[normName(repl.name)]=true;
-      var rb2=refBuild(repl);
-      swaps.push({out:victim.name,into:repl,txt:"<b>Swap "+esc(victim.name)+" &rarr; "+esc(repl.name)+":</b> "+esc(repl.name)+" ("+repl.types.map(esc).join(" / ")+") "+(defMult(repl.types,r.atk)===0?"is immune to ":"resists ")+esc(r.atk)+(repl.types.some(function(t){return chartMult(t,r.atk)>=2;})?" and hits it back super-effectively":"")+" — that fixes the critical "+esc(r.atk)+" hole "+r.weakCount+" members share, and "+esc(victim.name)+" is the slot that contributes least against it. In this guide "+esc(repl.name)+" runs as: "+esc(rb2?rb2.role:"")+"."});
+      addSwap(victim,repl,"<b>Swap "+esc(victim.name)+" &rarr; "+esc(repl.name)+":</b> "+esc(repl.name)+" ("+repl.types.map(esc).join(" / ")+") "+(defMult(repl.types,r.atk)===0?"is immune to ":"resists ")+esc(r.atk)+(repl.types.some(function(t){return chartMult(t,r.atk)>=2;})?" and hits it back super-effectively":"")+" — that fixes the "+label+" "+esc(r.atk)+" hole "+r.weakCount+" of your members share ("+esc(r.weak.concat(r.weak4).join(", "))+"), and "+esc(victim.name)+" is the slot that suffers most from it. "+esc(repl.name)+"&rsquo;s recommended build ("+esc(BUILD_TYPES[pickBuild(repl).job])+") — "+esc(pickBuild(repl).b.role)+":");
+    }
+  }
+  critical.forEach(function(r){holeSwap(r,"critical");});
+  heavy.filter(function(r){return r.weakCount>=3;}).forEach(function(r){holeSwap(r,"heavy");});
+  /* duplicated type (2+ sharers) whose sharers share a common weakness */
+  Object.keys(typeCount).filter(function(t){return typeCount[t]>=2;}).forEach(function(t){
+    if(swaps.length>=3)return;
+    var sharers=known.filter(function(m){return m.types.indexOf(t)>=0&&!swappedOut[normName(m.name)];});
+    if(sharers.length<2)return;
+    var sharedWeak=null;
+    OPT_TYPES.forEach(function(atk){if(!sharedWeak&&sharers.every(function(m){return defMult(m.types,atk)>=2;}))sharedWeak=atk;});
+    if(!sharedWeak)return;
+    var victim=null,bestScore=-1,bestIx=-1;
+    sharers.forEach(function(m){var ix=known.indexOf(m);var s=weaknessScore(m);if(s>bestScore||(s===bestScore&&ix>bestIx)){victim=m;bestScore=s;bestIx=ix;}});
+    var hole=keyMissing.length?null:(notCovered.length?notCovered[0]:null);
+    var cands=pool.filter(function(e){return !onTeam[normName(e.name)]&&!swappedIn[normName(e.name)]&&defMult(e.types,sharedWeak)<1;});
+    cands.sort(function(a,b){
+      var ah=(hole&&a.types.some(function(x){return chartMult(x,hole)>=2;}))?0:1;
+      var bh=(hole&&b.types.some(function(x){return chartMult(x,hole)>=2;}))?0:1;
+      if(ah!==bh)return ah-bh;
+      var as=a.types.some(function(x){return chartMult(x,sharedWeak)>=2;})?0:1;
+      var bs=b.types.some(function(x){return chartMult(x,sharedWeak)>=2;})?0:1;
+      return as-bs;
+    });
+    var repl=cands[0]||null;
+    if(victim&&repl){
+      addSwap(victim,repl,"<b>Swap "+esc(victim.name)+" &rarr; "+esc(repl.name)+":</b> "+esc(t)+" is duplicated on this team ("+sharers.map(function(m){return esc(m.name);}).join(", ")+") and every sharer is weak to "+esc(sharedWeak)+" — the duplication stacks the same hole twice. "+esc(repl.name)+" ("+repl.types.map(esc).join(" / ")+") "+(defMult(repl.types,sharedWeak)===0?"is immune to ":"resists ")+esc(sharedWeak)+(hole?", and adds super-effective coverage against "+esc(hole):"")+", so the swap fixes the shared weakness and broadens the team&rsquo;s typing at once. "+esc(repl.name)+"&rsquo;s recommended build ("+esc(BUILD_TYPES[pickBuild(repl).job])+") — "+esc(pickBuild(repl).b.role)+":");
     }
   });
+  heavy.filter(function(r){return r.weakCount===2;}).forEach(function(r){holeSwap(r,"heavy");});
   dupSpecies.forEach(function(k){
     if(swaps.length>=3||swappedOut[k])return;
     var dupMember=members.filter(function(m){return normName(m.name)===k;})[0];
-    if(!dupMember)return;
+    if(!dupMember||!dupMember.types)return;
     var hole=notCovered.length?notCovered[0]:null;
     var cand=pool.filter(function(e){return !onTeam[normName(e.name)]&&!swappedIn[normName(e.name)]&&(!hole||e.types.some(function(t){return chartMult(t,hole)>=2;}));})[0];
     if(cand){
-      swappedOut[k]=true;swappedIn[normName(cand.name)]=true;
-      swaps.push({out:dupMember.name,into:cand,txt:"<b>Swap the duplicate "+esc(dupMember.name)+" &rarr; "+esc(cand.name)+":</b> a second "+esc(dupMember.name)+" brings no new typing or coverage. "+esc(cand.name)+" ("+cand.types.map(esc).join(" / ")+")"+(hole?" adds super-effective coverage against "+esc(hole)+", which nothing on this team currently hits":" broadens the team&rsquo;s typing")+" — in this guide it runs as: "+esc(refBuild(cand)?refBuild(cand).role:"")+"."});
+      addSwap(dupMember,cand,"<b>Swap the duplicate "+esc(dupMember.name)+" &rarr; "+esc(cand.name)+":</b> a second "+esc(dupMember.name)+" brings no new typing or coverage. "+esc(cand.name)+" ("+cand.types.map(esc).join(" / ")+")"+(hole?" adds super-effective coverage against "+esc(hole)+", which nothing on this team currently hits":" broadens the team&rsquo;s typing")+". "+esc(cand.name)+"&rsquo;s recommended build ("+esc(BUILD_TYPES[pickBuild(cand).job])+") — "+esc(pickBuild(cand).b.role)+":");
     }
   });
+  /* missing role — only judged on moves actually entered */
+  var anyMovesEntered=members.some(function(m){return m.moves.length;});
+  function roleSwap(missing,label,moveList,why){
+    if(swaps.length>=3||missing)return;
+    var cand=pool.filter(function(e){
+      if(onTeam[normName(e.name)]||swappedIn[normName(e.name)])return false;
+      var pb=pickBuild(e);if(!pb)return false;
+      return pb.b.moves.some(function(mv){return moveList.indexOf(normName(mv))>=0;});
+    })[0];
+    if(!cand)return;
+    var victim=null;
+    moveRecs.forEach(function(r){if(r.kind==="full"&&!victim){var mm=known.filter(function(x){return x.name===r.name&&!swappedOut[normName(x.name)];})[0];if(mm)victim=mm;}});
+    if(!victim){for(var vi=known.length-1;vi>=0;vi--){if(!swappedOut[normName(known[vi].name)]){victim=known[vi];break;}}}
+    if(!victim)return;
+    var pb2=pickBuild(cand);
+    var roleMove=pb2.b.moves.filter(function(mv){return moveList.indexOf(normName(mv))>=0;})[0];
+    addSwap(victim,cand,"<b>Swap "+esc(victim.name)+" &rarr; "+esc(cand.name)+":</b> this team has "+label+" — "+why+" "+esc(cand.name)+" ("+cand.types.map(esc).join(" / ")+") brings <b>"+esc(roleMove)+"</b> in its recommended build without repeating a typing already on the team. "+esc(cand.name)+"&rsquo;s recommended build ("+esc(BUILD_TYPES[pb2.job])+") — "+esc(pb2.b.role)+":");
+  }
+  if(anyMovesEntered){
+    roleSwap(hasPriority,"no priority move",PRIORITY_MOVES,"nothing stops a faster set-up sweeper at low HP.");
+    roleSwap(hasSetup,"no set-up move",SETUP_MOVES,"the team can only trade hits, never take over a game.");
+  }
   var sugHtml="";
   if(moveRecs.length||swaps.length){
     sugHtml='<h5 class="subh" style="font-size:1.05rem;margin-top:18px">Suggestions &amp; recommendations</h5>'
-      +'<p style="font-size:.9rem;color:var(--ink2);margin:0 0 4px">Moveset verdicts compare what you entered with this guide&rsquo;s core build for each species. Swaps only ever name Pokémon this guide already builds — open the Single Build tab for the exact build of any swap-in.</p>'
+      +'<p style="font-size:.9rem;color:var(--ink2);margin:0 0 4px">Moveset verdicts compare what you entered with the full-dex build dataset — the same 655-species data behind the Single Build tab. Every member gets its recommended build in full (the Story / PvE build wherever one exists; the card names the job when another job&rsquo;s build is shown). Swap-ins come from the same dataset, are PokeMMO-legal, and are never species that can&rsquo;t be kept or that have no build.</p>'
       +moveRecs.map(function(r){
         var s='<div class="note" style="margin-top:8px"><p style="margin:0">'+r.txt+'</p>';
-        if(r.kind==="full"&&r.build){
-          var b=r.build;
-          s+='<div class="build-grid" style="margin-top:8px">'
-            +'<div class="price"><b>'+esc(b.nature)+'</b><span>Nature</span></div>'
-            +'<div class="price"><b>'+esc(b.ability)+'</b><span>Ability</span></div>'
-            +'<div class="price"><b>'+esc(b.item)+'</b><span>Held item</span></div>'
-            +'<div class="price"><b>'+esc(b.evs)+'</b><span>EVs</span></div>'
-            +'<div class="price"><b>'+esc(b.ivs)+'</b><span>IVs that matter</span></div></div>'
-            +'<div class="moves" style="margin-top:6px">'+b.moves.map(function(mv){return '<span class="move">'+esc(mv)+'</span>';}).join("")+'</div>';
-        }
+        if(r.evoNote)s+='<p style="margin:6px 0 0;font-size:.88rem;color:var(--ink2)">'+esc(r.evoNote)+' The build below is its Story / PvE build — &ldquo;evolve first&rdquo; applies to the non-Story jobs the dataset leaves empty for it, not to this recommendation.</p>';
+        if(r.build)s+=buildCardHtml(r.build);
         return s+'</div>';
       }).join("");
     if(swaps.length){
       var finalNames=members.map(function(m){return m.name;});
       swaps.forEach(function(sw){var ix=finalNames.indexOf(sw.out);if(ix>=0)finalNames[ix]=sw.into.name;});
-      sugHtml+='<h6 class="subh" style="font-size:.98rem;margin-top:14px">Swap-outs — stronger Pokémon for the weakest slots</h6>'
-        +'<ol class="ev-steps">'+swaps.map(function(sw){return '<li>'+sw.txt+'</li>';}).join("")+'</ol>'
+      sugHtml+='<h6 class="subh" style="font-size:.98rem;margin-top:14px">Swap-ins — recommended Pokémon &amp; movesets for better coverage</h6>'
+        +'<p style="font-size:.9rem;color:var(--ink2);margin:0 0 4px">Each swap names the replacement, what coverage or synergy it fixes, and its full recommended moveset — nature, ability, held item, EVs, IVs and all four moves — from the same full dataset.</p>'
+        +swaps.map(function(sw){
+          var s='<div class="note" style="margin-top:8px"><p style="margin:0">'+sw.txt+'</p>';
+          if(sw.build)s+=buildCardHtml(sw.build);
+          return s+'</div>';
+        }).join("")
         +'<p style="margin:10px 0 4px"><b>Suggested replacement team:</b></p>'
         +'<div class="moves" style="margin-top:0">'+finalNames.map(function(n){return '<span class="move">'+esc(n)+'</span>';}).join("")+'</div>';
     }
@@ -6578,7 +6679,7 @@ function analyzeTeam(){
     +(fixes.length?'<h5 class="subh" style="font-size:1.05rem;margin-top:18px">Fix list — in priority order</h5><ol class="ev-steps">'+fixes.slice(0,10).map(function(f){return '<li>'+f.txt+'</li>';}).join("")+'</ol>':'<div class="note" style="margin-top:14px"><b>No fixes triggered.</b> Coverage, split, priority, set-up and typing all check out on what you entered — the remaining gains are levels, IVs and natures, which are in the Single Build tab and the Regions caps tables.</div>')
     +(syn.length?'<div class="note" style="margin-top:12px"><p style="margin:0"><b>Synergy — weaknesses that are actually covered:</b> '+syn.slice(0,5).join(" · ")+'.</p></div>':"")
     +sugHtml
-    +'<p style="font-size:.88rem;color:var(--ink2)">Remember: level caps are per-region and hard, and TMs are single-use — a swap suggestion only helps if the replacement is legal at your cap and you budget its TMs. Open the Single Build tab for the exact build of any suggested swap.</p>';
+    +'<p style="font-size:.88rem;color:var(--ink2)">Remember: level caps are per-region and hard, and TMs are single-use — a swap suggestion only helps if the replacement is legal at your cap and you budget its TMs. The Single Build tab has the other jobs (PvP, gym rerun, catching, boss rebattle) for any Pokémon named here.</p>';
   out.innerHTML=html;
 }
 function swapFor(atk){
