@@ -125,6 +125,11 @@
   .acct-fav b{display:block;font-size:.92rem;margin-top:2px}
   .acct-fav span{color:var(--ink2);font-size:.8rem;font-weight:700}
   .acct-user-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+  .members-initial{display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;color:var(--ink)}
+  .member-rank{color:var(--ink2);font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .members-name-line{display:inline}
+  .members-name-line .member-rank{margin-left:6px}
+  .members-dex{white-space:normal}
   .acct-user-row a{color:var(--ink);text-decoration:none;font-weight:800}
   .acct-user-row a:hover{color:var(--teal)}
   .acct-user-row .acct-handle{margin:0}
@@ -138,6 +143,13 @@
      gradient "FIRST" badge. Neither rank adds a prefix before the name. */
   .owner-badge{display:inline-block;background:linear-gradient(135deg,#f7c948,#e879f9 55%,#8b5cf6);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
   .first-badge{display:inline-block;background:linear-gradient(135deg,#22d3ee,#38bdf8 45%,#2563eb);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+  .team-member-badge{display:inline-block;background:linear-gradient(135deg,#c2410c,#92400e);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+  /* Team section (profile): own profile edits tag + name here only;
+     other profiles show "[TAG] Name" or "No team". */
+  .acct-team-display{font-size:1.3rem;font-weight:800;margin:2px 0 0}
+  .acct-team-display .acct-team-tag{color:var(--red-ink)}
+  .acct-form label.acct-team-tag-field input{min-width:130px;text-transform:uppercase}
+  .acct-sql{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82rem;font-weight:600;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
   /* Badges showcase: right side of the Account profile header. The badge
      art itself is Gen 5-style pixel medallions (inline SVG, chunky stepped
      pixels) generated in the Account module; names sit underneath. */
@@ -661,6 +673,7 @@
           <span class="auth-menu-name" id="authMenuName"></span>
           <span class="auth-menu-email" id="authMenuEmail"></span>
           <button type="button" id="authAccount">Account</button>
+          <button type="button" id="authMembers">Members</button>
           <button type="button" id="authSignOut">Log out</button>
         </span>
       </span>
@@ -2504,6 +2517,16 @@
     <div id="acct-root" style="margin-top:14px"><p class="acct-empty">Loading your account…</p></div>
   </div><!-- /view-account -->
 
+  <!-- ================= MEMBERS ================= -->
+  <div id="view-members" class="main-view">
+    <div class="tools-hero">
+      <span class="tag">Members</span>
+      <h2>Registered <em>trainers.</em></h2>
+      <p>Every trainer with an account on the guide — search by username and tap a name to open their profile.</p>
+    </div>
+    <div id="members-root" style="margin-top:14px"><p class="acct-empty">Loading members…</p></div>
+  </div><!-- /view-members -->
+
   <!-- ================= 404 ================= -->
   <div id="view-404" class="main-view">
     <div class="tools-hero">
@@ -2818,11 +2841,11 @@ if(pcEx)pcEx.addEventListener("click",function(){
        to the clean path), and they become the navigation mechanism only where
        clean paths are unavailable (e.g. a downloaded file opened via file://,
        or a browser that refuses pushState). */
-    var ROUTES = {'/guide':'view-guide','/tools':'view-tools','/ev-training':'view-ev-tool','/breeding':'view-breeding-tool','/gtl-checker':'view-gtl-tool','/item-finder':'view-item-finder','/team-optimizer':'view-team-tool','/cosmetics':'view-cosmetics-tool','/pokedex':'view-pokedex-tool','/events':'view-events','/changelogs':'view-changelogs','/account':'view-account'};
+    var ROUTES = {'/guide':'view-guide','/tools':'view-tools','/ev-training':'view-ev-tool','/breeding':'view-breeding-tool','/gtl-checker':'view-gtl-tool','/item-finder':'view-item-finder','/team-optimizer':'view-team-tool','/cosmetics':'view-cosmetics-tool','/pokedex':'view-pokedex-tool','/events':'view-events','/changelogs':'view-changelogs','/account':'view-account','/members':'view-members'};
     var VIEW_ROUTE = {}; Object.keys(ROUTES).forEach(function(k){ VIEW_ROUTE[ROUTES[k]] = k; });
     var TOOL_PAGES = {'view-tools':true,'view-ev-tool':true,'view-breeding-tool':true,'view-gtl-tool':true,'view-item-finder':true,'view-team-tool':true,'view-cosmetics-tool':true,'view-pokedex-tool':true};
     var SECTIONS = {'traps':1,'updates':1,'regions':1,'systems':1,'breeding':1,'money':1,'postgame':1};
-    var TITLES = {'view-guide':'PokeMMO Guide — Five Regions, Strongest Teams, No Traps','view-tools':'Tools — PokeMMO Guide','view-ev-tool':'EV Training — PokeMMO Guide','view-breeding-tool':'Breeding Generator — PokeMMO Guide','view-gtl-tool':'GTL Price Checker — PokeMMO Guide','view-item-finder':'Item Finder Map — PokeMMO Guide','view-team-tool':'Team Optimizer — PokeMMO Guide','view-cosmetics-tool':'Cosmetics — PokeMMO Guide','view-pokedex-tool':'Pokédex — PokeMMO Guide','view-events':'Events — PokeMMO Guide','view-changelogs':'Changelogs — PokeMMO Guide','view-account':'Account — PokeMMO Guide','view-404':'Page not found — PokeMMO Guide'};
+    var TITLES = {'view-guide':'PokeMMO Guide — Five Regions, Strongest Teams, No Traps','view-tools':'Tools — PokeMMO Guide','view-ev-tool':'EV Training — PokeMMO Guide','view-breeding-tool':'Breeding Generator — PokeMMO Guide','view-gtl-tool':'GTL Price Checker — PokeMMO Guide','view-item-finder':'Item Finder Map — PokeMMO Guide','view-team-tool':'Team Optimizer — PokeMMO Guide','view-cosmetics-tool':'Cosmetics — PokeMMO Guide','view-pokedex-tool':'Pokédex — PokeMMO Guide','view-events':'Events — PokeMMO Guide','view-changelogs':'Changelogs — PokeMMO Guide','view-account':'Account — PokeMMO Guide','view-members':'Members — PokeMMO Guide','view-404':'Page not found — PokeMMO Guide'};
     function isToolPage(id){ return !!TOOL_PAGES[id]; }
     function tabFor(id){ return isToolPage(id) ? 'view-tools' : id; }
     function navFor(id){ if(id==='view-guide') return 'guide'; if(isToolPage(id)) return 'tools'; if(id==='view-events') return 'events'; if(id==='view-changelogs') return 'changelogs'; return ''; }
@@ -2898,6 +2921,7 @@ if(pcEx)pcEx.addEventListener("click",function(){
       if(wrapEl) wrapEl.classList.toggle('on-tool-page', id !== 'view-guide');
       if(TITLES[id]) document.title = TITLES[id];
       if(id === 'view-account' && window.__renderAccount) window.__renderAccount();
+      if(id === 'view-members' && window.__renderMembers) window.__renderMembers();
       if(scrollTop) window.scrollTo(0,0);
       window.dispatchEvent(new Event('scroll'));
     }
@@ -7830,7 +7854,12 @@ function swapFor(atk){
        auth module when the profile loads) or from the profile being
        viewed — never from a hardcoded username or email. The eight
        unobtainable species stay impossible for everyone, owner included:
-       canShinyFor still returns false for them at every rank. */
+       canShinyFor still returns false for them at every rank.
+       This governs marking and display only (Shiny buttons, sprites,
+       favourites, avatar): the owner's locked shinies save and render
+       honestly, but they never count toward any shiny completion
+       total, bar or percentage — counting always uses the strict
+       canShiny(), and the shiny maximum stays 640 for everyone. */
     function canShinyFor(name,rank){ return !isUnobtainable(name)&&(!isShinyLocked(name)||rank==='owner'); }
     /* The signed-in user's own rank, for the Pokedex / collection views
        (which always show the signed-in user's own marks). */
@@ -7855,7 +7884,10 @@ function swapFor(atk){
     window.__dexIsUnobtainable=isUnobtainable;
     window.__dexMaxCaught=MAX_CAUGHT;
     window.__dexMaxShiny=MAX_SHINY;
-    window.__dexMaxShinyFor=function(rank){ return rank==='owner'?MAX_SHINY_OWNER:MAX_SHINY; };
+    /* The shiny maximum is 640 for everyone, owner included: the seven
+       shiny-locked species never raise it, even though the owner may
+       hold them as shiny for display. */
+    window.__dexMaxShinyFor=function(rank){ return MAX_SHINY; };
     /* Sprite URL for a National id, normal or shiny. Shiny uses the matching
        PokeAPI shiny sprite (Gen 5 black-white shiny, or shiny/700 for Sylveon). */
     function spriteUrlForId(id,shiny){
@@ -8291,6 +8323,7 @@ function swapFor(atk){
   var menuEmail=document.getElementById('authMenuEmail');
   var menuName=document.getElementById('authMenuName');
   var accountBtn=document.getElementById('authAccount');
+  var membersBtn=document.getElementById('authMembers');
   var subEl=document.getElementById('authSub');
   var usernameEl=document.getElementById('authUsername');
   var usernameLabel=document.getElementById('authUsernameLabel');
@@ -8334,6 +8367,16 @@ function swapFor(atk){
   window.__validUsername=function(n){ return /^[A-Za-z0-9_]{3,20}$/.test(n||''); };
   var headerAvatarUrl=null;
   var headerRank='';
+  var headerTeamTag='';
+  var headerTeamName='';
+  /* Team Member badge check: exact only — tag exactly "BRCK" and name
+     exactly "BrockHard", case-sensitive, no trimming or variants. */
+  function headerIsBrockHard(){ return headerTeamTag==='BRCK'&&headerTeamName==='BrockHard'; }
+  function headerBadgesHTML(){
+    var b=headerRank==='owner'?'<span class="owner-badge">Owner</span>':(headerRank==='first'?'<span class="first-badge">FIRST</span>':'');
+    if(headerIsBrockHard()) b+='<span class="team-member-badge">Team Member</span>';
+    return b;
+  }
   var headerInitial='?';
   var dexNatMap=null;
   function dexNatFor(name){
@@ -8369,12 +8412,15 @@ function swapFor(atk){
   window.__updateHeaderProfile=function(profile){
     headerAvatarUrl=avatarUrlFor(profile);
     headerRank=(profile&&profile.rank)||'';
+    headerTeamTag=(profile&&profile.team_tag)||'';
+    headerTeamName=(profile&&profile.team_name)||'';
     /* Publish the signed-in user's rank for the Pokedex / collection
        modules: the owner override for shiny-locked species is checked
        from this profile rank, never from a hardcoded name or email.
-       Once the rank lands, refresh the collection totals (owner shiny
-       max is 647, not 640) and re-render the Pokedex so the owner's
-       Shiny buttons unlock. */
+       Once the rank lands, refresh the collection totals and
+       re-render the Pokedex so the owner's Shiny buttons unlock.
+       The shiny max stays 640 for everyone, owner included — the
+       owner's locked shinies display but never count. */
     window.__currentRank=headerRank;
     renderHeader();
     if(window.PokeCollection&&window.PokeCollection.updateProgress) window.PokeCollection.updateProgress();
@@ -8457,7 +8503,7 @@ function swapFor(atk){
     if(currentUser){
       var name=displayNameOf(currentUser)||'Signed in';
       var shortName=name.length>24?name.slice(0,21)+'…':name;
-      var ownerBadge=headerRank==='owner'?'<span class="owner-badge">Owner</span>':(headerRank==='first'?'<span class="first-badge">FIRST</span>':'');
+      var ownerBadge=headerBadgesHTML();
       headerInitial=(name||'?').charAt(0).toUpperCase();
       var lead=headerAvatarUrl
         ? '<img class="auth-avatar" src="'+escHtml(headerAvatarUrl)+'" alt="" />'
@@ -8470,6 +8516,8 @@ function swapFor(atk){
     }else{
       headerAvatarUrl=null;
       headerRank='';
+      headerTeamTag='';
+      headerTeamName='';
       window.__currentRank='';
       btn.textContent='Sign in';
       btn.classList.add('is-primary');
@@ -8522,6 +8570,12 @@ function swapFor(atk){
       window.__showView('view-account',true);
     }else if(window.__navigateView) window.__navigateView('view-account');
     else window.location.href='/account';
+  });
+  if(membersBtn) membersBtn.addEventListener('click',function(){
+    menu.hidden=true;
+    btn.setAttribute('aria-expanded','false');
+    if(window.__navigateView) window.__navigateView('view-members');
+    else window.location.href='/members';
   });
   signOutBtn.addEventListener('click',function(){
     if(!client) return;
@@ -8703,15 +8757,19 @@ function swapFor(atk){
   /* Obtainability comes from the Pokedex module: species that cannot be
      caught / cannot be shiny in PokeMMO never count toward the totals,
      and the maxes exclude them (caught max 647, shiny max 640 of 655).
-     The signed-in user's rank comes from their profile
-     (window.__currentRank): at rank 'owner' the seven shiny-locked
-     species become shiny-able, so their marks count and the shiny max
-     rises to 647. Unobtainable species never count at any rank. */
+     Counting is always strict: canShiny() excludes the seven
+     shiny-locked species for everyone, owner included, and maxShiny()
+     is 640 for everyone. The owner (rank 'owner' on their profile) may
+     still MARK those seven as shiny — canShinyMark() allows the toggle
+     so the marks save and render as shiny sprites — but those marks
+     never count toward any shiny total, bar or percentage.
+     Unobtainable species never count at any rank. */
   function canCaught(name){ return window.__dexCanCaught?window.__dexCanCaught(name):true; }
-  function canShiny(name){ return window.__dexCanShinyFor?window.__dexCanShinyFor(name,window.__currentRank||''):(window.__dexCanShiny?window.__dexCanShiny(name):true); }
+  function canShiny(name){ return window.__dexCanShiny?window.__dexCanShiny(name):true; }
+  function canShinyMark(name){ return window.__dexCanShinyFor?window.__dexCanShinyFor(name,window.__currentRank||''):(window.__dexCanShiny?window.__dexCanShiny(name):true); }
   function canAlpha(name){ return window.__dexCanAlpha?window.__dexCanAlpha(name):true; }
   function maxCaught(){ return (typeof window.__dexMaxCaught==='number'&&window.__dexMaxCaught>0)?window.__dexMaxCaught:total(); }
-  function maxShiny(){ return window.__dexMaxShinyFor?window.__dexMaxShinyFor(window.__currentRank||''):((typeof window.__dexMaxShiny==='number'&&window.__dexMaxShiny>0)?window.__dexMaxShiny:total()); }
+  function maxShiny(){ return (typeof window.__dexMaxShiny==='number'&&window.__dexMaxShiny>0)?window.__dexMaxShiny:total(); }
   /* Alpha progress is shown against PokeMMO's in-game Caught Alpha
      maximum (361), the same maximum the profile Pokedex section uses. */
   function maxAlpha(){ return 361; }
@@ -8746,8 +8804,10 @@ function swapFor(atk){
   var TABLE_MSG='Collection tables not set up yet \u2014 run the SQL in Supabase Dashboard \u2192 SQL Editor first (supabase-collection.sql). The guide still works; only saving is paused.';
   function counts(){
     var caught=0,shiny=0,alpha=0;
-    /* Saved marks on species PokeMMO makes impossible are invalid and
-       are not counted (they stay in the account data, harmlessly). */
+    /* Saved marks on species PokeMMO makes impossible are not counted
+       (they stay in the account data, harmlessly) — and neither are the
+       owner's shiny-locked marks: they display as shiny but never
+       count toward completion (canShiny here is the strict check). */
     Object.keys(state.coll).forEach(function(k){ if(state.coll[k].caught&&canCaught(k))caught++; if(state.coll[k].shiny&&canShiny(k))shiny++; if(state.coll[k].alpha&&canAlpha(k))alpha++; });
     return {caught:caught,shiny:shiny,alpha:alpha,favs:Object.keys(state.favs).length};
   }
@@ -8864,7 +8924,7 @@ function swapFor(atk){
        rank exempts them from the shiny lock only), or alpha on a
        legendary / unobtainable species stays off. */
     if(field==='caught'&&!canCaught(name)) return Promise.resolve(colState(name));
-    if(field==='shiny'&&!canShiny(name)) return Promise.resolve(colState(name));
+    if(field==='shiny'&&!canShinyMark(name)) return Promise.resolve(colState(name));
     if(field==='alpha'&&!canAlpha(name)) return Promise.resolve(colState(name));
     var prev=state.coll[name]||{caught:false,shiny:false,alpha:false};
     var next={species_id:(nat||null),caught:!!prev.caught,shiny:!!prev.shiny,alpha:!!prev.alpha};
@@ -9038,7 +9098,7 @@ function swapFor(atk){
   if(!root) return;
   var SETUP_MSG='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql in Supabase Dashboard \u2192 SQL Editor. The guide still works; only profiles and following are paused.';
   var COLLECTION_MSG='Collection tables not set up yet \u2014 run supabase-collection.sql in Supabase Dashboard \u2192 SQL Editor first. The guide still works; only saving is paused.';
-  var state={user:null,viewedId:'',viewedKey:'',viewedName:'',viewedNotFound:false,profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false,editing:false,editName:'',editAvatarSel:'',editAvatarShiny:false,editProfileMsg:'',editProfileKind:'',savingProfile:false,profileGen:0};
+  var state={user:null,viewedId:'',viewedKey:'',viewedName:'',viewedNotFound:false,profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false,editing:false,editName:'',editAvatarSel:'',editAvatarShiny:false,editProfileMsg:'',editProfileKind:'',savingProfile:false,profileGen:0,teamTagDraft:null,teamNameDraft:null,teamMsg:'',teamKind:'',teamColsOk:null};
   function client(){ return window.__supabaseClient||null; }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function isMissingTable(err){
@@ -9055,6 +9115,58 @@ function swapFor(atk){
     if(err.code==='PGRST204') return true;
     var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
     return /alpha/i.test(m)&&(/does not exist/i.test(m)||/Could not find/i.test(m)||/schema cache/i.test(m));
+  }
+  /* The profiles team_tag / team_name columns may not exist yet (the
+     site owner adds them with the SQL shown in the Team section);
+     every profile read / team write must fall back gracefully instead
+     of failing, and existing profile saves (which never send team
+     fields) keep working either way. */
+  var TEAM_SQL='alter table public.profiles\n  add column if not exists team_tag text,\n  add column if not exists team_name text;';
+  var PROFILE_COLS='id,display_name,avatar_species,avatar_shiny,rank,created_at,team_tag,team_name';
+  var PROFILE_COLS_BASE='id,display_name,avatar_species,avatar_shiny,rank,created_at';
+  function isMissingTeamCol(err){
+    if(!err) return false;
+    var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
+    if(/team_tag|team_name/i.test(m)&&(/does not exist/i.test(m)||/Could not find/i.test(m)||/schema cache/i.test(m))) return true;
+    if(err.code==='PGRST204'&&/team/i.test(m)) return true;
+    if(err.code==='42703'&&/team/i.test(m)) return true;
+    return false;
+  }
+  function normTeamTag(tag){ return String(tag==null?'':tag).trim().replace(/^\[/,'').replace(/\]$/,'').trim().toUpperCase(); }
+  function normTeamName(name){ return String(name==null?'':name).trim(); }
+  /* The BrockHard team: tag exactly "BRCK" + name exactly "BrockHard",
+     case-sensitive, no variants. Only this exact team earns the Team
+     Member badge — lowercase, extra spacing, "Brock Hard", brackets in
+     the stored value, or a combined "[BRCK] BrockHard" string in one
+     field do not qualify. */
+  function isBrockHardTeam(tag,name){ return tag==='BRCK'&&name==='BrockHard'; }
+  function isBrockHardProfile(p){ return !!p&&isBrockHardTeam(p.team_tag,p.team_name); }
+  function teamMemberBadge(p){ return isBrockHardProfile(p)?'<span class="team-member-badge">Team Member</span>':''; }
+  function teamDisplayText(p){
+    if(!p) return '';
+    var tag=normTeamTag(p.team_tag), nm=normTeamName(p.team_name);
+    if(tag&&nm) return '['+tag+'] '+nm;
+    if(nm) return nm;
+    if(tag) return '['+tag+']';
+    return '';
+  }
+  function teamDisplayHTML(p){
+    if(!p) return '';
+    var tag=normTeamTag(p.team_tag), nm=normTeamName(p.team_name);
+    if(tag&&nm) return '<span class="acct-team-tag">['+esc(tag)+']</span> '+esc(nm);
+    if(nm) return esc(nm);
+    if(tag) return '<span class="acct-team-tag">['+esc(tag)+']</span>';
+    return '';
+  }
+  /* Profile selects that include the team columns, with a base-column
+     retry when the columns do not exist yet. `build` receives the
+     column list and must return the query promise. */
+  function profileQuery(build){
+    return safe(build(PROFILE_COLS)).then(function(r){
+      if(r.error&&isMissingTeamCol(r.error)){ state.teamColsOk=false; return safe(build(PROFILE_COLS_BASE)); }
+      if(!r.error) state.teamColsOk=true;
+      return r;
+    });
   }
   function collRowsFor(uid){
     var c=client();
@@ -9118,11 +9230,16 @@ function swapFor(atk){
   /* Obtainability from the Pokedex module: a saved shiny mark on a
      shiny-locked / unobtainable species is invalid — never render its
      shiny sprite, and an unobtainable species never counts as caught.
-     Owner override: when the profile these marks belong to has rank
-     'owner', its shiny-locked marks are valid and render honestly for
+     Owner override (display only): when the profile these marks belong
+     to has rank 'owner', its shiny-locked marks render honestly for
      every viewer; the rank used is always that profile's own rank
-     field, never a hardcoded name or email. */
+     field, never a hardcoded name or email. Display only — those marks
+     still never count toward any shiny completion total: counting uses
+     the strict canShinyCountName() below, for every rank. */
   function canShinyForRank(name,rank){ return window.__dexCanShinyFor?window.__dexCanShinyFor(name,rank||''):(window.__dexCanShiny?window.__dexCanShiny(name):true); }
+  /* Strict counting check: shiny-locked species never count toward
+     completion totals, even on the owner's profile. */
+  function canShinyCountName(name){ return window.__dexCanShiny?window.__dexCanShiny(name):true; }
   /* Rank of the profile being rendered (the viewed trainer); when no
      profile is loaded yet, the signed-in user's own rank. */
   function profileRank(){ if(state.profile) return state.profile.rank||''; return (state.myProfile&&state.myProfile.rank)||''; }
@@ -9157,41 +9274,34 @@ function swapFor(atk){
     return spriteUrl(p.avatar_species,null,!!p.avatar_shiny,p.rank||'');
   }
   /* Pokedex completion section for a profile, in PokeMMO's in-game dex
-     summary format (Seen / Owned / Caught OT / Caught Alpha / Owned
-     Shiny / Owned Costumes, against the game's maximums 605 / 602 /
-     602 / 361 / 602 / 12). Counts come from the profile's real
-     pokedex_collection rows: Owned and Caught OT are its effective
-     Caught marks (the site does not track OT separately from traded,
-     so both read the same marks), Seen is every species with any mark,
-     Owned Shiny counts shiny marks that are valid for this profile's
-     rank (the owner's shiny-locked marks count), Caught Alpha counts
-     its Alpha marks on Alpha-eligible species. The site has no
-     costume-form tracking, so Owned Costumes honestly reads 0. */
+     summary format (Owned / Caught Alpha / Owned Shiny, against the
+     game's maximums 602 / 361 / 602). Counts come from the profile's
+     real pokedex_collection rows: Owned is its effective Caught marks,
+     Caught Alpha counts its Alpha marks on Alpha-eligible species, and
+     Owned Shiny counts only strictly shiny-able species — the owner's
+     seven shiny-locked marks still render as shiny sprites on the
+     profile, but they never count toward this total, for any rank. */
   function dexStatsHTML(isOwn,rank){
     if(state.caughtMsg) return '<p class="acct-msg is-err">'+esc(state.caughtMsg)+'</p>';
-    var seen=0,owned=0,alpha=0,shiny=0;
+    var owned=0,alpha=0,shiny=0;
     state.collRows.forEach(function(r){
       var c=!!r.caught&&canCaughtName(r.species_name);
-      var s=!!r.shiny&&canShinyForRank(r.species_name,rank);
+      var s=!!r.shiny&&canShinyCountName(r.species_name);
       var a=!!r.alpha&&canAlphaName(r.species_name);
       if(c) owned++;
       if(s) shiny++;
       if(a) alpha++;
-      if(c||s||a) seen++;
     });
     function box(label,val,max,accent){
       var pct=max?Math.min(100,Math.round(val/max*100)):0;
       return '<div class="acct-dex-box" style="--ac:'+accent+'"><span class="acct-dex-label">'+label+'</span><span class="acct-dex-num">'+val+' <small>/ '+max+'</small></span><span class="acct-dex-bar"><span class="acct-dex-fill" style="width:'+pct+'%"></span></span></div>';
     }
     var html='<div class="acct-dex-grid">'
-      +box('Seen',seen,605,'#58c24e')
       +box('Owned',owned,602,'#3d9be9')
-      +box('Caught OT',owned,602,'#e8b93c')
       +box('Caught Alpha',alpha,361,'#e0643a')
       +box('Owned Shiny',shiny,602,'#c05fd0')
-      +box('Owned Costumes',0,12,'#2bb3a3')
       +'</div>';
-    if(!seen&&!owned&&!shiny&&!alpha) html+='<p class="acct-empty" style="margin-top:10px">No Pok\u00e9dex progress yet'+(isOwn?' \u2014 mark Pok\u00e9mon Caught, Shiny or Alpha in the Pok\u00e9dex to start filling this in.':'.')+'</p>';
+    if(!owned&&!shiny&&!alpha) html+='<p class="acct-empty" style="margin-top:10px">No Pok\u00e9dex progress yet'+(isOwn?' \u2014 mark Pok\u00e9mon Caught, Shiny or Alpha in the Pok\u00e9dex to start filling this in.':'.')+'</p>';
     return html;
   }
   function caughtSpeciesId(name){
@@ -9258,10 +9368,28 @@ function swapFor(atk){
     '..KKBBBBKK..',
     '....KKKK....'
   ],{K:'#0a2f4d',B:'#2563eb',W:'#e0faff'});
-  function badgesHTML(rank){
+  /* Team Member medallion: same 12x12 chunky stepped-pixel SVG style,
+     rock-brown medallion with a boulder in the middle — earned only by
+     members of the [BRCK] BrockHard team. */
+  var TEAM_MEMBER_BADGE_SVG=pixelBadgeSVG([
+    '....KKKK....',
+    '..KKOOOOKK..',
+    '.KOOOOOOOOK.',
+    'KOOOOOOOOOOK',
+    'KOOODDDDOOOK',
+    'KOODRRRRDOOK',
+    'KOODRWRRDOOK',
+    'KOODRRRRDOOK',
+    'KOOODDDDOOOK',
+    '.KOOOOOOOOK.',
+    '..KKOOOOKK..',
+    '....KKKK....'
+  ],{K:'#2f2113',O:'#c47a2e',D:'#3d2b1a',R:'#7a6a5f',W:'#fff3d6'});
+  function badgesHTML(rank,prof){
     var items='';
     if(rank==='owner') items+='<figure class="acct-badge" title="Owner — site owner">'+OWNER_BADGE_SVG+'<figcaption>Owner</figcaption></figure>';
     else if(rank==='first') items+='<figure class="acct-badge" title="FIRST — first registered trainer">'+FIRST_BADGE_SVG+'<figcaption>FIRST</figcaption></figure>';
+    if(isBrockHardProfile(prof)) items+='<figure class="acct-badge" title="Team Member — [BRCK] BrockHard">'+TEAM_MEMBER_BADGE_SVG+'<figcaption>Team Member</figcaption></figure>';
     if(!items) items='<p class="acct-badge-none">No badges yet</p>';
     return '<div class="acct-badges"><span class="acct-badges-label">Badges</span><div class="acct-badges-row">'+items+'</div></div>';
   }
@@ -9290,16 +9418,16 @@ function swapFor(atk){
     return String(v).split(BS).join(BS+BS).split('%').join(BS+'%').split('_').join(BS+'_');
   }
   function safe(p){ return p.then(function(r){ return r; }).catch(function(e){ return {data:null,error:e}; }); }
-  function setHero(name,isOwn,rank){
+  function setHero(name,isOwn,rank,prof){
     var t=document.getElementById('acct-hero-title');
     var s=document.getElementById('acct-hero-sub');
-    if(t) t.innerHTML=isOwn?'Your <em>account.</em>':rankPrefix(rank)+esc(name)+rankBadge(rank)+'&rsquo;s <em>account.</em>';
+    if(t) t.innerHTML=isOwn?'Your <em>account.</em>':rankPrefix(rank)+esc(name)+rankBadge(rank)+teamMemberBadge(prof)+'&rsquo;s <em>account.</em>';
     if(s) s.textContent=isOwn?'Your username, favourites showcase, saved teams \u2014 and the trainers you follow.':'Their favourite Pok\u00e9mon and saved teams. Follow them to keep up with what they save.';
   }
   function userRowHTML(u,btnHTML){
     var av=avatarUrlForProfile(u);
     var img=av?'<img class="acct-mini-avatar" src="'+av+'" alt="" />':'';
-    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="'+esc(accountUrlFor(u))+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
+    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="'+esc(accountUrlFor(u))+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+teamMemberBadge(u)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+(teamDisplayText(u)?'<p class="acct-handle">'+esc(teamDisplayText(u))+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
   }
   function searchHTML(){
     if(state.accountsOk===false) return '';
@@ -9315,6 +9443,91 @@ function swapFor(atk){
       }).join('');
     }
     return h+'</div>';
+  }
+
+  /* ---- Team section (below the profile header) ----
+     Editing lives ONLY here, not in the pencil Edit Profile mode.
+     Own profile: Team Tag + Team Name fields with their own Save
+     button, saved to public.profiles (team_tag / team_name). When
+     those columns do not exist yet the save falls back to session-only
+     state and the section shows the exact SQL to add them, so nothing
+     else about profile saving breaks. Other profiles: read-only
+     "[TAG] Name", or "No team". */
+  function teamSectionHTML(isOwn,prof){
+    var h='<div class="card acct-sec"><h3>Team</h3>';
+    if(isOwn){
+      var tagVal=state.teamTagDraft!=null?state.teamTagDraft:normTeamTag(prof?prof.team_tag:'');
+      var nameVal=state.teamNameDraft!=null?state.teamNameDraft:normTeamName(prof?prof.team_name:'');
+      h+='<p class="sec-sub">Your PokeMMO team, shown on your profile as [TAG] Name. Leave both fields empty to have no team.</p>';
+      h+='<div class="acct-form"><label class="acct-team-tag-field">Team Tag<input type="text" id="acct-team-tag-input" value="'+esc(tagVal)+'" placeholder="BRCK" maxlength="6" autocomplete="off" /></label><label>Team Name<input type="text" id="acct-team-name-input" value="'+esc(nameVal)+'" placeholder="BrockHard" maxlength="30" autocomplete="off" /></label><button type="button" class="gen-go" data-act="acct-save-team">Save team</button></div>';
+      h+='<p class="acct-empty" style="margin-top:8px">Tag: 2\u20136 letters or numbers, shown in brackets. Name: 2\u201330 characters.</p>';
+      if(teamDisplayText(prof)) h+='<p class="acct-team-display">'+teamDisplayHTML(prof)+'</p>';
+      else h+='<p class="acct-empty">No team set yet.</p>';
+      if(state.teamMsg) h+='<p class="acct-msg'+(state.teamKind==='err'?' is-err':' is-ok')+'">'+esc(state.teamMsg)+'</p>';
+      if(state.teamColsOk===false){
+        h+='<p class="acct-setup">Team saving needs two new columns on the profiles table \u2014 until you run this in Supabase Dashboard \u2192 SQL Editor, your team only lasts for this session. Everything else on your profile saves as normal.<span class="acct-sql">'+esc(TEAM_SQL)+'</span></p>';
+      }
+    }else{
+      var disp=teamDisplayHTML(prof);
+      if(disp) h+='<p class="acct-team-display">'+disp+'</p>';
+      else h+='<p class="acct-empty">No team</p>';
+    }
+    return h+'</div>';
+  }
+  function applyTeamLocal(tag,name){
+    var t=tag||null, n=name||null;
+    if(state.profile){ state.profile.team_tag=t; state.profile.team_name=n; }
+    if(state.myProfile){ state.myProfile.team_tag=t; state.myProfile.team_name=n; }
+    state.teamTagDraft=tag; state.teamNameDraft=name;
+    var hdr=state.profile||state.myProfile;
+    if(hdr&&window.__updateHeaderProfile) window.__updateHeaderProfile(hdr);
+  }
+  function saveTeam(){
+    var tagEl=document.getElementById('acct-team-tag-input');
+    var nameEl=document.getElementById('acct-team-name-input');
+    var tag=normTeamTag(tagEl?tagEl.value:(state.teamTagDraft||''));
+    var name=normTeamName(nameEl?nameEl.value:(state.teamNameDraft||''));
+    state.teamTagDraft=tag; state.teamNameDraft=name;
+    var me=state.user, c=client();
+    if(!me||!c) return;
+    if((!tag&&name)||(tag&&!name)){ state.teamMsg='Add both a Team Tag and a Team Name \u2014 or clear both to have no team.'; state.teamKind='err'; render(); return; }
+    if(tag&&!/^[A-Z0-9]{2,6}$/.test(tag)){ state.teamMsg='Team Tag needs 2\u20136 letters or numbers (e.g. BRCK).'; state.teamKind='err'; render(); return; }
+    if(name&&(name.length<2||name.length>30||!/^[A-Za-z0-9][A-Za-z0-9 _\'-]*$/.test(name))){ state.teamMsg='Team Name needs 2\u201330 characters: letters, numbers, spaces, underscores or hyphens.'; state.teamKind='err'; render(); return; }
+    state.teamMsg='Saving\u2026'; state.teamKind=''; render();
+    function sessionOnly(){
+      state.teamColsOk=false;
+      applyTeamLocal(tag,name);
+      state.teamMsg='Team saved for this session only \u2014 run the SQL below in Supabase to make it permanent.';
+      state.teamKind='ok';
+      render();
+    }
+    c.from('profiles').update({team_tag:tag||null,team_name:name||null}).eq('id',me.id).select('id,team_tag,team_name').then(function(res){
+      if(res.error){
+        if(isMissingTeamCol(res.error)){ sessionOnly(); return; }
+        if(isMissingTable(res.error)){ state.accountsOk=false; state.teamMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
+        else state.teamMsg='Couldn\u2019t save your team ('+String(res.error.message||'unknown error')+').';
+        state.teamKind='err'; render(); return;
+      }
+      if(!res.data||!res.data.length){
+        /* No profile row yet: create it with the team fields included. */
+        var row={id:me.id,display_name:(state.profile&&state.profile.display_name)||metaName(me)||null,team_tag:tag||null,team_name:name||null};
+        c.from('profiles').upsert(row,{onConflict:'id'}).then(function(up){
+          if(up.error){
+            if(isMissingTeamCol(up.error)){ sessionOnly(); return; }
+            state.teamMsg='Couldn\u2019t save your team ('+String(up.error.message||'unknown error')+').'; state.teamKind='err'; render(); return;
+          }
+          state.teamColsOk=true; applyTeamLocal(tag,name);
+          state.teamMsg=tag?('Team saved \u2014 your profile now shows ['+tag+'] '+name+'.'):'Team cleared.';
+          state.teamKind='ok'; render();
+        }).catch(function(){ state.teamMsg='Couldn\u2019t save your team.'; state.teamKind='err'; render(); });
+        return;
+      }
+      state.teamColsOk=true;
+      applyTeamLocal(tag,name);
+      state.teamMsg=tag?('Team saved \u2014 your profile now shows ['+tag+'] '+name+'.'+(isBrockHardTeam(tag,name)?' You now have the Team Member badge.':'')):'Team cleared.';
+      state.teamKind='ok';
+      render();
+    }).catch(function(){ state.teamMsg='Couldn\u2019t save your team.'; state.teamKind='err'; render(); });
   }
 
   function render(){
@@ -9351,7 +9564,7 @@ function swapFor(atk){
     var name=prof?prof.display_name:(isOwn?(metaName(me)||emailPrefix(me.email||'')):'Trainer');
     var known=!!prof||isOwn;
     var rank=prof?prof.rank:'';
-    setHero(name,isOwn,rank);
+    setHero(name,isOwn,rank,prof);
     var h='';
     if(state.accountsOk===false) h+='<p class="acct-setup">'+esc(SETUP_MSG)+'</p>';
     var isEditing=!!(isOwn&&state.editing);
@@ -9369,8 +9582,8 @@ function swapFor(atk){
     }
     var nameHtml=isEditing
       ?'<label class="acct-edit-name" style="font-size:.85rem;font-weight:800">Username<input type="text" id="acct-edit-name-input" value="'+esc(state.editName)+'" maxlength="20" autocomplete="username" /></label><p class="acct-empty" style="margin-top:4px">3\u201320 characters, letters, numbers and underscores only.</p>'+nameCooldownNoteHTML()
-      :'<p class="acct-name">'+rankPrefix(rank)+esc(name)+rankBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
-    h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0;flex:1 1 auto">'+nameHtml+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div>'+badgesHTML(rank)+'</div>';
+      :'<p class="acct-name">'+rankPrefix(rank)+esc(name)+rankBadge(rank)+teamMemberBadge(prof)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
+    h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0;flex:1 1 auto">'+nameHtml+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div>'+badgesHTML(rank,prof)+'</div>';
     if(!isOwn){
       if(me) h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-follow">'+(state.isFollowing?'Unfollow':'Follow')+'</button>'+(state.followMsg?' <span class="acct-msg">'+esc(state.followMsg)+'</span>':'')+'</div>';
       else h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-signin">Sign in to follow</button></div>';
@@ -9403,6 +9616,9 @@ function swapFor(atk){
       h+='<p class="acct-msg'+(state.editProfileKind==='err'?' is-err':' is-ok')+'">'+esc(state.editProfileMsg)+'</p>';
     }
     h+='</div>';
+    /* Team section: directly below the profile header, edited only
+       inside this section itself (see teamSectionHTML). */
+    h+=teamSectionHTML(isOwn,prof);
     /* No standalone Username section in view mode: the username shows
        only as the name / @handle in the profile header above, and it is
        edited exclusively inside the pencil Edit Profile mode (the
@@ -9454,6 +9670,7 @@ function swapFor(atk){
     state.followers=0; state.following=0; state.isFollowing=false;
     state.avatarSel=''; state.avatarShiny=false;
     state.editing=false; state.editName=''; state.editAvatarSel=''; state.editAvatarShiny=false; state.editProfileMsg=''; state.editProfileKind='';
+    state.teamTagDraft=null; state.teamNameDraft=null; state.teamMsg=''; state.teamKind='';
     var me=state.user;
     var c=client();
     if(!c){ state.loaded=true; render(); return; }
@@ -9473,7 +9690,7 @@ function swapFor(atk){
     if(!state.loaded){ state.loading=true; render(); }
     var isOwn=!!me&&(rawKey===''||targetId===me.id);
     Promise.all([
-      preloadedProfile?Promise.resolve({data:preloadedProfile,error:null}):safe(c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank,created_at').eq('id',targetId).maybeSingle()),
+      preloadedProfile?Promise.resolve({data:preloadedProfile,error:null}):profileQuery(function(cols){ return c.from('profiles').select(cols).eq('id',targetId).maybeSingle(); }),
       safe(c.from('favorites').select('species_id,species_name').eq('user_id',targetId).order('created_at',{ascending:false})),
       safe(c.from('saved_teams').select('id,name,team,created_at').eq('user_id',targetId).order('created_at',{ascending:false})),
       safe(c.from('follows').select('id',{count:'exact',head:true}).eq('following_id',targetId)),
@@ -9544,7 +9761,7 @@ function swapFor(atk){
       /* Legacy /account/<uid> link: resolve by id, then replace the URL
          with the username URL so the UID never stays in the address. */
       if(!state.loaded){ state.loading=true; render(); }
-      safe(c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank,created_at').eq('id',rawKey).maybeSingle()).then(function(res){
+      profileQuery(function(cols){ return c.from('profiles').select(cols).eq('id',rawKey).maybeSingle(); }).then(function(res){
         if(res.error){
           if(isMissingTable(res.error)) state.accountsOk=false;
           state.loading=false; state.loaded=true; state.viewedNotFound=true; render(); return;
@@ -9560,7 +9777,7 @@ function swapFor(atk){
     }
     /* Username link: case-insensitive lookup by display_name. */
     if(!state.loaded){ state.loading=true; render(); }
-    safe(c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank,created_at').ilike('display_name',likeEscape(rawKey)).limit(1)).then(function(res){
+    profileQuery(function(cols){ return c.from('profiles').select(cols).ilike('display_name',likeEscape(rawKey)).limit(1); }).then(function(res){
       var prof=null;
       if(!res.error&&res.data&&res.data.length) prof=res.data[0];
       if(res.error&&isMissingTable(res.error)) state.accountsOk=false;
@@ -9578,7 +9795,7 @@ function swapFor(atk){
     if(state.savingProfile) return; /* see the pokemmo:auth listener: never clobber an in-flight save with a pre-save read */
     var name=metaName(me);
     if(!name) return;
-    c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank').eq('id',me.id).maybeSingle().then(function(res){
+    profileQuery(function(cols){ return c.from('profiles').select(cols).eq('id',me.id).maybeSingle(); }).then(function(res){
       if(res.error){
         if(isMissingTable(res.error)) state.accountsOk=false;
         return;
@@ -9629,7 +9846,7 @@ function swapFor(atk){
     var c=client();
     if(!c){ state.searchMsg='Sign-in couldn\u2019t load \u2014 reload the page and try again.'; render(); return; }
     state.searchMsg='';
-    c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank').ilike('display_name','%'+likeEscape(q)+'%').order('display_name').limit(20).then(function(res){
+    profileQuery(function(cols){ return c.from('profiles').select(cols).ilike('display_name','%'+likeEscape(q)+'%').order('display_name').limit(20); }).then(function(res){
       if(res.error){
         if(isMissingTable(res.error)){ state.accountsOk=false; }
         state.searchMsg='Couldn\u2019t search right now ('+String(res.error.message||'unknown error')+').';
@@ -9662,7 +9879,7 @@ function swapFor(atk){
       }
       var ids=(res.data||[]).map(function(r){ return r[other]; });
       if(!ids.length){ if(kind==='followers') state.followerList=[]; else state.followingList=[]; render(); return; }
-      c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank').in('id',ids).then(function(pr){
+      profileQuery(function(cols){ return c.from('profiles').select(cols).in('id',ids); }).then(function(pr){
         var byId={};
         (pr.data||[]).forEach(function(p){ byId[p.id]=p; });
         var list=ids.map(function(id){ return byId[id]||{id:id,display_name:'',avatar_species:null,avatar_shiny:false,rank:''}; });
@@ -9744,7 +9961,7 @@ function swapFor(atk){
             else state.editMsg='Username saved for sign-in, but the public profile didn\u2019t save ('+String(ins.error.message||'unknown error')+').';
             state.editKind='err'; render(); return;
           }
-          state.myProfile={id:me.id,display_name:name,avatar_species:state.profile?state.profile.avatar_species:null,avatar_shiny:state.profile?!!state.profile.avatar_shiny:false,rank:state.profile?state.profile.rank:''};
+          state.myProfile={id:me.id,display_name:name,avatar_species:state.profile?state.profile.avatar_species:null,avatar_shiny:state.profile?!!state.profile.avatar_shiny:false,rank:state.profile?state.profile.rank:'',team_tag:state.profile?state.profile.team_tag:null,team_name:state.profile?state.profile.team_name:null};
           state.profile=state.myProfile;
           window.__ownUsername=name;
           if(state.viewedKey&&state.viewedKey!==name) canonicalAccountReplace(name);
@@ -9824,7 +10041,7 @@ function swapFor(atk){
              upsert's .select()), not just what was sent — state can never
              drift from the saved avatar_shiny again. */
           var savedRow=(res.data&&res.data[0])?res.data[0]:null;
-          var p={id:me.id,display_name:name,avatar_species:(savedRow&&savedRow.avatar_species!=null)?savedRow.avatar_species:row.avatar_species,avatar_shiny:savedRow?!!savedRow.avatar_shiny:row.avatar_shiny,rank:state.profile?state.profile.rank:''};
+          var p={id:me.id,display_name:name,avatar_species:(savedRow&&savedRow.avatar_species!=null)?savedRow.avatar_species:row.avatar_species,avatar_shiny:savedRow?!!savedRow.avatar_shiny:row.avatar_shiny,rank:state.profile?state.profile.rank:'',team_tag:state.profile?state.profile.team_tag:null,team_name:state.profile?state.profile.team_name:null};
           state.profileGen++;
           state.savingProfile=false;
           state.profile=p; state.myProfile=p;
@@ -9858,7 +10075,7 @@ function swapFor(atk){
         state.avatarKind='err'; render(); return;
       }
       var savedRowA=(res.data&&res.data[0])?res.data[0]:null;
-      var p={id:me.id,display_name:row.display_name,avatar_species:savedRowA&&savedRowA.avatar_species!=null?savedRowA.avatar_species:state.avatarSel,avatar_shiny:savedRowA?!!savedRowA.avatar_shiny:!!state.avatarShiny,rank:state.profile?state.profile.rank:''};
+      var p={id:me.id,display_name:row.display_name,avatar_species:savedRowA&&savedRowA.avatar_species!=null?savedRowA.avatar_species:state.avatarSel,avatar_shiny:savedRowA?!!savedRowA.avatar_shiny:!!state.avatarShiny,rank:state.profile?state.profile.rank:'',team_tag:state.profile?state.profile.team_tag:null,team_name:state.profile?state.profile.team_name:null};
       state.profileGen++;
       state.profile=p; state.myProfile=p;
       state.avatarShiny=p.avatar_shiny;
@@ -9878,7 +10095,7 @@ function swapFor(atk){
         else state.avatarMsg='Couldn\u2019t remove that picture ('+String(res.error.message||'unknown error')+').';
         state.avatarKind='err'; render(); return;
       }
-      var p={id:me.id,display_name:row.display_name,avatar_species:null,avatar_shiny:false,rank:state.profile?state.profile.rank:''};
+      var p={id:me.id,display_name:row.display_name,avatar_species:null,avatar_shiny:false,rank:state.profile?state.profile.rank:'',team_tag:state.profile?state.profile.team_tag:null,team_name:state.profile?state.profile.team_name:null};
       state.profile=p; state.myProfile=p; state.avatarSel=''; state.avatarShiny=false;
       if(window.__updateHeaderProfile) window.__updateHeaderProfile(p);
       state.avatarMsg='Profile picture removed.';
@@ -9944,6 +10161,7 @@ function swapFor(atk){
     else if(act==='acct-fav'){ openInPokedex(el.getAttribute('data-name')); }
     else if(act==='acct-edit-profile'){ enterEditProfile(); }
     else if(act==='acct-save-profile'){ saveProfileEdit(); }
+    else if(act==='acct-save-team'){ saveTeam(); }
     else if(act==='acct-cancel-edit'){ cancelEditProfile(); }
     else if(act==='acct-pick-edit-avatar'){
       syncEditNameFromDom();
@@ -9998,6 +10216,8 @@ function swapFor(atk){
   });
   root.addEventListener('input',function(ev){
     if(ev.target&&ev.target.id==='acct-edit-name-input'){ state.editName=ev.target.value; }
+    if(ev.target&&ev.target.id==='acct-team-tag-input'){ state.teamTagDraft=ev.target.value; state.teamMsg=''; }
+    if(ev.target&&ev.target.id==='acct-team-name-input'){ state.teamNameDraft=ev.target.value; state.teamMsg=''; }
   });
   root.addEventListener('submit',function(ev){
     if(ev.target&&ev.target.id==='acct-name-form'){ ev.preventDefault(); saveName(); }
@@ -10005,6 +10225,7 @@ function swapFor(atk){
   root.addEventListener('keydown',function(ev){
     if(ev.key==='Enter'&&ev.target&&ev.target.id==='acct-search-input'){ ev.preventDefault(); runSearch(); }
     if(ev.key==='Enter'&&ev.target&&ev.target.id==='acct-edit-name-input'){ ev.preventDefault(); saveProfileEdit(); }
+    if(ev.key==='Enter'&&ev.target&&(ev.target.id==='acct-team-tag-input'||ev.target.id==='acct-team-name-input')){ ev.preventDefault(); saveTeam(); }
     if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-fav'){ ev.preventDefault(); openInPokedex(ev.target.getAttribute('data-name')); }
     if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-edit-avatar'){ ev.preventDefault(); syncEditNameFromDom(); state.editAvatarSel=ev.target.getAttribute('data-name')||''; var ekrow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.editAvatarSel) ekrow=r; }); state.editAvatarShiny=!!(ekrow&&ekrow.shiny); state.editProfileMsg=''; render(); }
     if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-avatar'){ ev.preventDefault(); state.avatarSel=ev.target.getAttribute('data-name')||''; var krow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) krow=r; }); state.avatarShiny=!!(krow&&krow.shiny); state.avatarMsg=''; render(); }
@@ -10028,6 +10249,159 @@ function swapFor(atk){
   window.__renderAccount=function(){ loadViewed(); };
   if(onAccountView()) loadViewed();
 })();
+</script>
+
+<script>
+/* ================= MEMBERS =================
+   Registered-members directory at /members (linked from the header
+   account dropdown, between Account and Log out). Lists every profile
+   in public.profiles with its avatar, username and rank badge, ordered
+   Owner first, then FIRST, then alphabetically by username, and
+   searchable by username. Each row links to that trainer's profile at
+   /account/<username> (the router turns the link into in-app
+   navigation). Every row shows the member's rank badge (Owner / FIRST /
+   Member) next to their name, plus the Team Member badge — the same
+   .team-member-badge pill as on profiles — when the member's fetched
+   team_tag / team_name is exactly the [BRCK] BrockHard team (exact,
+   case-sensitive match only).
+   Pokedex completion is best-effort: when the member's
+   pokedex_collection rows are readable, the row shows Owned / Shiny /
+   Alpha against the in-game maximums 602 / 602 / 361, counted strictly
+   (shiny-locked species never count, for any rank — the same rule as
+   the profile completion section); when they are not readable the row
+   simply omits it. */
+(function(){
+  "use strict";
+  var esc=window.__esc||function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+  var state={loaded:false,loading:false,list:[],dex:{},dexOk:false,q:'',err:''};
+  function client(){ return window.__supabaseClient||null; }
+  function rankBadge(rank){
+    if(rank==='owner') return '<span class="owner-badge">Owner</span>';
+    if(rank==='first') return '<span class="first-badge">FIRST</span>';
+    return '<span class="member-rank">Member</span>';
+  }
+  /* Team Member badge: only for the [BRCK] BrockHard team — tag exactly
+     "BRCK" and name exactly "BrockHard", case-sensitive, no variants —
+     same pill (.team-member-badge) and same rule as on profiles / the
+     Account page, applied here in the Members list row renderer so it
+     shows next to every BrockHard member's name alongside their rank
+     badge. Lowercase, extra spacing, "Brock Hard", brackets in the
+     stored value, or a combined "[BRCK] BrockHard" string saved into a
+     single field do NOT qualify. */
+  function isMissingTeamCol(err){
+    if(!err) return false;
+    var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
+    return /team_tag|team_name/i.test(m)&&(/does not exist/i.test(m)||/Could not find/i.test(m)||/schema cache/i.test(m));
+  }
+  function isBrockHardProfile(u){
+    return !!u&&u.team_tag==='BRCK'&&u.team_name==='BrockHard';
+  }
+  function teamMemberBadge(u){ return isBrockHardProfile(u)?'<span class="team-member-badge">Team Member</span>':''; }
+  function teamText(u){
+    var tag=String(u&&u.team_tag||'').trim().replace(/^\[/,'').replace(/\]$/,'').trim().toUpperCase();
+    var nm=String(u&&u.team_name||'').trim();
+    if(tag&&nm) return '['+tag+'] '+nm;
+    return nm||(tag?'['+tag+']':'');
+  }
+  function rankOrder(rank){ return rank==='owner'?0:(rank==='first'?1:2); }
+  function avatarFor(u){
+    if(!u.avatar_species||!window.__spriteUrlForName) return '';
+    /* Display follows the profile's own rank (the owner's shiny-locked
+       avatar renders shiny), exactly like the Account page. */
+    var canShiny=window.__dexCanShinyFor?window.__dexCanShinyFor(u.avatar_species,u.rank||''):(window.__dexCanShiny?window.__dexCanShiny(u.avatar_species):true);
+    return window.__spriteUrlForName(u.avatar_species,!!u.avatar_shiny&&canShiny)||'';
+  }
+  function accountUrl(u){
+    if(window.__accountUrlFor) return window.__accountUrlFor(u);
+    var route='/account/'+encodeURIComponent(u.display_name||'');
+    return window.__urlForRoute?window.__urlForRoute(route):route;
+  }
+  function dexText(id){
+    var d=state.dex[id];
+    if(!state.dexOk||!d) return '';
+    return 'Pok\u00e9dex \u2014 Owned '+d.caught+' / 602 \u00b7 Shiny '+d.shiny+' / 602 \u00b7 Alpha '+d.alpha+' / 361';
+  }
+  function rowHTML(u){
+    var av=avatarFor(u);
+    var name=u.display_name||'Trainer';
+    var img=av?'<img class="acct-mini-avatar" src="'+esc(av)+'" alt="" />':'<span class="acct-mini-avatar members-initial" aria-hidden="true">'+esc(name.charAt(0).toUpperCase())+'</span>';
+    var dex=dexText(u.id);
+    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><span class="members-name-line"><a href="'+esc(accountUrl(u))+'">'+esc(name)+'</a>'+rankBadge(u.rank)+teamMemberBadge(u)+'</span>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+(teamText(u)?'<p class="acct-handle">'+esc(teamText(u))+'</p>':'')+(dex?'<p class="acct-handle members-dex">'+esc(dex)+'</p>':'')+'</div></div></div>';
+  }
+  function renderList(){
+    var el=document.getElementById('members-list');
+    if(!el) return;
+    if(state.err){ el.innerHTML='<p class="acct-empty">'+esc(state.err)+'</p>'; return; }
+    if(!state.loaded){ el.innerHTML='<p class="acct-empty">Loading members\u2026</p>'; return; }
+    var q=state.q.trim().toLowerCase();
+    var rows=state.list.filter(function(u){ return !q||String(u.display_name||'').toLowerCase().indexOf(q)>=0; });
+    if(!rows.length){ el.innerHTML='<p class="acct-empty">'+(q?'No members match \u201c'+esc(state.q.trim())+'\u201d.':'No members yet.')+'</p>'; return; }
+    el.innerHTML=rows.map(rowHTML).join('');
+  }
+  function render(){
+    var root=document.getElementById('members-root');
+    if(!root) return;
+    if(!root.getAttribute('data-built')){
+      root.setAttribute('data-built','1');
+      root.innerHTML='<div class="card acct-sec"><h3>All members</h3><p class="sec-sub">Search by username. The Owner and FIRST trainers are listed first, then everyone else alphabetically \u2014 tap a name to open their profile.</p><div class="acct-form"><label>Username<input type="text" id="members-search-input" placeholder="Search members\u2026" maxlength="40" autocomplete="off" /></label></div><div id="members-list"></div></div>';
+      var inp=document.getElementById('members-search-input');
+      if(inp) inp.addEventListener('input',function(){ state.q=inp.value; renderList(); });
+    }
+    renderList();
+  }
+  function load(){
+    if(state.loading||state.loaded){ render(); return; }
+    var c=client();
+    if(!c){
+      render();
+      var tries=0;
+      var timer=setInterval(function(){
+        tries++;
+        if(client()||tries>=40){
+          clearInterval(timer);
+          if(client()) load();
+          else { state.err='Sign-in couldn\u2019t load \u2014 reload the page and try again.'; state.loaded=true; renderList(); }
+        }
+      },250);
+      return;
+    }
+    state.loading=true; render();
+    var membersQuery=function(cols){ return c.from('profiles').select(cols).order('display_name',{ascending:true}).limit(500); };
+    membersQuery('id,display_name,avatar_species,avatar_shiny,rank,team_tag,team_name').then(function(firstRes){
+      if(firstRes.error&&isMissingTeamCol(firstRes.error)) return membersQuery('id,display_name,avatar_species,avatar_shiny,rank');
+      return firstRes;
+    }).then(function(res){
+      state.loading=false;
+      if(res.error){ state.err='Couldn\u2019t load members right now ('+String(res.error.message||'unknown error')+').'; state.loaded=true; renderList(); return; }
+      state.list=(res.data||[]).filter(function(u){ return !!(u&&u.display_name); });
+      state.list.sort(function(a,b){
+        var d=rankOrder(a.rank)-rankOrder(b.rank);
+        if(d) return d;
+        return String(a.display_name).toLowerCase().localeCompare(String(b.display_name).toLowerCase());
+      });
+      state.loaded=true; renderList();
+      c.from('pokedex_collection').select('user_id,species_name,caught,shiny,alpha').then(function(cr){
+        if(cr.error||!cr.data) return;
+        var dex={};
+        cr.data.forEach(function(r){
+          var d=dex[r.user_id]||(dex[r.user_id]={caught:0,shiny:0,alpha:0});
+          if(r.caught&&(!window.__dexCanCaught||window.__dexCanCaught(r.species_name))) d.caught++;
+          if(r.shiny&&(!window.__dexCanShiny||window.__dexCanShiny(r.species_name))) d.shiny++;
+          if(r.alpha&&(!window.__dexCanAlpha||window.__dexCanAlpha(r.species_name))) d.alpha++;
+        });
+        state.dex=dex; state.dexOk=true; renderList();
+      }).catch(function(){});
+    }).catch(function(){
+      state.loading=false; state.err='Couldn\u2019t load members right now.'; state.loaded=true; renderList();
+    });
+  }
+  window.__renderMembers=function(){ render(); load(); };
+  /* Direct load at /members: the router already showed this view before
+     this module parsed, so start now instead of waiting for a navigation. */
+  var mv=document.getElementById('view-members');
+  if(mv&&mv.classList.contains('active')) window.__renderMembers();
+})();
+
 </script>
 
 </body>
