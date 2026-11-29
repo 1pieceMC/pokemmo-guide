@@ -478,6 +478,28 @@
   .dex-row.evo-open .dex-evo{display:block}
   .dex-evo ul{margin:6px 0;padding-left:20px}
   .dex-evo li{margin:5px 0;font-size:.93rem}
+  /* ---------- logged-in collection ---------- */
+  .dex-collection{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .dex-coll-head{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+  .dex-coll-head span{color:var(--ink2);font-size:.92rem;font-weight:700}
+  .dex-coll-bar{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+  .dex-coll-fill{height:100%;width:0%;background:var(--teal);transition:width .3s ease}
+  .dex-coll-note{font-size:.88rem;color:var(--ink2);margin:8px 0 0}
+  .dex-coll-error{font-size:.9rem;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:9px;padding:8px 10px;margin:8px 0 0}
+  .dex-col-btn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.85rem;border-radius:9px;padding:8px 11px;cursor:pointer;min-height:38px;white-space:nowrap}
+  .dex-col-btn:hover{border-color:var(--teal)}
+  .dex-col-btn.is-on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .dex-col-btn.dex-fav.is-on{background:var(--gold);border-color:var(--gold);color:#221a05}
+  .dex-col-btn:disabled{opacity:.55;cursor:not-allowed}
+  .dex-col-btn:disabled:hover{border-color:var(--line)}
+  /* ---------- saved teams ---------- */
+  .save-team-row{display:flex;gap:10px;flex-wrap:wrap}
+  .save-team-row input[type="text"]{flex:1 1 220px;font:inherit;font-weight:600;color:var(--ink);background:var(--surface2);border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;min-height:44px}
+  .saved-teams-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .saved-team{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .saved-team-mons{display:block;color:var(--ink2);font-size:.88rem;font-weight:600;margin-top:2px}
+  .saved-team-btns{display:flex;gap:8px}
+  .saved-team-empty{color:var(--ink2);font-size:.92rem}
   .evo-chain{font-size:1rem;font-weight:700;margin:4px 0 8px;line-height:1.7}
   .evo-m{color:var(--ink2);font-weight:700;font-size:.86rem}
   .dex-seasons{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
@@ -2176,6 +2198,16 @@
             <button type="button" class="gen-alt" id="opt-team-clear">Clear</button>
           </div>
           <div class="gen-out" id="opt-team-out" aria-live="polite"></div>
+          <div class="saved-teams" id="saved-teams">
+            <h5 class="subh" style="font-size:1.05rem;margin-top:18px">Saved teams</h5>
+            <p id="saved-teams-hint" style="font-size:.9rem;color:var(--ink2);margin:0 0 8px">Sign in to save teams.</p>
+            <div class="save-team-row">
+              <input type="text" id="save-team-name" placeholder="Team name&hellip;" maxlength="80" aria-label="Team name" disabled />
+              <button type="button" class="gen-go" id="save-team-btn" disabled>Save team</button>
+            </div>
+            <p id="save-team-msg" role="status" style="font-size:.9rem;margin:8px 0 0"></p>
+            <ul class="saved-teams-list" id="saved-teams-list"></ul>
+          </div>
         </div>
         <div class="cols">
           <div class="card"><h4>What the check actually does</h4><ul>
@@ -2255,6 +2287,19 @@
           <option value="sinnoh">Sinnoh — Gen 4</option>
           <option value="unova">Unova — Gen 5</option>
         </select>
+        <select id="dex-collection-filter" aria-label="Filter by collection status">
+          <option value="all">All species</option>
+          <option value="caught">Caught</option>
+          <option value="notcaught">Not caught</option>
+          <option value="shiny">Shiny</option>
+          <option value="favorites">Favourites</option>
+        </select>
+      </div>
+      <div class="dex-collection" id="dex-collection">
+        <div class="dex-coll-head"><strong>My collection</strong> <span id="dex-coll-summary">Sign in to track your collection</span></div>
+        <div class="dex-coll-bar" role="progressbar" aria-label="Pok&eacute;dex collection progress" aria-valuemin="0" aria-valuemax="655" aria-valuenow="0"><div class="dex-coll-fill" id="dex-coll-fill"></div></div>
+        <p class="dex-coll-note" id="dex-coll-note">Sign in to track your collection &mdash; mark species Caught or Shiny and star your favourites. Your marks are saved to your account.</p>
+        <p class="dex-coll-error" id="dex-coll-error" role="alert" hidden></p>
       </div>
       <p style="color:var(--ink2);font-size:.9rem;margin:10px 0 0" id="dex-count" aria-live="polite"></p>
       <div class="dex-list" id="dex-list"></div>
@@ -7719,21 +7764,44 @@ function swapFor(atk){
       notes.forEach(function(n){ html+='<p style="font-size:.88rem;margin:6px 0 0">'+n+'</p>'; });
       return html+srcNote;
     }
+    /* ---- logged-in collection (Supabase): read-only view of
+       window.PokeCollection state; the collection module (after the auth
+       script) owns all reads/writes. Logged out, every entry reads as
+       uncaught / not shiny / not favourited. ---- */
+    function colState(name){
+      var c=window.PokeCollection;
+      if(!c||!c.state) return {caught:false,shiny:false,fav:false};
+      var col=c.state.coll[name]||{};
+      return {caught:!!col.caught,shiny:!!col.shiny,fav:!!c.state.favs[name]};
+    }
+    function colLoggedIn(){ var c=window.PokeCollection; return !!(c&&c.state&&c.state.user); }
     function render(){
       var q=(document.getElementById('dex-search').value||'').trim().toLowerCase();
       var reg=document.getElementById('dex-region').value;
       var eggSel=document.getElementById('dex-egg').value;
+      var cfv=(document.getElementById('dex-collection-filter')||{value:'all'}).value;
+      window.__dexTotal=DEX.length;
       var out=[], shown=0;
       DEX.forEach(function(e){
         if(reg!=='all' && genOf(e[2])!==reg) return;
         if(eggSel!=='all' && (EGG[e[0]]||'').split(' / ').indexOf(eggSel)===-1) return;
         if(q && e[0].toLowerCase().indexOf(q)===-1) return;
+        if(cfv==='caught'&&!colState(e[0]).caught) return;
+        if(cfv==='notcaught'&&colState(e[0]).caught) return;
+        if(cfv==='shiny'&&!colState(e[0]).shiny) return;
+        if(cfv==='favorites'&&!colState(e[0]).fav) return;
         shown++;
+        var cs=colState(e[0]);
+        var colDis=colLoggedIn()?'':' disabled="disabled"';
+        var colHint=colLoggedIn()?'':' title="Sign in to track your collection"';
         out.push('<div class="dex-row"><div class="dex-main">'+spriteFor(e)
           +'<div><div class="dex-name">'+esc(e[0])+'</div><div class="dex-nums">'+esc(regionNums(e))+'</div>'+eggBadges(e[0])+'</div>'
           +'<div class="types" style="margin:0;display:flex;gap:5px;flex-wrap:wrap">'+typeBadges(e[1])+'</div>'
           +'<span class="dex-btns"><button type="button" class="dex-loc-btn" data-dex="'+esc(e[0])+'" aria-expanded="false">Locations</button>'
-          +'<button type="button" class="dex-evo-btn" data-evo="'+esc(e[0])+'" aria-expanded="false">Evolution</button></span></div>'
+          +'<button type="button" class="dex-evo-btn" data-evo="'+esc(e[0])+'" aria-expanded="false">Evolution</button>'
+          +'<button type="button" class="dex-col-btn'+(cs.caught?' is-on':'')+'" data-col="caught" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.caught?'true':'false')+'"'+colDis+colHint+'>\u2713 Caught</button>'
+          +'<button type="button" class="dex-col-btn'+(cs.shiny?' is-on':'')+'" data-col="shiny" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.shiny?'true':'false')+'"'+colDis+colHint+'>\u2726 Shiny</button>'
+          +'<button type="button" class="dex-col-btn dex-fav'+(cs.fav?' is-on':'')+'" data-col="fav" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.fav?'true':'false')+'"'+colDis+colHint+'>'+(cs.fav?'\u2605 Favourite':'\u2606 Favourite')+'</button></span></div>'
           +'<div class="dex-loc"></div><div class="dex-evo"></div></div>');
       });
       listEl.innerHTML=out.length?out.join(''):'<p style="color:var(--ink2)">No species match that search with these filters.</p>';
@@ -7748,7 +7816,34 @@ function swapFor(atk){
     })();
     document.getElementById('dex-search').addEventListener('input',render);
     document.getElementById('dex-region').addEventListener('change',render);
+    var dexColFilter=document.getElementById('dex-collection-filter');
+    if(dexColFilter) dexColFilter.addEventListener('change',render);
     listEl.addEventListener('click',function(ev){
+      var cBtn=ev.target.closest?ev.target.closest('.dex-col-btn'):null;
+      if(cBtn){
+        if(cBtn.disabled) return;
+        var C=window.PokeCollection; if(!C) return;
+        var kind=cBtn.getAttribute('data-col');
+        var nm=cBtn.getAttribute('data-name');
+        var nat=parseInt(cBtn.getAttribute('data-nat'),10)||null;
+        var row=cBtn.closest('.dex-row');
+        var done=function(st){
+          if(!st||!row) return;
+          Array.prototype.forEach.call(row.querySelectorAll('.dex-col-btn'),function(b){
+            var k=b.getAttribute('data-col');
+            var on=k==='fav'?st.fav:(k==='shiny'?st.shiny:st.caught);
+            b.setAttribute('aria-pressed',on?'true':'false');
+            b.classList.toggle('is-on',!!on);
+            if(k==='fav') b.textContent=on?'\u2605 Favourite':'\u2606 Favourite';
+          });
+          var cf=document.getElementById('dex-collection-filter');
+          if(cf&&cf.value!=='all') render();
+        };
+        if(kind==='fav') C.toggleFav(nm,nat).then(done);
+        else if(kind==='shiny') C.toggleShiny(nm,nat).then(done);
+        else C.toggleCaught(nm,nat).then(done);
+        return;
+      }
       var btn=ev.target.closest?ev.target.closest('.dex-loc-btn'):null;
       var eBtn=ev.target.closest?ev.target.closest('.dex-evo-btn'):null;
       var sBtn=ev.target.closest?ev.target.closest('.dex-season'):null;
@@ -7903,14 +7998,17 @@ function swapFor(atk){
       <p class="auth-success" id="authSuccess" role="status" hidden></p>
       <button type="submit" class="auth-submit" id="authSubmit">Log in</button>
     </form>
-    <p class="auth-note">Your account is only used to sign in — no guide content changes.</p>
+    <p class="auth-note">Your account saves your Pok&eacute;dex collection, favourites and saved teams &mdash; nothing else changes.</p>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* Supabase Auth — sign up / log in / log out. Auth-only: no saved teams,
-   favourites, or database tables. The publishable key below is public by
-   design and is the only key that belongs in client code. */
+/* Supabase Auth — sign up / log in / log out. The publishable key below is
+   public by design and is the only key that belongs in client code. The
+   client is exposed as window.__supabaseClient for the collection module
+   (favourites, saved teams, Pokedex collection — the script after this
+   one); every auth change is also announced as a 'pokemmo:auth' event
+   with {user} so the collection module can load / clear on login/logout. */
 (function(){
   var SUPABASE_URL='https://xdmptszraohlmpmrcxjj.supabase.co';
   var SUPABASE_ANON_KEY='sb_publishable_3QrvYMXcK2h4r5vBcOogNQ_DeSrsWjo';
@@ -8024,6 +8122,7 @@ function swapFor(atk){
     client.auth.signOut().then(function(){
       currentUser=null;
       renderHeader();
+      emitAuth();
     });
   });
   closeBtn.addEventListener('click',closeModal);
@@ -8068,17 +8167,24 @@ function swapFor(atk){
 
   /* Init once. If the CDN failed, the site keeps working and the button
      explains the problem instead of silently doing nothing. */
+  function emitAuth(){
+    window.__currentUser=currentUser;
+    window.dispatchEvent(new CustomEvent('pokemmo:auth',{detail:{user:currentUser}}));
+  }
   if(window.supabase && window.supabase.createClient){
     try{
       client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      window.__supabaseClient=client;
       authReady=true;
       client.auth.getSession().then(function(res){
         currentUser=(res.data && res.data.session)?res.data.session.user:null;
         renderHeader();
-      }).catch(function(){ renderHeader(); });
+        emitAuth();
+      }).catch(function(){ renderHeader(); emitAuth(); });
       client.auth.onAuthStateChange(function(_event,session){
         currentUser=session?session.user:null;
         renderHeader();
+        emitAuth();
       });
     }catch(err){
       authReady=false;
@@ -8088,6 +8194,259 @@ function swapFor(atk){
     renderHeader();
   }
   renderHeader();
+})();
+</script>
+
+<script>
+/* ================= COLLECTION (logged-in) =================
+   Pokedex collection, favourites and saved teams on top of Supabase Auth.
+   Uses only the publishable key, via the client the auth script created
+   (window.__supabaseClient); no secret key anywhere.
+   Tables (see ~/workspace/pokemmo-guide/supabase-collection.sql — run it
+   in Supabase Dashboard > SQL Editor first): public.favorites,
+   public.saved_teams, public.pokedex_collection. If the tables do not
+   exist yet, every query fails gracefully (PGRST205 / "relation does not
+   exist") and the site keeps working with a clear message instead of
+   crashing. Data loads only when a session exists, and refreshes on
+   login/logout via the 'pokemmo:auth' event. */
+(function(){
+  var TOTAL_FALLBACK=655;
+  var state={user:null,favs:{},coll:{},teams:[],tablesOk:null,loading:false};
+  function client(){ return window.__supabaseClient||null; }
+  function total(){ return (typeof window.__dexTotal==='number'&&window.__dexTotal>0)?window.__dexTotal:TOTAL_FALLBACK; }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function isMissingTable(err){
+    if(!err) return false;
+    if(err.code==='PGRST205') return true;
+    var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
+    return /relation .* does not exist/i.test(m)||/Could not find the table/i.test(m)||/PGRST205/.test(m);
+  }
+  function setTableError(msg){
+    var el=document.getElementById('dex-coll-error');
+    if(el){ el.textContent=msg||''; el.hidden=!msg; }
+    if(msg){ var sm=document.getElementById('save-team-msg'); if(sm) sm.textContent=msg; }
+  }
+  var TABLE_MSG='Collection tables not set up yet \u2014 run the SQL in Supabase Dashboard \u2192 SQL Editor first (supabase-collection.sql). The guide still works; only saving is paused.';
+  function counts(){
+    var caught=0,shiny=0;
+    Object.keys(state.coll).forEach(function(k){ if(state.coll[k].caught)caught++; if(state.coll[k].shiny)shiny++; });
+    return {caught:caught,shiny:shiny,favs:Object.keys(state.favs).length};
+  }
+  function updateProgress(){
+    var sum=document.getElementById('dex-coll-summary');
+    var fill=document.getElementById('dex-coll-fill');
+    var bar=document.querySelector('.dex-coll-bar');
+    var note=document.getElementById('dex-coll-note');
+    if(!sum) return;
+    if(!state.user){
+      sum.textContent='Sign in to track your collection';
+      if(fill) fill.style.width='0%';
+      if(bar) bar.setAttribute('aria-valuenow','0');
+      if(note) note.hidden=false;
+      return;
+    }
+    var c=counts(); var t=total();
+    sum.textContent=c.caught+' / '+t+' caught \u00b7 '+c.shiny+' shiny \u00b7 '+c.favs+' favourite'+(c.favs===1?'':'s');
+    if(fill) fill.style.width=(t?Math.round(c.caught/t*100):0)+'%';
+    if(bar){ bar.setAttribute('aria-valuenow',String(c.caught)); bar.setAttribute('aria-valuemax',String(t)); }
+    if(note) note.hidden=true;
+  }
+  function rerenderDex(){
+    var s=document.getElementById('dex-search');
+    if(s) s.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function renderSavedTeams(){
+    var hint=document.getElementById('saved-teams-hint');
+    var nameEl=document.getElementById('save-team-name');
+    var btn=document.getElementById('save-team-btn');
+    var list=document.getElementById('saved-teams-list');
+    if(!list) return;
+    if(!state.user){
+      if(hint) hint.textContent='Sign in to save teams.';
+      if(nameEl) nameEl.disabled=true;
+      if(btn) btn.disabled=true;
+      list.innerHTML='';
+      return;
+    }
+    if(hint) hint.textContent=state.tablesOk===false?TABLE_MSG:'Your saved teams live on your account \u2014 load one back into the pickers above, or delete it.';
+    if(nameEl) nameEl.disabled=(state.tablesOk===false);
+    if(btn) btn.disabled=(state.tablesOk===false);
+    if(!state.teams.length){
+      list.innerHTML='<li class="saved-team-empty">No saved teams yet \u2014 build a team above and save it.</li>';
+      return;
+    }
+    list.innerHTML=state.teams.map(function(t){
+      var slots=(t.team&&t.team.slots)||[];
+      var names=slots.map(function(x){return x&&x.species;}).filter(Boolean);
+      return '<li class="saved-team" data-id="'+esc(t.id)+'"><div><b>'+esc(t.name)+'</b><span class="saved-team-mons">'+esc(names.join(' \u00b7 ')||'Empty team')+'</span></div><span class="saved-team-btns"><button type="button" class="dex-col-btn" data-act="load">Load</button><button type="button" class="dex-col-btn" data-act="delete">Delete</button></span></li>';
+    }).join('');
+  }
+  function refreshUI(){ updateProgress(); renderSavedTeams(); }
+  function loadAll(){
+    var c=client();
+    if(!state.user||!c) return;
+    if(state.loading) return;
+    state.loading=true;
+    var uid=state.user.id;
+    Promise.all([
+      c.from('favorites').select('species_id,species_name').eq('user_id',uid),
+      c.from('pokedex_collection').select('species_id,species_name,caught,shiny').eq('user_id',uid),
+      c.from('saved_teams').select('id,name,team,created_at').eq('user_id',uid).order('created_at',{ascending:false})
+    ]).then(function(results){
+      state.loading=false;
+      var missing=results.some(function(r){ return r.error&&isMissingTable(r.error); });
+      if(missing){ state.tablesOk=false; setTableError(TABLE_MSG); refreshUI(); rerenderDex(); return; }
+      var bad=results.filter(function(r){return r.error;})[0];
+      if(bad){ setTableError('Couldn\u2019t load your collection ('+String(bad.error.message||'unknown error')+'). The guide still works.'); refreshUI(); return; }
+      state.tablesOk=true; setTableError('');
+      state.favs={}; (results[0].data||[]).forEach(function(r){ state.favs[r.species_name]={species_id:r.species_id}; });
+      state.coll={}; (results[1].data||[]).forEach(function(r){ state.coll[r.species_name]={species_id:r.species_id,caught:!!r.caught,shiny:!!r.shiny}; });
+      state.teams=results[2].data||[];
+      refreshUI(); rerenderDex();
+    }).catch(function(err){
+      state.loading=false;
+      if(isMissingTable(err)){ state.tablesOk=false; setTableError(TABLE_MSG); }
+      refreshUI(); rerenderDex();
+    });
+  }
+  function colState(name){
+    var col=state.coll[name]||{};
+    return {caught:!!col.caught,shiny:!!col.shiny,fav:!!state.favs[name]};
+  }
+  function needTables(){
+    if(state.tablesOk===false){ setTableError(TABLE_MSG); return false; }
+    return true;
+  }
+  function toggleCollection(name,nat,field){
+    if(!state.user||!client()) return Promise.resolve(null);
+    if(!needTables()) return Promise.resolve(colState(name));
+    var prev=state.coll[name]||{caught:false,shiny:false};
+    var next={species_id:(nat||null),caught:!!prev.caught,shiny:!!prev.shiny};
+    next[field]=!prev[field];
+    state.coll[name]=next; updateProgress();
+    return client().from('pokedex_collection').upsert({user_id:state.user.id,species_id:(nat||null),species_name:name,caught:next.caught,shiny:next.shiny},{onConflict:'user_id,species_name'}).then(function(res){
+      if(res.error){
+        if(isMissingTable(res.error)){ state.tablesOk=false; setTableError(TABLE_MSG); renderSavedTeams(); }
+        else { state.coll[name]=prev; updateProgress(); setTableError('Couldn\u2019t save that change ('+String(res.error.message||'unknown error')+').'); }
+        return colState(name);
+      }
+      setTableError('');
+      return colState(name);
+    }).catch(function(){
+      state.coll[name]=prev; updateProgress();
+      return colState(name);
+    });
+  }
+  function toggleFav(name,nat){
+    if(!state.user||!client()) return Promise.resolve(null);
+    if(!needTables()) return Promise.resolve(colState(name));
+    var had=!!state.favs[name];
+    if(had) delete state.favs[name]; else state.favs[name]={species_id:(nat||null)};
+    updateProgress();
+    var q=had
+      ? client().from('favorites').delete().eq('user_id',state.user.id).eq('species_name',name)
+      : client().from('favorites').insert({user_id:state.user.id,species_id:(nat||null),species_name:name});
+    return q.then(function(res){
+      if(res.error){
+        if(isMissingTable(res.error)){ state.tablesOk=false; setTableError(TABLE_MSG); renderSavedTeams(); }
+        else setTableError('Couldn\u2019t save that favourite ('+String(res.error.message||'unknown error')+').');
+        if(had) state.favs[name]={species_id:(nat||null)}; else delete state.favs[name];
+        updateProgress();
+      } else setTableError('');
+      return colState(name);
+    }).catch(function(){
+      if(had) state.favs[name]={species_id:(nat||null)}; else delete state.favs[name];
+      updateProgress(); return colState(name);
+    });
+  }
+  function readCurrentTeam(){
+    var slots=[];
+    for(var i=1;i<=6;i++){
+      var spEl=document.getElementById('ft-sp-'+i);
+      var sp=spEl?spEl.value.trim():'';
+      var moves=(window.__ftGetMoves?window.__ftGetMoves(i):[]).slice(0,4);
+      slots.push({species:sp,moves:moves});
+    }
+    return {slots:slots};
+  }
+  function saveTeam(){
+    var msg=document.getElementById('save-team-msg');
+    var setMsg=function(t){ if(msg) msg.textContent=t; };
+    if(!state.user||!client()){ setMsg('Sign in to save teams.'); return; }
+    if(!needTables()){ setMsg(TABLE_MSG); return; }
+    var team=readCurrentTeam();
+    if(!team.slots.some(function(x){return x.species;})){ setMsg('Pick at least one Pok\u00e9mon first.'); return; }
+    var nameEl=document.getElementById('save-team-name');
+    var name=nameEl?nameEl.value.trim():'';
+    if(!name) name='Team '+(state.teams.length+1);
+    var btn=document.getElementById('save-team-btn');
+    if(btn) btn.disabled=true;
+    client().from('saved_teams').insert({user_id:state.user.id,name:name,team:team}).select('id,name,team,created_at').then(function(res){
+      if(btn) btn.disabled=false;
+      if(res.error){
+        if(isMissingTable(res.error)){ state.tablesOk=false; setTableError(TABLE_MSG); renderSavedTeams(); }
+        else setMsg('Couldn\u2019t save that team ('+String(res.error.message||'unknown error')+').');
+        return;
+      }
+      setTableError('');
+      if(res.data&&res.data[0]) state.teams.unshift(res.data[0]);
+      if(nameEl) nameEl.value='';
+      setMsg('Saved \u201c'+name+'\u201d.');
+      renderSavedTeams();
+    }).catch(function(){ if(btn) btn.disabled=false; setMsg('Couldn\u2019t save that team.'); });
+  }
+  function loadTeamIntoPickers(id){
+    var t=null;
+    state.teams.forEach(function(x){ if(String(x.id)===String(id)) t=x; });
+    if(!t||!window.__ftSetSlot) return;
+    var slots=(t.team&&t.team.slots)||[];
+    for(var i=1;i<=6;i++){
+      var x=slots[i-1]||{species:'',moves:[]};
+      window.__ftSetSlot(i,x.species||'',(x.moves||[]).slice(0,4));
+    }
+    var msg=document.getElementById('save-team-msg');
+    if(msg) msg.textContent='Loaded \u201c'+t.name+'\u201d into the pickers above.';
+    var teamView=document.getElementById('opt-team');
+    if(teamView&&teamView.scrollIntoView) teamView.scrollIntoView({block:'start'});
+  }
+  function deleteTeam(id){
+    if(!state.user||!client()) return;
+    client().from('saved_teams').delete().eq('user_id',state.user.id).eq('id',id).then(function(res){
+      if(res.error){ var msg=document.getElementById('save-team-msg'); if(msg) msg.textContent='Couldn\u2019t delete that team ('+String(res.error.message||'unknown error')+').'; return; }
+      state.teams=state.teams.filter(function(x){return String(x.id)!==String(id);});
+      renderSavedTeams();
+    });
+  }
+  window.PokeCollection={
+    state:state,
+    colState:colState,
+    toggleCaught:function(n,nat){return toggleCollection(n,nat,'caught');},
+    toggleShiny:function(n,nat){return toggleCollection(n,nat,'shiny');},
+    toggleFav:toggleFav,
+    saveTeam:saveTeam,
+    loadAll:loadAll,
+    updateProgress:updateProgress,
+    refreshUI:refreshUI
+  };
+  window.addEventListener('pokemmo:auth',function(e){
+    state.user=(e.detail&&e.detail.user)||null;
+    if(state.user){ setTableError(''); loadAll(); }
+    else { state.favs={}; state.coll={}; state.teams=[]; state.tablesOk=null; state.loading=false; setTableError(''); refreshUI(); rerenderDex(); }
+  });
+  /* If the auth event already fired before this script ran, pick it up. */
+  if(window.__currentUser){ state.user=window.__currentUser; loadAll(); }
+  var saveBtn=document.getElementById('save-team-btn');
+  if(saveBtn) saveBtn.addEventListener('click',saveTeam);
+  var list=document.getElementById('saved-teams-list');
+  if(list) list.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('button[data-act]'):null;
+    if(!b) return;
+    var li=b.closest('.saved-team'); if(!li) return;
+    var id=li.getAttribute('data-id');
+    if(b.getAttribute('data-act')==='load') loadTeamIntoPickers(id);
+    else deleteTeam(id);
+  });
+  refreshUI();
 })();
 </script>
 
