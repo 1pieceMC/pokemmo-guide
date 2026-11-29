@@ -124,11 +124,25 @@
   .auth-initial{width:24px;height:24px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;margin-right:6px}
   /* Ranks: shown next to the name everywhere it appears (header, dropdown,
      Account page, follow lists, search results, other profiles).
-     Owner: gold-to-purple gradient badge. First Registered: cyan-to-blue
-     gradient badge plus a gradient "First" prefix before the name. */
+     Owner: gold-to-purple gradient "Owner" badge. First: cyan-to-blue
+     gradient "FIRST" badge. Neither rank adds a prefix before the name. */
   .owner-badge{display:inline-block;background:linear-gradient(135deg,#f7c948,#e879f9 55%,#8b5cf6);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
   .first-badge{display:inline-block;background:linear-gradient(135deg,#22d3ee,#38bdf8 45%,#2563eb);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
-  .first-prefix{font-weight:800;background:linear-gradient(135deg,#0891b2,#2563eb);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0284c7}
+  /* Badges showcase: right side of the Account profile header. The badge
+     art itself is Gen 5-style pixel medallions (inline SVG, chunky stepped
+     pixels) generated in the Account module; names sit underneath. */
+  .acct-badges{margin-left:auto;flex:none;border-left:1px solid var(--line);padding-left:18px;text-align:center}
+  .acct-badges-label{display:block;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+  .acct-badges-row{display:flex;gap:14px;justify-content:center}
+  .acct-badge{margin:0;text-align:center}
+  .acct-badge svg{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto}
+  .acct-badge figcaption{font-size:.78rem;font-weight:800;margin-top:4px;white-space:nowrap}
+  .acct-badge-none{color:var(--ink2);font-size:.85rem;font-weight:700;margin:6px 0 0;white-space:nowrap}
+  @media (max-width:640px){
+    .acct-badges{margin-left:0;border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:12px;flex:1 1 100%;text-align:left}
+    .acct-badges-row{justify-content:flex-start}
+    .acct-badge-none{white-space:normal}
+  }
   .acct-avatar.has-img{background:var(--surface2);border:1px solid var(--line)}
   .acct-avatar img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
   .acct-mini-avatar{width:28px;height:28px;flex:none;image-rendering:pixelated;object-fit:contain;border-radius:6px;background:var(--surface2)}
@@ -2821,6 +2835,13 @@ if(pcEx)pcEx.addEventListener("click",function(){
       var gi = p.lastIndexOf('/guide/');
       if(gi >= 0 && SECTIONS[p.slice(gi + 7)]) return p.slice(0, gi);
       if(p === '/account' || p.indexOf('/account/') === 0) return '';
+      /* a user page (/account/<id>) loaded directly under a preview
+         sub-path: the base is everything before the /account segment,
+         never the whole path — returning the whole path here corrupted
+         BASE, so relPath() matched nothing and Back stopped working */
+      var ai = p.indexOf('/account/');
+      if(ai > 0) return p.slice(0, ai);
+      if(p.length > 8 && p.slice(p.length - 8) === '/account') return p.slice(0, p.length - 8);
       /* the retired GTL items path is a real route-space path, not a base */
       if(p === '/gtl-checker/items') return '';
       if(p.length > 18 && p.slice(p.length - 18) === '/gtl-checker/items') return p.slice(0, p.length - 18);
@@ -8221,7 +8242,7 @@ function swapFor(atk){
     return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+(profile.avatar_shiny?'shiny/':'')+id+'.png';
   }
   /* Called by the Account module when the signed-in user's profile loads or
-     changes: shows their avatar + rank badge/prefix in the header.
+     changes: shows their avatar + rank badge in the header.
      profiles.rank is 'member', 'owner' or 'first'. */
   window.__updateHeaderProfile=function(profile){
     headerAvatarUrl=avatarUrlFor(profile);
@@ -8304,16 +8325,15 @@ function swapFor(atk){
     if(currentUser){
       var name=displayNameOf(currentUser)||'Signed in';
       var shortName=name.length>24?name.slice(0,21)+'…':name;
-      var ownerBadge=headerRank==='owner'?'<span class="owner-badge">Owner</span>':(headerRank==='first'?'<span class="first-badge">First Registered</span>':'');
-      var rankPrefix=headerRank==='first'?'<span class="first-prefix">First</span> ':'';
+      var ownerBadge=headerRank==='owner'?'<span class="owner-badge">Owner</span>':(headerRank==='first'?'<span class="first-badge">FIRST</span>':'');
       headerInitial=(name||'?').charAt(0).toUpperCase();
       var lead=headerAvatarUrl
         ? '<img class="auth-avatar" src="'+escHtml(headerAvatarUrl)+'" alt="" />'
         : '<span class="auth-initial" aria-hidden="true">'+escHtml(headerInitial)+'</span>';
-      btn.innerHTML=lead+'<span>'+rankPrefix+escHtml(shortName)+'</span>'+ownerBadge;
+      btn.innerHTML=lead+'<span>'+escHtml(shortName)+'</span>'+ownerBadge;
       btn.classList.remove('is-primary');
-      btn.title=(headerRank==='first'?'First ':'')+name;
-      if(menuName) menuName.innerHTML=rankPrefix+'@'+escHtml(name)+ownerBadge;
+      btn.title=name;
+      if(menuName) menuName.innerHTML='@'+escHtml(name)+ownerBadge;
       menuEmail.textContent=currentUser.email||'';
     }else{
       headerAvatarUrl=null;
@@ -8714,8 +8734,8 @@ function swapFor(atk){
    Usernames (Supabase user_metadata.display_name, mirrored in public.profiles),
    the /account page (own profile + other trainers' public profiles), following,
    profile pictures picked from caught Pokemon (shiny sprite if marked shiny),
-   the ranks (profiles.rank='owner' for Owner, 'first' for First Registered
-   with a "First" name prefix, otherwise 'member'), a favourited showcase and saved teams.
+   the ranks (profiles.rank='owner' for Owner, 'first' for the FIRST badge,
+   otherwise 'member'), a favourited showcase and saved teams.
    Uses only the publishable key, via window.__supabaseClient. Tables (see
    supabase-accounts.sql — run it in Supabase Dashboard > SQL Editor first):
    public.profiles, public.follows, plus public read on public.favorites /
@@ -8798,17 +8818,78 @@ function swapFor(atk){
   }
   /* Ranks: profiles.rank is 'member' (default, no badge), 'owner' or 'first'
      (set in SQL only). Never a hardcoded email in the site code — the badge
-     and prefix follow the rank field wherever the name appears.
-     Owner: gold-to-purple "Owner" badge, no prefix.
-     First Registered: cyan-to-blue "First Registered" badge plus a
-     "First" prefix before the name. */
+     follows the rank field wherever the name appears.
+     Owner: gold-to-purple "Owner" badge. First: cyan-to-blue "FIRST"
+     badge. No rank adds a prefix before the name (rankPrefix is kept as
+     an always-empty helper so older call sites stay safe). */
   function rankBadge(rank){
     if(rank==='owner') return '<span class="owner-badge">Owner</span>';
-    if(rank==='first') return '<span class="first-badge">First Registered</span>';
+    if(rank==='first') return '<span class="first-badge">FIRST</span>';
     return '';
   }
-  function rankPrefix(rank){ return rank==='first'?'<span class="first-prefix">First</span> ':''; }
+  function rankPrefix(rank){ return ''; }
   function ownerBadge(rank){ return rankBadge(rank); }
+  /* ---- Badges showcase (profile header, right side) ----
+     Gen 5-style pixel-art medallions, drawn as inline SVG on a 12x12
+     pixel grid with chunky stepped pixels (gym-badge look). One medallion
+     per legit badge the profile has earned — today that is the rank
+     badge (Owner / FIRST); a profile with no rank shows an honest
+     "No badges yet" instead of invented badges. */
+  function pixelBadgeSVG(rows,palette){
+    var rects='';
+    for(var y=0;y<rows.length;y++){
+      var row=rows[y];
+      for(var x=0;x<row.length;x++){
+        var c=palette[row.charAt(x)];
+        if(c) rects+='<rect x="'+(x*4)+'" y="'+(y*4)+'" width="4" height="4" fill="'+c+'"/>';
+      }
+    }
+    return '<svg viewBox="0 0 48 48" width="56" height="56" shape-rendering="crispEdges" aria-hidden="true" focusable="false">'+rects+'</svg>';
+  }
+  var OWNER_BADGE_SVG=pixelBadgeSVG([
+    '....KKKK....',
+    '..KKGGGGKK..',
+    '.KGGGGGGGGK.',
+    'KGGGGPPGGGGK',
+    'KGGPGPPGPGGK',
+    'KGGPPPPPPGGK',
+    'KGGPPWWPPGGK',
+    'KGGPPppPPGGK',
+    'KGGGGGGGGGGK',
+    '.KGGGGGGGGK.',
+    '..KKGGGGKK..',
+    '....KKKK....'
+  ],{K:'#43300a',G:'#f0ad1d',P:'#7c3aed',p:'#c4b5fd',W:'#fff7e0'});
+  var FIRST_BADGE_SVG=pixelBadgeSVG([
+    '....KKKK....',
+    '..KKBBBBKK..',
+    '.KBBBBBBBBK.',
+    'KBBBBBWWBBBK',
+    'KBBBBWWBBBBK',
+    'KBBBWWWWBBBK',
+    'KBBBBBWBBBBK',
+    'KBBBBWBBBBBK',
+    'KBBBBBBBBBBK',
+    '.KBBBBBBBBK.',
+    '..KKBBBBKK..',
+    '....KKKK....'
+  ],{K:'#0a2f4d',B:'#2563eb',W:'#e0faff'});
+  function badgesHTML(rank){
+    var items='';
+    if(rank==='owner') items+='<figure class="acct-badge" title="Owner — site owner">'+OWNER_BADGE_SVG+'<figcaption>Owner</figcaption></figure>';
+    else if(rank==='first') items+='<figure class="acct-badge" title="FIRST — first registered trainer">'+FIRST_BADGE_SVG+'<figcaption>FIRST</figcaption></figure>';
+    if(!items) items='<p class="acct-badge-none">No badges yet</p>';
+    return '<div class="acct-badges"><span class="acct-badges-label">Badges</span><div class="acct-badges-row">'+items+'</div></div>';
+  }
+  /* Unique, shareable Account page URL for a user id — routed through
+     the app router (__urlForRoute) so the href is correct both at the
+     domain root (/account/<id>) and under a preview sub-path / hash
+     fallback. The router's click handler turns it into in-app
+     navigation (pushState), and popstate restores the previous view. */
+  function accountUrlFor(id){
+    var route='/account/'+id;
+    return window.__urlForRoute?window.__urlForRoute(route):route;
+  }
   function likeEscape(v){
     if(window.__likeEscape) return window.__likeEscape(v);
     var BS=String.fromCharCode(92);
@@ -8824,7 +8905,7 @@ function swapFor(atk){
   function userRowHTML(u,btnHTML){
     var av=avatarUrlForProfile(u);
     var img=av?'<img class="acct-mini-avatar" src="'+av+'" alt="" />':'';
-    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="/account/'+esc(u.id)+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
+    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="'+esc(accountUrlFor(u.id))+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
   }
   function searchHTML(){
     if(state.accountsOk===false) return '';
@@ -8882,7 +8963,7 @@ function swapFor(atk){
     var nameHtml=isEditing
       ?'<label class="acct-edit-name" style="font-size:.85rem;font-weight:800">Username<input type="text" id="acct-edit-name-input" value="'+esc(state.editName)+'" maxlength="20" autocomplete="username" /></label><p class="acct-empty" style="margin-top:4px">3\u201320 characters, letters, numbers and underscores only.</p>'+nameCooldownNoteHTML()
       :'<p class="acct-name">'+rankPrefix(rank)+esc(name)+rankBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
-    h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0">'+nameHtml+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div></div>';
+    h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0;flex:1 1 auto">'+nameHtml+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div>'+badgesHTML(rank)+'</div>';
     if(!isOwn){
       if(me) h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-follow">'+(state.isFollowing?'Unfollow':'Follow')+'</button>'+(state.followMsg?' <span class="acct-msg">'+esc(state.followMsg)+'</span>':'')+'</div>';
       else h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-signin">Sign in to follow</button></div>';
@@ -9384,7 +9465,12 @@ function swapFor(atk){
       state.editAvatarSel=el.getAttribute('data-name')||'';
       var erow=null;
       state.caughtList.forEach(function(r){ if(r.species_name===state.editAvatarSel) erow=r; });
-      state.editAvatarShiny=!!(erow&&erow.shiny&&state.editAvatarShiny);
+      /* Picking a Pokemon defaults the shiny choice to ITS Pokedex shiny
+         mark: marked Shiny -> shiny sprite on (the checkbox can still be
+         unticked for the normal sprite). The old code ANDed the mark with
+         the previous flag, so selecting a shiny Pokemon could never turn
+         shiny on and the saved avatar fell back to the normal sprite. */
+      state.editAvatarShiny=!!(erow&&erow.shiny);
       state.editProfileMsg='';
       render();
     }
@@ -9397,7 +9483,7 @@ function swapFor(atk){
       state.avatarSel=el.getAttribute('data-name')||'';
       var row=null;
       state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) row=r; });
-      state.avatarShiny=!!(row&&row.shiny&&state.avatarShiny);
+      state.avatarShiny=!!(row&&row.shiny);
       state.avatarMsg='';
       render();
     }
@@ -9435,8 +9521,8 @@ function swapFor(atk){
     if(ev.key==='Enter'&&ev.target&&ev.target.id==='acct-search-input'){ ev.preventDefault(); runSearch(); }
     if(ev.key==='Enter'&&ev.target&&ev.target.id==='acct-edit-name-input'){ ev.preventDefault(); saveProfileEdit(); }
     if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-fav'){ ev.preventDefault(); openInPokedex(ev.target.getAttribute('data-name')); }
-    if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-edit-avatar'){ ev.preventDefault(); syncEditNameFromDom(); state.editAvatarSel=ev.target.getAttribute('data-name')||''; var ekrow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.editAvatarSel) ekrow=r; }); state.editAvatarShiny=!!(ekrow&&ekrow.shiny&&state.editAvatarShiny); state.editProfileMsg=''; render(); }
-    if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-avatar'){ ev.preventDefault(); state.avatarSel=ev.target.getAttribute('data-name')||''; var krow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) krow=r; }); state.avatarShiny=!!(krow&&krow.shiny&&state.avatarShiny); state.avatarMsg=''; render(); }
+    if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-edit-avatar'){ ev.preventDefault(); syncEditNameFromDom(); state.editAvatarSel=ev.target.getAttribute('data-name')||''; var ekrow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.editAvatarSel) ekrow=r; }); state.editAvatarShiny=!!(ekrow&&ekrow.shiny); state.editProfileMsg=''; render(); }
+    if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-avatar'){ ev.preventDefault(); state.avatarSel=ev.target.getAttribute('data-name')||''; var krow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) krow=r; }); state.avatarShiny=!!(krow&&krow.shiny); state.avatarMsg=''; render(); }
   });
   window.addEventListener('pokemmo:auth',function(e){
     state.user=(e.detail&&e.detail.user)||null;
