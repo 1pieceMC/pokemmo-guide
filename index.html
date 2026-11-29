@@ -84,6 +84,57 @@
   .auth-error{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:9px 12px;font-size:.88rem;font-weight:700;margin:0 0 12px}
   .auth-success{background:var(--good-bg);border:1px solid var(--good-line);color:var(--good-ink);border-radius:10px;padding:9px 12px;font-size:.88rem;font-weight:700;margin:0 0 12px}
   .auth-note{color:var(--ink2);font-size:.8rem;margin:12px 0 0;text-align:center}
+  .auth-menu-name{display:block;font-size:.95rem;font-weight:800;padding:6px 8px 0;word-break:break-word}
+  .auth-menu-email{font-weight:600;color:var(--ink2)}
+  /* ---------- account page ---------- */
+  .acct-head{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .acct-avatar{flex:none;width:64px;height:64px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800}
+  .acct-name{font-size:1.4rem;font-weight:800;margin:0}
+  .acct-handle{color:var(--ink2);font-weight:700;margin:2px 0 0}
+  .acct-email{color:var(--ink2);font-size:.9rem;margin:2px 0 0;word-break:break-all}
+  .acct-counts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+  .acct-counts b{display:block;font-size:1.15rem}
+  .acct-counts span{color:var(--ink2);font-size:.85rem;font-weight:700}
+  .acct-counts button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer;text-align:left}
+  .acct-counts button:hover b{color:var(--teal)}
+  .acct-sec{margin-top:18px}
+  .acct-sec h3{margin:0 0 4px}
+  .acct-sec .sec-sub{margin:0 0 10px}
+  .acct-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .acct-form label{font-size:.85rem;font-weight:800}
+  .acct-form input{display:block;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;padding:10px 12px;min-width:220px}
+  .acct-form input:focus{outline:2px solid var(--teal);outline-offset:1px}
+  .acct-msg{font-size:.9rem;font-weight:700;margin:8px 0 0}
+  .acct-msg.is-err{color:var(--warn-ink)}
+  .acct-msg.is-ok{color:var(--good-ink)}
+  .acct-setup{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:12px;padding:12px 14px;font-size:.92rem;font-weight:700;margin-top:14px}
+  .acct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .acct-fav{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+  .acct-fav:hover{border-color:var(--teal)}
+  .acct-fav .dex-sprite{margin:0 auto}
+  .acct-fav b{display:block;font-size:.92rem;margin-top:2px}
+  .acct-fav span{color:var(--ink2);font-size:.8rem;font-weight:700}
+  .acct-user-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+  .acct-user-row a{color:var(--ink);text-decoration:none;font-weight:800}
+  .acct-user-row a:hover{color:var(--teal)}
+  .acct-user-row .acct-handle{margin:0}
+  .acct-empty{color:var(--ink2);font-size:.92rem;margin:8px 0 0}
+  .auth-btn{display:inline-flex;align-items:center}
+  .auth-avatar{width:22px;height:22px;flex:none;image-rendering:pixelated;object-fit:contain;margin-right:6px;border-radius:6px;background:var(--surface2)}
+  /* Owner rank: gold-to-purple gradient badge, shown next to the name
+     everywhere it appears (header, Account page, follow lists). */
+  .owner-badge{display:inline-block;background:linear-gradient(135deg,#f7c948,#e879f9 55%,#8b5cf6);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+  .acct-avatar.has-img{background:var(--surface2);border:1px solid var(--line)}
+  .acct-avatar img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
+  .acct-mini-avatar{width:28px;height:28px;flex:none;image-rendering:pixelated;object-fit:contain;border-radius:6px;background:var(--surface2)}
+  .acct-user-row .acct-who{display:flex;gap:10px;align-items:center;min-width:0}
+  .acct-avatar-grid{max-height:340px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:12px}
+  .acct-pick{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px;text-align:center;cursor:pointer}
+  .acct-pick:hover{border-color:var(--teal)}
+  .acct-pick.is-sel{border-color:var(--teal);background:var(--surface2);box-shadow:0 0 0 1px var(--teal)}
+  .acct-pick .dex-sprite{margin:0 auto}
+  .acct-pick b{display:block;font-size:.88rem;margin-top:2px}
+  .acct-pick span{color:var(--ink2);font-size:.78rem;font-weight:700}
   /* selection bar — segmented chapters, always fits, no sideways scroll */
   .selection-bar{max-width:1180px;margin:0 auto;padding:2px 18px 10px}
   .selection-in{display:flex;gap:6px}
@@ -565,7 +616,9 @@
       <span class="auth-wrap" id="authWrap">
         <button type="button" id="authBtn" class="auth-btn is-primary" aria-haspopup="true" aria-expanded="false">Sign in</button>
         <span class="auth-menu" id="authMenu" hidden>
+          <span class="auth-menu-name" id="authMenuName"></span>
           <span class="auth-menu-email" id="authMenuEmail"></span>
+          <button type="button" id="authAccount">Account</button>
           <button type="button" id="authSignOut">Log out</button>
         </span>
       </span>
@@ -2273,7 +2326,8 @@
     </div>
     <section class="block">
       <div class="sec-head"><h2>Pokédex</h2><span class="tag">Tools · Gens 1–5</span><span class="fresh">Spawns checked Nov 2026</span></div>
-      <p class="sec-sub" style="margin-bottom:6px">Every species from Generations 1–5 — all <strong>649 National Dex species</strong>, plus Sylveon and the Rotom forms PokeMMO also has — with its real Gen 5 sprite (PokeAPI black-white), National and regional dex numbers, <strong>coloured type badges</strong> and its <strong>egg groups</strong>. <strong>Search</strong> by name, <strong>filter by region or egg group</strong>. Hit <strong>Locations</strong> on a species to see where it spawns, with a season selector — PokeMMO seasons rotate monthly and some spawns only exist in certain seasons. Hit <strong>Evolution</strong> to see its full evolution chain: what it evolves from and into, and the exact method — level, stone or held item, trade, friendship, time of day, location or move. Of the 3,229 spawn rows here, 2,873 are marked <span class="dex-verified">Verified</span> — read directly from the PokeMMO ShoutWiki route pages (checked 28–29 November 2026); the other 356 rows are flagged <span class="dex-unverified">Unverified</span> — partial research: one source, a search snippet, or a fragment with rates missing, never upgraded to Verified. Sinnoh has now had that direct read: on 29 November 2026, 65 Sinnoh locations were read directly from their ShoutWiki pages and their full spawn tables — every area, floor and season — replaced the old snippet-based rows, so 1,774 of the 1,805 Sinnoh rows are now Verified. Lost Tower is partial: floors 1F–5F are Verified via the Route 209 page, while its own page stayed blocked. The Sinnoh rows that stay Unverified are the ones whose pages were still blocked on the direct read — Routes 201, 203, 216, 222, 223, 225, 227, 228, Victory Road (BF1/1F/2F/B2F), Turnback Cave, Floaroma Town, Solaceon Town, Oreburgh Mine, Maniac Tunnel, the Sinnoh Pokémon Mansion, Pal Park, Spring Path, Seabreak Path, Fullmoon Island, Newmoon Island, the Oreburgh Mining Museum, Amity Square and Hallowed Tower — those rows keep their prior snippet-based data, are never upgraded without a direct read, and Route 223’s Mantine/Mantyke question in particular stays unresolved rather than guessed. Three direct-read findings are recorded exactly as the pages give them, not tidied up: on Route 212 both Budew (North only, Lv 27–29) and Roselia (both sections) are present; in the Great Marsh, Carnivine, Croagunk and Skorupi are listed in all six areas at “127–128 / ???” — that is ShoutWiki’s own broken data (levels above 100 are impossible), their true levels and rates are not on the page, and neither 127 nor vanilla-game levels are used; and Mt. Coronet’s Feebas is internally inconsistent — the B1F table says Super Rod with a “Special” rate while the same page’s prose says any rod can find Feebas — so both statements are recorded and neither is picked. The direct read also confirmed the Lures people most often get wrong: Route 211’s Lure is Skarmory only, Route 214’s is Chimchar only (Girafarig is regular grass there), Route 215’s is Alakazam only, Route 217’s is Glaceon — Weavile’s Lure is on Route 216, which is still blocked — and Acuity Lakefront’s Lure is Glalie, not Glaceon. Route 230’s Lure is Togekiss (Lv 56); no Togepi appears on that page. Spear Pillar, the Fight Area, the Survival Area, Floaroma Meadow and Verity Lakefront were read directly and have no wild spawns at all, and Flower Paradise’s page lists only Shaymin. Snowpoint Temple keeps the same pool on all six floors (Gallade Lure Lv 56–58 by floor; Rock Smash Graveler 90% / Golem 10% on B2F only; no Onix on B4F/B5F; Regigigas is currently unavailable). The Sinnoh Pokémon Mansion was not read — the plain “Pokémon Mansion” page is the Kanto Cinnabar mansion, and no Kanto Mansion spawns are recorded for Sinnoh. Kanto’s Route 9, Route 12 and Cerulean Cave pages were still blocked on the direct read too, so their rows also stay Unverified — Route 12’s fishing table in particular is unresolved between sources, and neither version is shown as Verified. Mt. Moon, Cerulean City, the Pokémon Mansion and Pokémon Tower were re-read directly from the user-supplied ShoutWiki pages and are now Verified floor by floor. <strong>Coverage is honestly partial:</strong> species with no verified row yet say <strong>Not yet verified</strong> instead of showing an invented table — spawns are never made up to fill the dex. Sprites and egg groups: PokeAPI, pulled 28 November 2026. Two exceptions to the Gen 5 sprite rule above: all five Rotom forms share the base Rotom sprite, and Sylveon — a Gen 6 Pokémon — uses a Gen 6-style sprite (700.png), not a Gen 5 one.</p>
+      <p class="sec-sub" style="margin-bottom:6px">All 649 Gen 1–5 species plus Sylveon and the Rotom forms, with real Gen 5 sprites, types, egg groups and spawn locations. Verified rows were read directly from PokeMMO ShoutWiki; Unverified rows are partial research, and species with no verified row say <strong>Not yet verified</strong>.</p>
+      <p class="sec-sub" style="margin-bottom:6px">3,229 spawn rows · 2,873 Verified.</p>
       <div class="dex-tools">
         <input type="text" id="dex-search" placeholder="Search species… e.g. Metapod, Gengar, Larvitar" autocomplete="off" aria-label="Search species" />
         <select id="dex-egg" aria-label="Filter by egg group">
@@ -2413,6 +2467,24 @@
       <p style="font-size:.95rem;margin:4px 0 0">No changelog entries yet. This page is empty and ready — the first entry lands at the next weekly check, if PokeMMO has changed.</p>
     </div>
   </div><!-- /view-changelogs -->
+
+  <!-- ================= ACCOUNT ================= -->
+  <div id="view-account" class="main-view">
+    <div class="tool-chrome" aria-label="Account page navigation">
+      <button type="button" class="tool-back" data-open-view="view-guide">← Back to the Guide</button>
+      <nav class="tool-seg" aria-label="Pages">
+        <button type="button" data-open-view="view-tools">Tools</button>
+        <button type="button" data-open-view="view-events">Events</button>
+        <button type="button" data-open-view="view-changelogs">Changelogs</button>
+      </nav>
+    </div>
+    <div class="tools-hero">
+      <span class="tag">Account</span>
+      <h2 id="acct-hero-title">Your <em>account.</em></h2>
+      <p id="acct-hero-sub">Your username, favourites showcase, saved teams — and the trainers you follow.</p>
+    </div>
+    <div id="acct-root" style="margin-top:14px"><p class="acct-empty">Loading your account…</p></div>
+  </div><!-- /view-account -->
 
   <!-- ================= 404 ================= -->
   <div id="view-404" class="main-view">
@@ -2728,11 +2800,11 @@ if(pcEx)pcEx.addEventListener("click",function(){
        to the clean path), and they become the navigation mechanism only where
        clean paths are unavailable (e.g. a downloaded file opened via file://,
        or a browser that refuses pushState). */
-    var ROUTES = {'/guide':'view-guide','/tools':'view-tools','/ev-training':'view-ev-tool','/breeding':'view-breeding-tool','/gtl-checker':'view-gtl-tool','/item-finder':'view-item-finder','/team-optimizer':'view-team-tool','/cosmetics':'view-cosmetics-tool','/pokedex':'view-pokedex-tool','/events':'view-events','/changelogs':'view-changelogs'};
+    var ROUTES = {'/guide':'view-guide','/tools':'view-tools','/ev-training':'view-ev-tool','/breeding':'view-breeding-tool','/gtl-checker':'view-gtl-tool','/item-finder':'view-item-finder','/team-optimizer':'view-team-tool','/cosmetics':'view-cosmetics-tool','/pokedex':'view-pokedex-tool','/events':'view-events','/changelogs':'view-changelogs','/account':'view-account'};
     var VIEW_ROUTE = {}; Object.keys(ROUTES).forEach(function(k){ VIEW_ROUTE[ROUTES[k]] = k; });
     var TOOL_PAGES = {'view-tools':true,'view-ev-tool':true,'view-breeding-tool':true,'view-gtl-tool':true,'view-item-finder':true,'view-team-tool':true,'view-cosmetics-tool':true,'view-pokedex-tool':true};
     var SECTIONS = {'traps':1,'updates':1,'regions':1,'systems':1,'breeding':1,'money':1,'postgame':1};
-    var TITLES = {'view-guide':'PokeMMO Guide — Five Regions, Strongest Teams, No Traps','view-tools':'Tools — PokeMMO Guide','view-ev-tool':'EV Training — PokeMMO Guide','view-breeding-tool':'Breeding Generator — PokeMMO Guide','view-gtl-tool':'GTL Price Checker — PokeMMO Guide','view-item-finder':'Item Finder Map — PokeMMO Guide','view-team-tool':'Team Optimizer — PokeMMO Guide','view-cosmetics-tool':'Cosmetics — PokeMMO Guide','view-pokedex-tool':'Pokédex — PokeMMO Guide','view-events':'Events — PokeMMO Guide','view-changelogs':'Changelogs — PokeMMO Guide','view-404':'Page not found — PokeMMO Guide'};
+    var TITLES = {'view-guide':'PokeMMO Guide — Five Regions, Strongest Teams, No Traps','view-tools':'Tools — PokeMMO Guide','view-ev-tool':'EV Training — PokeMMO Guide','view-breeding-tool':'Breeding Generator — PokeMMO Guide','view-gtl-tool':'GTL Price Checker — PokeMMO Guide','view-item-finder':'Item Finder Map — PokeMMO Guide','view-team-tool':'Team Optimizer — PokeMMO Guide','view-cosmetics-tool':'Cosmetics — PokeMMO Guide','view-pokedex-tool':'Pokédex — PokeMMO Guide','view-events':'Events — PokeMMO Guide','view-changelogs':'Changelogs — PokeMMO Guide','view-account':'Account — PokeMMO Guide','view-404':'Page not found — PokeMMO Guide'};
     function isToolPage(id){ return !!TOOL_PAGES[id]; }
     function tabFor(id){ return isToolPage(id) ? 'view-tools' : id; }
     function navFor(id){ if(id==='view-guide') return 'guide'; if(isToolPage(id)) return 'tools'; if(id==='view-events') return 'events'; if(id==='view-changelogs') return 'changelogs'; return ''; }
@@ -2748,6 +2820,7 @@ if(pcEx)pcEx.addEventListener("click",function(){
       if(p === '/') p = '';
       var gi = p.lastIndexOf('/guide/');
       if(gi >= 0 && SECTIONS[p.slice(gi + 7)]) return p.slice(0, gi);
+      if(p === '/account' || p.indexOf('/account/') === 0) return '';
       /* the retired GTL items path is a real route-space path, not a base */
       if(p === '/gtl-checker/items') return '';
       if(p.length > 18 && p.slice(p.length - 18) === '/gtl-checker/items') return p.slice(0, p.length - 18);
@@ -2799,6 +2872,7 @@ if(pcEx)pcEx.addEventListener("click",function(){
       });
       if(wrapEl) wrapEl.classList.toggle('on-tool-page', id !== 'view-guide');
       if(TITLES[id]) document.title = TITLES[id];
+      if(id === 'view-account' && window.__renderAccount) window.__renderAccount();
       if(scrollTop) window.scrollTo(0,0);
       window.dispatchEvent(new Event('scroll'));
     }
@@ -2817,6 +2891,13 @@ if(pcEx)pcEx.addEventListener("click",function(){
       var rel = relPath();
       /* retired GTL items page → its replacement, the Item Finder Map */
       if(rel === '/gtl-checker/items'){ pushRoute('/item-finder', true); show('view-item-finder', false); return; }
+      /* /account, /account/<user-id> and /account?user=<id> */
+      if(rel === '/account' || rel.indexOf('/account/') === 0){
+        var aq = null;
+        try{ aq = new URLSearchParams(location.search); }catch(e){ aq = null; }
+        window.__accountViewUser = rel.indexOf('/account/') === 0 ? decodeURIComponent(rel.slice(9)) : ((aq && aq.get('user')) || '');
+        show('view-account', false); return;
+      }
       if(rel.indexOf('/guide/') === 0){
         var gsec = rel.slice(7);
         if(SECTIONS[gsec]){
@@ -2835,6 +2916,10 @@ if(pcEx)pcEx.addEventListener("click",function(){
           pushRoute('/guide/' + hsec, true);
           return;
         }
+      }
+      if(h.indexOf('#/account/') === 0){
+        window.__accountViewUser = decodeURIComponent(h.slice(10));
+        show('view-account', false); pushRoute('/account/' + window.__accountViewUser, true); return;
       }
       if(h.indexOf('#/') === 0){
         var hid = ROUTES[h.slice(1)];
@@ -2886,8 +2971,18 @@ if(pcEx)pcEx.addEventListener("click",function(){
         if(ROUTES[p]) route = p;
         else if(p.indexOf('/guide/') === 0 && SECTIONS[p.slice(7)]) section = p.slice(7);
       }
+      var acct = null;
+      if(p === '/account' || (p && p.indexOf('/account/') === 0)){
+        acct = p;
+        if(p === '/account'){
+          var hq = href.split('?')[1] || '';
+          var um = /(?:^|&)user=([^&]+)/.exec(hq);
+          if(um) acct = '/account/' + decodeURIComponent(um[1]);
+        }
+      }
       if(section){ e.preventDefault(); navigateSection(section); }
       else if(route){ e.preventDefault(); navigate(ROUTES[route]); }
+      else if(acct){ e.preventDefault(); pushRoute(acct, false); show('view-account', true); }
       else if(p && p.charAt(0) === '/'){
         /* internal-looking path that matches nothing: the retired items page
            redirects to its replacement; anything else is a real 404 */
@@ -7684,11 +7779,18 @@ function swapFor(atk){
       return parts.join(' · ');
     }
     var SPRITE_ID={'Sylveon':700};
+    /* Sprite URL for a National id, normal or shiny. Shiny uses the matching
+       PokeAPI shiny sprite (Gen 5 black-white shiny, or shiny/700 for Sylveon). */
+    function spriteUrlForId(id,shiny){
+      if(id===700) return shiny
+        ? 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/700.png'
+        : 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/700.png';
+      return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+(shiny?'shiny/':'')+id+'.png';
+    }
+    window.__spriteUrlForId=spriteUrlForId;
     function spriteFor(e){
       var id=SPRITE_ID[e[0]]||e[2]||479;
-      var url = id===700
-        ? 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/700.png'
-        : 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+id+'.png';
+      var url=spriteUrlForId(id,colState(e[0]).shiny);
       return '<span class="dex-sprite"><img src="'+url+'" alt="'+esc(e[0])+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span>';
     }
     function typeBadges(types){
@@ -7836,6 +7938,14 @@ function swapFor(atk){
             b.classList.toggle('is-on',!!on);
             if(k==='fav') b.textContent=on?'\u2605 Favourite':'\u2606 Favourite';
           });
+          /* Shiny toggles swap the entry's sprite immediately; a full
+             re-render (filtered list) picks it up via spriteFor anyway. */
+          var simg=row.querySelector('.dex-sprite img');
+          if(simg&&st&&window.__spriteUrlForId){
+            var natId=parseInt(cBtn.getAttribute('data-nat'),10)||null;
+            if(cBtn.getAttribute('data-name')==='Sylveon') natId=700;
+            if(natId) simg.src=window.__spriteUrlForId(natId,!!st.shiny);
+          }
           var cf=document.getElementById('dex-collection-filter');
           if(cf&&cf.value!=='all') render();
         };
@@ -7994,6 +8104,9 @@ function swapFor(atk){
       <label for="authPassword">Password
         <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" />
       </label>
+      <label for="authUsername" id="authUsernameLabel" style="display:none">Username
+        <input type="text" id="authUsername" autocomplete="username" placeholder="3–20 letters, numbers or _" maxlength="20" />
+      </label>
       <p class="auth-error" id="authError" role="alert" hidden></p>
       <p class="auth-success" id="authSuccess" role="status" hidden></p>
       <button type="submit" class="auth-submit" id="authSubmit">Log in</button>
@@ -8003,7 +8116,9 @@ function swapFor(atk){
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* Supabase Auth — sign up / log in / log out. The publishable key below is
+/* Supabase Auth — sign up / log in / log out. Sign-up collects a username,
+   stored as user_metadata.display_name; the header shows the display name,
+   never the full email. The publishable key below is
    public by design and is the only key that belongs in client code. The
    client is exposed as window.__supabaseClient for the collection module
    (favourites, saved teams, Pokedex collection — the script after this
@@ -8015,6 +8130,11 @@ function swapFor(atk){
   var btn=document.getElementById('authBtn');
   var menu=document.getElementById('authMenu');
   var menuEmail=document.getElementById('authMenuEmail');
+  var menuName=document.getElementById('authMenuName');
+  var accountBtn=document.getElementById('authAccount');
+  var subEl=document.getElementById('authSub');
+  var usernameEl=document.getElementById('authUsername');
+  var usernameLabel=document.getElementById('authUsernameLabel');
   var signOutBtn=document.getElementById('authSignOut');
   var overlay=document.getElementById('authOverlay');
   var closeBtn=document.getElementById('authClose');
@@ -8037,6 +8157,61 @@ function swapFor(atk){
     if(!email) return '';
     return email.length>24 ? email.slice(0,21)+'\u2026' : email;
   }
+  function emailPrefix(email){
+    if(!email) return '';
+    var at=email.indexOf('@');
+    return at>0 ? email.slice(0,at) : email;
+  }
+  /* Display name: Supabase user_metadata.display_name, else the email
+     prefix. The full email is never shown in the header. */
+  function displayNameOf(user){
+    if(!user) return '';
+    var m=user.user_metadata||{};
+    var d=String(m.display_name||m.username||m.full_name||'').trim();
+    return d || emailPrefix(user.email||'');
+  }
+  window.__displayNameOf=displayNameOf;
+  window.__validUsername=function(n){ return /^[A-Za-z0-9_]{3,20}$/.test(n||''); };
+  var headerAvatarUrl=null;
+  var headerRank='';
+  var dexNatMap=null;
+  function dexNatFor(name){
+    if(!dexNatMap){
+      dexNatMap={};
+      var d=window.DEX||[];
+      for(var i=0;i<d.length;i++){ if(d[i]&&d[i][0]) dexNatMap[d[i][0]]=d[i][2]||null; }
+    }
+    return dexNatMap[name]||null;
+  }
+  function avatarUrlFor(profile){
+    if(!profile||!profile.avatar_species) return null;
+    var id=dexNatFor(profile.avatar_species)||null;
+    if(profile.avatar_species==='Sylveon') id=700;
+    if(!id) return null;
+    if(window.__spriteUrlForId) return window.__spriteUrlForId(id,!!profile.avatar_shiny);
+    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+(profile.avatar_shiny?'shiny/':'')+id+'.png';
+  }
+  /* Called by the Account module when the signed-in user's profile loads or
+     changes: shows their avatar + Owner badge in the header. */
+  window.__updateHeaderProfile=function(profile){
+    headerAvatarUrl=avatarUrlFor(profile);
+    headerRank=(profile&&profile.rank)||'';
+    renderHeader();
+  };
+  function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  var LIKE_BS=String.fromCharCode(92);
+  function likeEscape(v){ return String(v).split(LIKE_BS).join(LIKE_BS+LIKE_BS).split('%').join(LIKE_BS+'%').split('_').join(LIKE_BS+'_'); }
+  window.__likeEscape=likeEscape;
+  /* Best-effort uniqueness check against public.profiles. If the profiles
+     table is not set up yet the query errors and sign-up proceeds anyway;
+     the Account page flags a clash afterwards. */
+  function usernameTaken(name,cb){
+    if(!client){ cb(false); return; }
+    client.from('profiles').select('id').ilike('display_name',likeEscape(name)).limit(1).then(function(res){
+      if(res.error){ cb(false); return; }
+      cb(!!(res.data && res.data.length));
+    }).catch(function(){ cb(false); });
+  }
   function showError(msg){
     errEl.textContent=msg;
     errEl.hidden=false;
@@ -8058,6 +8233,8 @@ function swapFor(atk){
     tabSignup.setAttribute('aria-selected',String(signup));
     submitBtn.textContent=signup?'Create account':'Log in';
     passEl.setAttribute('autocomplete',signup?'new-password':'current-password');
+    if(usernameLabel) usernameLabel.style.display=signup?'block':'none';
+    if(subEl) subEl.textContent=signup?'Create an account — pick a username, then an email and a password.':'Log in to your account, or create one — it only takes an email and a password.';
     clearMessages();
   }
   function openModal(){
@@ -8073,16 +8250,25 @@ function swapFor(atk){
     overlay.hidden=true;
     document.body.style.overflow='';
   }
+  window.__openAuthModal=openModal;
+  window.__openAuth=openModal;
   function renderHeader(){
     if(currentUser){
-      btn.textContent=truncEmail(currentUser.email||'Signed in');
+      var name=displayNameOf(currentUser)||'Signed in';
+      var shortName=name.length>24?name.slice(0,21)+'…':name;
+      var ownerBadge=headerRank==='owner'?'<span class="owner-badge">Owner</span>':'';
+      btn.innerHTML=(headerAvatarUrl?'<img class="auth-avatar" src="'+escHtml(headerAvatarUrl)+'" alt="" />':'')+'<span>'+escHtml(shortName)+'</span>'+ownerBadge;
       btn.classList.remove('is-primary');
-      btn.title=currentUser.email||'';
+      btn.title=name;
+      if(menuName) menuName.innerHTML='@'+escHtml(name)+ownerBadge;
       menuEmail.textContent=currentUser.email||'';
     }else{
+      headerAvatarUrl=null;
+      headerRank='';
       btn.textContent='Sign in';
       btn.classList.add('is-primary');
       btn.title='';
+      if(menuName) menuName.textContent='';
       menu.hidden=true;
       btn.setAttribute('aria-expanded','false');
     }
@@ -8115,6 +8301,12 @@ function swapFor(atk){
       btn.setAttribute('aria-expanded','false');
     }
   });
+  if(accountBtn) accountBtn.addEventListener('click',function(){
+    menu.hidden=true;
+    btn.setAttribute('aria-expanded','false');
+    if(window.__navigateView) window.__navigateView('view-account');
+    else window.location.href='/account';
+  });
   signOutBtn.addEventListener('click',function(){
     if(!client) return;
     menu.hidden=true;
@@ -8135,13 +8327,26 @@ function swapFor(atk){
     clearMessages();
     var email=emailEl.value.trim();
     var password=passEl.value;
+    var username=usernameEl?usernameEl.value.trim():'';
     if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ showError('Please enter a valid email address.'); return; }
+    if(mode==='signup' && !window.__validUsername(username)){ showError('Pick a username: 3–20 characters, letters, numbers and underscores only.'); return; }
     if(!password||password.length<6){ showError('Your password needs to be at least 6 characters.'); return; }
     if(!authReady||!client){ showError('Sign-in couldn\u2019t load — the Supabase library failed to load. Reload the page and try again.'); return; }
+    if(mode==='signup'){
+      submitBtn.disabled=true;
+      submitBtn.textContent='Checking username\u2026';
+      usernameTaken(username,function(taken){
+        if(taken){ submitBtn.disabled=false; submitBtn.textContent='Create account'; showError('That username is already taken \u2014 try another.'); return; }
+        startAuth();
+      });
+      return;
+    }
+    startAuth();
+    function startAuth(){
     submitBtn.disabled=true;
     submitBtn.textContent=mode==='signup'?'Creating account\u2026':'Logging in\u2026';
     var req = mode==='signup'
-      ? client.auth.signUp({email:email,password:password})
+      ? client.auth.signUp({email:email,password:password,options:{data:{display_name:username}}})
       : client.auth.signInWithPassword({email:email,password:password});
     req.then(function(res){
       submitBtn.disabled=false;
@@ -8163,6 +8368,7 @@ function swapFor(atk){
       submitBtn.textContent=mode==='signup'?'Create account':'Log in';
       showError(friendlyError(err));
     });
+    }
   });
 
   /* Init once. If the CDN failed, the site keeps working and the button
@@ -8447,6 +8653,553 @@ function swapFor(atk){
     else deleteTeam(id);
   });
   refreshUI();
+})();
+</script>
+
+<script>
+/* ================= ACCOUNT — usernames, profiles, following, avatars =================
+   Usernames (Supabase user_metadata.display_name, mirrored in public.profiles),
+   the /account page (own profile + other trainers' public profiles), following,
+   profile pictures picked from caught Pokemon (shiny sprite if marked shiny),
+   the Owner rank (profiles.rank='owner'), a favourited showcase and saved teams.
+   Uses only the publishable key, via window.__supabaseClient. Tables (see
+   supabase-accounts.sql — run it in Supabase Dashboard > SQL Editor first):
+   public.profiles, public.follows, plus public read on public.favorites /
+   public.saved_teams / public.pokedex_collection for showcases. If the tables
+   do not exist yet, every query fails gracefully and the page shows a setup
+   message instead of crashing. */
+(function(){
+  var root=document.getElementById('acct-root');
+  if(!root) return;
+  var SETUP_MSG='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql in Supabase Dashboard \u2192 SQL Editor. The guide still works; only profiles and following are paused.';
+  var COLLECTION_MSG='Collection tables not set up yet \u2014 run supabase-collection.sql in Supabase Dashboard \u2192 SQL Editor first. The guide still works; only saving is paused.';
+  var state={user:null,viewedId:'',profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false};
+  function client(){ return window.__supabaseClient||null; }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function isMissingTable(err){
+    if(!err) return false;
+    if(err.code==='PGRST205') return true;
+    var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
+    return /relation .* does not exist/i.test(m)||/Could not find the table/i.test(m)||/PGRST205/.test(m);
+  }
+  function metaName(u){
+    if(!u) return '';
+    var m=u.user_metadata||{};
+    return String(m.display_name||m.username||m.full_name||'').trim();
+  }
+  function emailPrefix(email){
+    if(!email) return '';
+    var at=email.indexOf('@');
+    return at>0?email.slice(0,at):email;
+  }
+  function onAccountView(){
+    var v=document.getElementById('view-account');
+    return !!(v&&v.classList.contains('active'));
+  }
+  function viewedIdFromUrl(){
+    var p=location.pathname||'';
+    if(p.length>1&&p.charAt(p.length-1)==='/') p=p.slice(0,-1);
+    var i=p.indexOf('/account/');
+    if(i>=0) return decodeURIComponent(p.slice(i+9));
+    var q=null;
+    try{ q=new URLSearchParams(location.search); }catch(e){ q=null; }
+    if(q&&q.get('user')) return q.get('user');
+    var h=location.hash||'';
+    if(h.indexOf('#/account/')===0) return decodeURIComponent(h.slice(10));
+    return window.__accountViewUser||'';
+  }
+  var dexByName=null;
+  function dexNat(name){
+    if(!dexByName){
+      dexByName={};
+      var d=window.DEX||[];
+      for(var i=0;i<d.length;i++){ if(d[i]&&d[i][0]) dexByName[d[i][0]]=d[i][2]||null; }
+    }
+    return dexByName[name]||null;
+  }
+  function spriteUrl(name,speciesId,shiny){
+    var id=speciesId||dexNat(name)||479;
+    if(name==='Sylveon') id=700;
+    if(window.__spriteUrlForId) return window.__spriteUrlForId(id,!!shiny);
+    if(id===700) return shiny
+      ? 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/700.png'
+      : 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/700.png';
+    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+(shiny?'shiny/':'')+id+'.png';
+  }
+  function avatarUrlForProfile(p){
+    if(!p||!p.avatar_species) return null;
+    return spriteUrl(p.avatar_species,null,!!p.avatar_shiny);
+  }
+  /* Owner rank: profiles.rank='owner' (set in SQL for suwoo). Never a hardcoded
+     email in the site code — the badge follows the rank field wherever the
+     name appears. */
+  function ownerBadge(rank){ return rank==='owner'?'<span class="owner-badge">Owner</span>':''; }
+  function likeEscape(v){
+    if(window.__likeEscape) return window.__likeEscape(v);
+    var BS=String.fromCharCode(92);
+    return String(v).split(BS).join(BS+BS).split('%').join(BS+'%').split('_').join(BS+'_');
+  }
+  function safe(p){ return p.then(function(r){ return r; }).catch(function(e){ return {data:null,error:e}; }); }
+  function setHero(name,isOwn,rank){
+    var t=document.getElementById('acct-hero-title');
+    var s=document.getElementById('acct-hero-sub');
+    if(t) t.innerHTML=isOwn?'Your <em>account.</em>':esc(name)+ownerBadge(rank)+'&rsquo;s <em>account.</em>';
+    if(s) s.textContent=isOwn?'Your username, favourites showcase, saved teams \u2014 and the trainers you follow.':'Their favourite Pok\u00e9mon and saved teams. Follow them to keep up with what they save.';
+  }
+  function userRowHTML(u,btnHTML){
+    var av=avatarUrlForProfile(u);
+    var img=av?'<img class="acct-mini-avatar" src="'+av+'" alt="" />':'';
+    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="/account/'+esc(u.id)+'">'+esc(u.display_name||'Trainer')+ownerBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
+  }
+  function searchHTML(){
+    if(state.accountsOk===false) return '';
+    var h='<div class="card acct-sec"><h3>Find trainers</h3><p class="sec-sub">Search by username, then follow trainers to keep up with their favourites and saved teams.</p><div class="acct-form"><label>Username<input type="text" id="acct-search-input" value="'+esc(state.searchQ)+'" placeholder="e.g. suwoo" maxlength="20" autocomplete="off" /></label><button type="button" class="gen-go" data-act="acct-search">Search</button></div>';
+    if(state.searchMsg) h+='<p class="acct-msg is-err">'+esc(state.searchMsg)+'</p>';
+    if(state.searchResults){
+      if(!state.searchResults.length) h+='<p class="acct-empty">No trainers match \u201c'+esc(state.searchQ)+'\u201d.</p>';
+      else h+=state.searchResults.map(function(u){
+        var isMe=state.user&&u.id===state.user.id;
+        var followed=!!state.searchFollowed[u.id];
+        var btn=isMe?'<span class="acct-msg">That\u2019s you</span>':(state.user?'<button type="button" class="dex-col-btn" data-act="acct-follow-user" data-id="'+esc(u.id)+'">'+(followed?'Unfollow':'Follow')+'</button>':'<button type="button" class="dex-col-btn" data-act="acct-signin">Sign in to follow</button>');
+        return userRowHTML(u,btn);
+      }).join('');
+    }
+    return h+'</div>';
+  }
+
+  function render(){
+    var me=state.user;
+    var vid=state.viewedId;
+    var isOwn=!!me&&(vid===''||vid===me.id);
+    var targetId=vid||(me?me.id:'');
+    if(!targetId){
+      setHero('',true,'');
+      var ph='';
+      if(state.accountsOk===false) ph+='<p class="acct-setup">'+esc(SETUP_MSG)+'</p>';
+      ph+='<div class="card"><p style="font-size:.95rem;margin:4px 0 10px">Sign in to see your account \u2014 your username, favourites and saved teams live here.</p><button type="button" class="gen-go" data-act="acct-signin">Sign in</button></div>'+searchHTML();
+      root.innerHTML=ph;
+      return;
+    }
+    if(state.loading&&!state.loaded){
+      root.innerHTML='<p class="acct-empty">Loading\u2026</p>';
+      return;
+    }
+    var prof=state.profile;
+    var name=prof?prof.display_name:(isOwn?(metaName(me)||emailPrefix(me.email||'')):'Trainer');
+    var known=!!prof||isOwn;
+    var rank=prof?prof.rank:'';
+    setHero(name,isOwn,rank);
+    var h='';
+    if(state.accountsOk===false) h+='<p class="acct-setup">'+esc(SETUP_MSG)+'</p>';
+    var avUrl=avatarUrlForProfile(prof);
+    var avHtml=avUrl?'<span class="acct-avatar has-img"><img src="'+avUrl+'" alt="'+esc(name)+' avatar" /></span>':'<span class="acct-avatar" aria-hidden="true">'+esc((name||'?').charAt(0).toUpperCase())+'</span>';
+    h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0"><p class="acct-name">'+esc(name)+ownerBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>')+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div></div>';
+    if(!isOwn){
+      if(me) h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-follow">'+(state.isFollowing?'Unfollow':'Follow')+'</button>'+(state.followMsg?' <span class="acct-msg">'+esc(state.followMsg)+'</span>':'')+'</div>';
+      else h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-signin">Sign in to follow</button></div>';
+    }
+    h+='</div>';
+    if(isOwn){
+      h+='<div class="card acct-sec"><h3>Username</h3><p class="sec-sub">This is the name shown in the header and to other trainers.</p>';
+      if(state.profileTaken) h+='<p class="acct-setup">That username is already taken by another trainer \u2014 pick a different one below.</p>';
+      else if(!prof&&metaName(me)) h+='<p class="acct-setup">Your username isn\u2019t saved as a public profile yet \u2014 save it below so other trainers can find you.</p>';
+      h+='<form class="acct-form" id="acct-name-form"><label>Username<input type="text" id="acct-name-input" value="'+esc(metaName(me)||(prof?prof.display_name:''))+'" maxlength="20" autocomplete="username" /></label><button type="submit" class="gen-go">Save username</button></form>';
+      if(state.editMsg) h+='<p class="acct-msg'+(state.editKind==='err'?' is-err':' is-ok')+'">'+esc(state.editMsg)+'</p>';
+      h+='<p class="acct-empty">3\u201320 characters, letters, numbers and underscores only.</p></div>';
+      /* ---- profile picture: only Pokemon marked Caught; shiny sprite only
+         for ones also marked Shiny ---- */
+      h+='<div class="card acct-sec"><h3>Profile picture</h3><p class="sec-sub">Pick any Pok\u00e9mon you have marked Caught in the Pok\u00e9dex. If you also marked it Shiny, you can use its shiny sprite.</p>';
+      if(state.caughtMsg) h+='<p class="acct-msg is-err">'+esc(state.caughtMsg)+'</p>';
+      else if(!state.caughtList.length) h+='<p class="acct-empty">No caught Pok\u00e9mon yet \u2014 mark some Caught in the Pok\u00e9dex first.</p>';
+      else{
+        var selRow=null;
+        state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) selRow=r; });
+        h+='<div class="acct-avatar-grid"><div class="acct-grid">'+state.caughtList.map(function(r){
+          var isSel=r.species_name===state.avatarSel;
+          return '<div class="acct-pick'+(isSel?' is-sel':'')+'" role="button" tabindex="0" data-act="acct-pick-avatar" data-name="'+esc(r.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(r.species_name,r.species_id,isSel&&state.avatarShiny)+'" alt="'+esc(r.species_name)+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span><b>'+esc(r.species_name)+'</b><span>'+(r.shiny?'\u2726 Shiny available':'')+'</span></div>';
+        }).join('')+'</div></div>';
+        if(selRow){
+          h+='<div class="acct-form" style="margin-top:12px;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="acct-avatar-shiny"'+(state.avatarShiny?' checked':'')+(selRow.shiny?'':' disabled')+' /> Use shiny sprite</label><button type="button" class="gen-go" data-act="acct-save-avatar">Save profile picture</button><button type="button" class="gen-alt" data-act="acct-clear-avatar">Remove picture</button></div>';
+          if(!selRow.shiny) h+='<p class="acct-empty">Mark '+esc(state.avatarSel)+' Shiny in the Pok\u00e9dex to use its shiny sprite.</p>';
+        }else{
+          h+='<p class="acct-empty">Tap a Pok\u00e9mon above to choose it as your profile picture.</p>';
+        }
+        if(state.avatarMsg) h+='<p class="acct-msg'+(state.avatarKind==='err'?' is-err':' is-ok')+'">'+esc(state.avatarMsg)+'</p>';
+      }
+      h+='</div>';
+    }
+    h+='<div class="card acct-sec"><h3>Favourite Pok\u00e9mon</h3><p class="sec-sub">'+(isOwn?'Your starred favourites from the Pok\u00e9dex \u2014 tap one to open it.':'Their starred favourites from the Pok\u00e9dex \u2014 tap one to open it.')+'</p>';
+    if(state.favsMsg) h+='<p class="acct-msg is-err">'+esc(state.favsMsg)+'</p>';
+    else if(!state.favs.length) h+='<p class="acct-empty">'+(isOwn?'No favourites yet \u2014 star Pok\u00e9mon in the Pok\u00e9dex.':'No favourites yet.')+'</p>';
+    else{
+      h+='<div class="acct-grid">'+state.favs.map(function(f){
+        return '<div class="acct-fav" role="button" tabindex="0" data-act="acct-fav" data-name="'+esc(f.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(f.species_name,f.species_id,!!state.shinyByName[f.species_name])+'" alt="'+esc(f.species_name)+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span><b>'+esc(f.species_name)+'</b><span>Pok\u00e9dex \u2192</span></div>';
+      }).join('')+'</div>';
+    }
+    h+='</div>';
+    h+='<div class="card acct-sec"><h3>Saved teams</h3><p class="sec-sub">'+(isOwn?'Your saved teams from the Team Optimizer.':'Their saved teams from the Team Optimizer.')+'</p>';
+    if(state.teamsMsg) h+='<p class="acct-msg is-err">'+esc(state.teamsMsg)+'</p>';
+    else if(!state.teams.length) h+='<p class="acct-empty">'+(isOwn?'No saved teams yet \u2014 build a team in the Team Optimizer and save it.':'No saved teams yet.')+'</p>';
+    else{
+      h+='<ul class="saved-teams-list">'+state.teams.map(function(t){
+        var slots=(t.team&&t.team.slots)||[];
+        var names=slots.map(function(x){ return x&&x.species; }).filter(Boolean);
+        var moves=slots.map(function(x){ return (x&&x.moves||[]).filter(Boolean).join(', '); }).filter(Boolean);
+        return '<li class="saved-team" data-id="'+esc(t.id)+'"><div><b>'+esc(t.name)+'</b><span class="saved-team-mons">'+esc(names.join(' \u00b7 ')||'Empty team')+'</span>'+(moves.length?'<span class="saved-team-mons">'+esc(moves.join(' | '))+'</span>':'')+'</div><span class="saved-team-btns"><button type="button" class="dex-col-btn" data-act="acct-load-team">Load</button>'+(isOwn?'<button type="button" class="dex-col-btn" data-act="acct-delete-team">Delete</button>':'')+'</span></li>';
+      }).join('')+'</ul>';
+    }
+    h+='</div>';
+    if(state.listKind){
+      h+='<div class="card acct-sec"><h3>'+(state.listKind==='followers'?'Followers':'Following')+'</h3>';
+      var list=state.listKind==='followers'?state.followerList:state.followingList;
+      if(!list) h+='<p class="acct-empty">Loading\u2026</p>';
+      else if(!list.length) h+='<p class="acct-empty">Nobody here yet.</p>';
+      else h+=list.map(function(u){ return userRowHTML(u,''); }).join('');
+      h+='</div>';
+    }
+    h+=searchHTML();
+    root.innerHTML=h;
+  }
+
+  function loadViewed(){
+    var vid=viewedIdFromUrl();
+    state.viewedId=vid;
+    state.followerList=null; state.followingList=null; state.listKind='';
+    state.followMsg=''; state.editMsg=''; state.editKind=''; state.avatarMsg=''; state.avatarKind='';
+    state.profile=null; state.favs=[]; state.teams=[]; state.shinyByName={}; state.collRows=[]; state.caughtList=[];
+    state.favsMsg=''; state.teamsMsg=''; state.caughtMsg='';
+    state.followers=0; state.following=0; state.isFollowing=false;
+    state.avatarSel=''; state.avatarShiny=false;
+    var me=state.user;
+    var targetId=vid||(me?me.id:'');
+    if(!targetId){ state.loaded=true; render(); return; }
+    var c=client();
+    if(!c){ state.loaded=true; render(); return; }
+    if(!state.loaded){ state.loading=true; render(); }
+    var isOwn=!!me&&(vid===''||vid===me.id);
+    Promise.all([
+      safe(c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank,created_at').eq('id',targetId).maybeSingle()),
+      safe(c.from('favorites').select('species_id,species_name').eq('user_id',targetId).order('created_at',{ascending:false})),
+      safe(c.from('saved_teams').select('id,name,team,created_at').eq('user_id',targetId).order('created_at',{ascending:false})),
+      safe(c.from('follows').select('id',{count:'exact',head:true}).eq('following_id',targetId)),
+      safe(c.from('follows').select('id',{count:'exact',head:true}).eq('follower_id',targetId)),
+      (me&&!isOwn)?safe(c.from('follows').select('id').eq('follower_id',me.id).eq('following_id',targetId).limit(1)):Promise.resolve({data:[],error:null}),
+      safe(c.from('pokedex_collection').select('species_id,species_name,caught,shiny').eq('user_id',targetId))
+    ]).then(function(rs){
+      state.loading=false; state.loaded=true;
+      var missing=false;
+      var profRes=rs[0];
+      if(profRes.error){
+        if(isMissingTable(profRes.error)) missing=true;
+        state.profile=null;
+      }else{
+        state.profile=profRes.data||null;
+        if(isOwn&&state.profile){
+          state.avatarSel=state.profile.avatar_species||'';
+          state.avatarShiny=!!state.profile.avatar_shiny;
+        }
+      }
+      var favRes=rs[1];
+      if(favRes.error){
+        state.favs=[];
+        state.favsMsg=isMissingTable(favRes.error)?COLLECTION_MSG:'Couldn\u2019t load favourites ('+String(favRes.error.message||'unknown error')+').';
+      }else{ state.favs=favRes.data||[]; state.favsMsg=''; }
+      var teamRes=rs[2];
+      if(teamRes.error){
+        state.teams=[];
+        state.teamsMsg=isMissingTable(teamRes.error)?COLLECTION_MSG:'Couldn\u2019t load saved teams ('+String(teamRes.error.message||'unknown error')+').';
+      }else{ state.teams=teamRes.data||[]; state.teamsMsg=''; }
+      if(rs[3].error&&isMissingTable(rs[3].error)) missing=true;
+      if(rs[4].error&&isMissingTable(rs[4].error)) missing=true;
+      state.followers=(typeof rs[3].count==='number')?rs[3].count:((rs[3].data||[]).length);
+      state.following=(typeof rs[4].count==='number')?rs[4].count:((rs[4].data||[]).length);
+      if(rs[5].error&&isMissingTable(rs[5].error)) missing=true;
+      state.isFollowing=!isOwn&&!!(rs[5].data&&rs[5].data.length);
+      var collRes=rs[6];
+      if(collRes.error){
+        state.collRows=[]; state.caughtList=[];
+        if(isMissingTable(collRes.error)) state.caughtMsg=COLLECTION_MSG;
+        else state.caughtMsg='Couldn\u2019t load your caught Pok\u00e9mon ('+String(collRes.error.message||'unknown error')+').';
+      }else{
+        state.collRows=collRes.data||[];
+        state.shinyByName={};
+        state.caughtList=[];
+        state.collRows.forEach(function(r){
+          if(r.shiny) state.shinyByName[r.species_name]=true;
+          if(r.caught) state.caughtList.push(r);
+        });
+        state.caughtList.sort(function(a,b){ return String(a.species_name).localeCompare(String(b.species_name)); });
+        state.caughtMsg='';
+      }
+      if(missing) state.accountsOk=false;
+      else if(!profRes.error) state.accountsOk=true;
+      render();
+    }).catch(function(){ state.loading=false; state.loaded=true; render(); });
+  }
+  function ensureMyProfile(){
+    var me=state.user, c=client();
+    if(!me||!c) return;
+    var name=metaName(me);
+    if(!name) return;
+    c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank').eq('id',me.id).maybeSingle().then(function(res){
+      if(res.error){
+        if(isMissingTable(res.error)) state.accountsOk=false;
+        return;
+      }
+      if(res.data){
+        state.myProfile=res.data;
+        if(window.__updateHeaderProfile) window.__updateHeaderProfile(res.data);
+        if(onAccountView()&&!state.profile) render();
+        return;
+      }
+      c.from('profiles').insert({id:me.id,display_name:name}).then(function(ins){
+        if(ins.error){
+          if(isMissingTable(ins.error)) state.accountsOk=false;
+          else if(String(ins.error.code)==='23505') state.profileTaken=true;
+          if(onAccountView()) render();
+          return;
+        }
+        state.myProfile={id:me.id,display_name:name,avatar_species:null,avatar_shiny:false,rank:'member'};
+        if(window.__updateHeaderProfile) window.__updateHeaderProfile(state.myProfile);
+        if(onAccountView()) render();
+      });
+    }).catch(function(){});
+  }
+  function toggleFollow(targetId,currentlyFollowing,done){
+    var me=state.user, c=client();
+    if(!me||!c){ if(!me&&window.__openAuthModal) window.__openAuthModal(); return; }
+    var q=currentlyFollowing
+      ? c.from('follows').delete().eq('follower_id',me.id).eq('following_id',targetId)
+      : c.from('follows').insert({follower_id:me.id,following_id:targetId});
+    q.then(function(res){
+      if(res.error){
+        if(isMissingTable(res.error)){ state.accountsOk=false; state.followMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
+        else state.followMsg='Couldn\u2019t update that follow ('+String(res.error.message||'unknown error')+').';
+        render(); return;
+      }
+      state.followMsg='';
+      if(done) done();
+      else loadViewed();
+    }).catch(function(){ render(); });
+  }
+  function runSearch(){
+    var input=document.getElementById('acct-search-input');
+    var q=input?input.value.trim():'';
+    state.searchQ=q;
+    if(!q){ state.searchMsg='Type a username to search.'; state.searchResults=null; render(); return; }
+    var c=client();
+    if(!c){ state.searchMsg='Sign-in couldn\u2019t load \u2014 reload the page and try again.'; render(); return; }
+    state.searchMsg='';
+    c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank').ilike('display_name','%'+likeEscape(q)+'%').order('display_name').limit(20).then(function(res){
+      if(res.error){
+        if(isMissingTable(res.error)){ state.accountsOk=false; }
+        state.searchMsg='Couldn\u2019t search right now ('+String(res.error.message||'unknown error')+').';
+        state.searchResults=null; render(); return;
+      }
+      state.searchResults=res.data||[];
+      var ids=state.searchResults.map(function(u){ return u.id; });
+      if(!state.user||!ids.length){ state.searchFollowed={}; render(); return; }
+      c.from('follows').select('following_id').eq('follower_id',state.user.id).in('following_id',ids).then(function(fr){
+        state.searchFollowed={};
+        (fr.data||[]).forEach(function(r){ state.searchFollowed[r.following_id]=true; });
+        render();
+      }).catch(function(){ render(); });
+    }).catch(function(){ state.searchMsg='Couldn\u2019t search right now.'; render(); });
+  }
+  function loadList(kind){
+    var targetId=state.viewedId||(state.user?state.user.id:'');
+    if(!targetId) return;
+    state.listKind=kind;
+    if(kind==='followers') state.followerList=null; else state.followingList=null;
+    render();
+    var c=client(); if(!c) return;
+    var col=kind==='followers'?'following_id':'follower_id';
+    var other=kind==='followers'?'follower_id':'following_id';
+    c.from('follows').select(other).eq(col,targetId).order('created_at',{ascending:false}).limit(100).then(function(res){
+      if(res.error){
+        if(isMissingTable(res.error)) state.accountsOk=false;
+        if(kind==='followers') state.followerList=[]; else state.followingList=[];
+        render(); return;
+      }
+      var ids=(res.data||[]).map(function(r){ return r[other]; });
+      if(!ids.length){ if(kind==='followers') state.followerList=[]; else state.followingList=[]; render(); return; }
+      c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank').in('id',ids).then(function(pr){
+        var byId={};
+        (pr.data||[]).forEach(function(p){ byId[p.id]=p; });
+        var list=ids.map(function(id){ return byId[id]||{id:id,display_name:'',avatar_species:null,avatar_shiny:false,rank:''}; });
+        if(kind==='followers') state.followerList=list; else state.followingList=list;
+        render();
+      }).catch(function(){ if(kind==='followers') state.followerList=[]; else state.followingList=[]; render(); });
+    }).catch(function(){ if(kind==='followers') state.followerList=[]; else state.followingList=[]; render(); });
+  }
+  function saveName(){
+    var input=document.getElementById('acct-name-input');
+    var name=input?input.value.trim():'';
+    var me=state.user, c=client();
+    if(!me||!c) return;
+    if(!window.__validUsername||!window.__validUsername(name)){ state.editMsg='Pick a username: 3\u201320 characters, letters, numbers and underscores only.'; state.editKind='err'; render(); return; }
+    state.editMsg='Saving\u2026'; state.editKind=''; render();
+    function doSave(){
+      c.auth.updateUser({data:{display_name:name}}).then(function(up){
+        if(up.error){ state.editMsg='Couldn\u2019t save that username ('+String(up.error.message||'unknown error')+').'; state.editKind='err'; render(); return; }
+        c.from('profiles').upsert({id:me.id,display_name:name},{onConflict:'id'}).then(function(ins){
+          if(ins.error){
+            if(isMissingTable(ins.error)){ state.accountsOk=false; state.editMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
+            else if(String(ins.error.code)==='23505'){ state.profileTaken=true; state.editMsg='That username is already taken \u2014 try another.'; }
+            else state.editMsg='Username saved for sign-in, but the public profile didn\u2019t save ('+String(ins.error.message||'unknown error')+').';
+            state.editKind='err'; render(); return;
+          }
+          state.myProfile={id:me.id,display_name:name,avatar_species:state.profile?state.profile.avatar_species:null,avatar_shiny:state.profile?!!state.profile.avatar_shiny:false,rank:state.profile?state.profile.rank:''};
+          state.profile=state.myProfile;
+          state.profileTaken=false;
+          if(window.__updateHeaderProfile) window.__updateHeaderProfile(state.myProfile);
+          state.editMsg='Username saved \u2014 the header now shows @'+name+'.';
+          state.editKind='ok';
+          render();
+        }).catch(function(){ state.editMsg='Couldn\u2019t save the public profile.'; state.editKind='err'; render(); });
+      }).catch(function(){ state.editMsg='Couldn\u2019t save that username.'; state.editKind='err'; render(); });
+    }
+    c.from('profiles').select('id').ilike('display_name',likeEscape(name)).neq('id',me.id).limit(1).then(function(chk){
+      if(chk.data&&chk.data.length){ state.editMsg='That username is already taken \u2014 try another.'; state.editKind='err'; render(); return; }
+      doSave();
+    }).catch(function(){ doSave(); });
+  }
+  function saveAvatar(){
+    var me=state.user, c=client();
+    if(!me||!c||!state.avatarSel) return;
+    var row={id:me.id,display_name:(state.profile&&state.profile.display_name)||metaName(me)||null,avatar_species:state.avatarSel,avatar_shiny:!!state.avatarShiny};
+    c.from('profiles').upsert(row,{onConflict:'id'}).then(function(res){
+      if(res.error){
+        if(isMissingTable(res.error)){ state.accountsOk=false; state.avatarMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
+        else if(String(res.error.code)==='23505'){ state.profileTaken=true; state.avatarMsg='That username is already taken \u2014 save a username first, then pick a picture.'; }
+        else state.avatarMsg='Couldn\u2019t save that picture ('+String(res.error.message||'unknown error')+').';
+        state.avatarKind='err'; render(); return;
+      }
+      var p={id:me.id,display_name:row.display_name,avatar_species:state.avatarSel,avatar_shiny:!!state.avatarShiny,rank:state.profile?state.profile.rank:''};
+      state.profile=p; state.myProfile=p;
+      if(window.__updateHeaderProfile) window.__updateHeaderProfile(p);
+      state.avatarMsg='Profile picture saved.';
+      state.avatarKind='ok';
+      render();
+    }).catch(function(){ state.avatarMsg='Couldn\u2019t save that picture.'; state.avatarKind='err'; render(); });
+  }
+  function clearAvatar(){
+    var me=state.user, c=client();
+    if(!me||!c) return;
+    var row={id:me.id,display_name:(state.profile&&state.profile.display_name)||metaName(me)||null,avatar_species:null,avatar_shiny:false};
+    c.from('profiles').upsert(row,{onConflict:'id'}).then(function(res){
+      if(res.error){
+        if(isMissingTable(res.error)){ state.accountsOk=false; state.avatarMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
+        else state.avatarMsg='Couldn\u2019t remove that picture ('+String(res.error.message||'unknown error')+').';
+        state.avatarKind='err'; render(); return;
+      }
+      var p={id:me.id,display_name:row.display_name,avatar_species:null,avatar_shiny:false,rank:state.profile?state.profile.rank:''};
+      state.profile=p; state.myProfile=p; state.avatarSel=''; state.avatarShiny=false;
+      if(window.__updateHeaderProfile) window.__updateHeaderProfile(p);
+      state.avatarMsg='Profile picture removed.';
+      state.avatarKind='ok';
+      render();
+    }).catch(function(){ state.avatarMsg='Couldn\u2019t remove that picture.'; state.avatarKind='err'; render(); });
+  }
+  function loadTeam(id){
+    var t=null;
+    state.teams.forEach(function(x){ if(String(x.id)===String(id)) t=x; });
+    if(!t) return;
+    if(window.__navigateView) window.__navigateView('view-team-tool');
+    var tab=document.getElementById('otab-team');
+    if(tab) tab.click();
+    if(window.__ftSetSlot){
+      var slots=(t.team&&t.team.slots)||[];
+      for(var i=1;i<=6;i++){
+        var x=slots[i-1]||{species:'',moves:[]};
+        window.__ftSetSlot(i,x.species||'',(x.moves||[]).slice(0,4));
+      }
+    }
+    var msg=document.getElementById('save-team-msg');
+    if(msg) msg.textContent='Loaded \u201c'+t.name+'\u201d into the pickers above.';
+    var teamView=document.getElementById('opt-team');
+    if(teamView&&teamView.scrollIntoView) teamView.scrollIntoView({block:'start'});
+  }
+  function deleteTeam(id){
+    var me=state.user, c=client();
+    if(!me||!c) return;
+    c.from('saved_teams').delete().eq('user_id',me.id).eq('id',id).then(function(res){
+      if(res.error){ state.teamsMsg='Couldn\u2019t delete that team ('+String(res.error.message||'unknown error')+').'; render(); return; }
+      state.teams=state.teams.filter(function(x){ return String(x.id)!==String(id); });
+      if(window.PokeCollection&&window.PokeCollection.loadAll) window.PokeCollection.loadAll();
+      render();
+    });
+  }
+  function openInPokedex(name){
+    if(window.__navigateView) window.__navigateView('view-pokedex-tool');
+    var s=document.getElementById('dex-search');
+    if(s){ s.value=name; s.dispatchEvent(new Event('input',{bubbles:true})); }
+    var dex=document.getElementById('view-pokedex-tool');
+    if(dex&&dex.scrollIntoView) dex.scrollIntoView({block:'start'});
+  }
+  root.addEventListener('click',function(ev){
+    var el=ev.target&&ev.target.closest?ev.target.closest('[data-act]'):null;
+    if(!el) return;
+    var act=el.getAttribute('data-act');
+    if(act==='acct-signin'){ if(window.__openAuthModal) window.__openAuthModal(); }
+    else if(act==='acct-search'){ runSearch(); }
+    else if(act==='acct-follow'){ toggleFollow(state.viewedId||(state.user?state.user.id:''),state.isFollowing,null); }
+    else if(act==='acct-follow-user'){
+      var uid=el.getAttribute('data-id');
+      var cur=!!state.searchFollowed[uid];
+      if(!state.user){ if(window.__openAuthModal) window.__openAuthModal(); return; }
+      toggleFollow(uid,cur,function(){ state.searchFollowed[uid]=!cur; render(); });
+    }
+    else if(act==='acct-show-followers'){
+      if(state.listKind==='followers'){ state.listKind=''; render(); } else loadList('followers');
+    }
+    else if(act==='acct-show-following'){
+      if(state.listKind==='following'){ state.listKind=''; render(); } else loadList('following');
+    }
+    else if(act==='acct-fav'){ openInPokedex(el.getAttribute('data-name')); }
+    else if(act==='acct-pick-avatar'){
+      state.avatarSel=el.getAttribute('data-name')||'';
+      var row=null;
+      state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) row=r; });
+      state.avatarShiny=!!(row&&row.shiny&&state.avatarShiny);
+      state.avatarMsg='';
+      render();
+    }
+    else if(act==='acct-save-avatar'){ saveAvatar(); }
+    else if(act==='acct-clear-avatar'){ clearAvatar(); }
+    else if(act==='acct-load-team'){
+      var li=el.closest?el.closest('.saved-team'):null;
+      if(li) loadTeam(li.getAttribute('data-id'));
+    }
+    else if(act==='acct-delete-team'){
+      var li2=el.closest?el.closest('.saved-team'):null;
+      if(li2) deleteTeam(li2.getAttribute('data-id'));
+    }
+  });
+  root.addEventListener('change',function(ev){
+    if(ev.target&&ev.target.id==='acct-avatar-shiny'){
+      state.avatarShiny=!!ev.target.checked;
+      state.avatarMsg='';
+      render();
+    }
+  });
+  root.addEventListener('submit',function(ev){
+    if(ev.target&&ev.target.id==='acct-name-form'){ ev.preventDefault(); saveName(); }
+  });
+  root.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&ev.target&&ev.target.id==='acct-search-input'){ ev.preventDefault(); runSearch(); }
+    if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-fav'){ ev.preventDefault(); openInPokedex(ev.target.getAttribute('data-name')); }
+    if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-avatar'){ ev.preventDefault(); state.avatarSel=ev.target.getAttribute('data-name')||''; var krow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) krow=r; }); state.avatarShiny=!!(krow&&krow.shiny&&state.avatarShiny); state.avatarMsg=''; render(); }
+  });
+  window.addEventListener('pokemmo:auth',function(e){
+    state.user=(e.detail&&e.detail.user)||null;
+    if(state.user){ ensureMyProfile(); }
+    else { state.myProfile=null; state.profileTaken=false; }
+    if(onAccountView()) loadViewed();
+  });
+  if(window.__currentUser){ state.user=window.__currentUser; ensureMyProfile(); }
+  window.__renderAccount=function(){ loadViewed(); };
+  if(onAccountView()) loadViewed();
 })();
 </script>
 
