@@ -121,6 +121,7 @@
   .acct-empty{color:var(--ink2);font-size:.92rem;margin:8px 0 0}
   .auth-btn{display:inline-flex;align-items:center}
   .auth-avatar{width:22px;height:22px;flex:none;image-rendering:pixelated;object-fit:contain;margin-right:6px;border-radius:6px;background:var(--surface2)}
+  .auth-initial{width:24px;height:24px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;margin-right:6px}
   /* Owner rank: gold-to-purple gradient badge, shown next to the name
      everywhere it appears (header, Account page, follow lists). */
   .owner-badge{display:inline-block;background:linear-gradient(135deg,#f7c948,#e879f9 55%,#8b5cf6);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
@@ -1771,7 +1772,6 @@
   <!-- ================= TOOLS ================= -->
   <div id="view-tools" class="main-view">
     <div class="tool-chrome" aria-label="Tools page navigation">
-      <button type="button" class="tool-back" data-open-view="view-guide">← Back to the Guide</button>
       <nav class="tool-seg" aria-label="Choose a tool">
         <button type="button" data-open-view="view-ev-tool">EV Training</button>
         <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
@@ -1874,8 +1874,6 @@
   <!-- ================= EV TRAINING ================= -->
   <div id="view-ev-tool" class="main-view">
     <div class="tool-chrome" aria-label="Tools page navigation">
-      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
-      <button type="button" class="tool-back" data-open-view="view-guide">← Guide</button>
       <nav class="tool-seg" aria-label="Choose a tool">
         <button type="button" class="on" aria-current="page" data-open-view="view-ev-tool">EV Training</button>
         <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
@@ -1971,8 +1969,6 @@
   <!-- ================= BREEDING GENERATOR ================= -->
   <div id="view-breeding-tool" class="main-view">
     <div class="tool-chrome" aria-label="Tools page navigation">
-      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
-      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
       <nav class="tool-seg" aria-label="Choose a tool">
         <button type="button" data-open-view="view-ev-tool">EV Training</button>
         <button type="button" class="on" aria-current="page" data-open-view="view-breeding-tool">Breeding Generator</button>
@@ -2027,8 +2023,6 @@
   <!-- ================= GTL PRICE CHECKER ================= -->
   <div id="view-gtl-tool" class="main-view">
     <div class="tool-chrome" aria-label="Tools page navigation">
-      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
-      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
       <nav class="tool-seg" aria-label="Choose a tool">
         <button type="button" data-open-view="view-ev-tool">EV Training</button>
         <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
@@ -2076,8 +2070,6 @@
   <!-- ================= ITEM FINDER MAP ================= -->
   <div id="view-item-finder" class="main-view">
     <div class="tool-chrome" aria-label="Tools page navigation">
-      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
-      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
       <nav class="tool-seg" aria-label="Choose a tool">
         <button type="button" data-open-view="view-ev-tool">EV Training</button>
         <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
@@ -2174,8 +2166,6 @@
   <!-- ================= TEAM OPTIMIZER ================= -->
   <div id="view-team-tool" class="main-view">
     <div class="tool-chrome" aria-label="Tools page navigation">
-      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
-      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
       <nav class="tool-seg" aria-label="Choose a tool">
         <button type="button" data-open-view="view-ev-tool">EV Training</button>
         <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
@@ -2295,8 +2285,6 @@
   <!-- ================= COSMETICS ================= -->
   <div id="view-cosmetics-tool" class="main-view">
     <div class="tool-chrome" aria-label="Tools page navigation">
-      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
-      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
       <nav class="tool-seg" aria-label="Choose a tool">
         <button type="button" data-open-view="view-ev-tool">EV Training</button>
         <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
@@ -2324,8 +2312,6 @@
   <!-- ================= POKEDEX ================= -->
   <div id="view-pokedex-tool" class="main-view">
     <div class="tool-chrome" aria-label="Tools page navigation">
-      <button type="button" class="tool-back" data-open-view="view-tools">← All tools</button>
-      <button type="button" class="tool-back" data-open-view="view-guide">Guide</button>
       <nav class="tool-seg" aria-label="Choose a tool">
         <button type="button" data-open-view="view-ev-tool">EV Training</button>
         <button type="button" data-open-view="view-breeding-tool">Breeding Generator</button>
@@ -2375,7 +2361,6 @@
   <!-- ================= EVENTS ================= -->
   <div id="view-events" class="main-view">
     <div class="tool-chrome" aria-label="Events page navigation">
-      <button type="button" class="tool-back" data-open-view="view-guide">← Back to the Guide</button>
       <nav class="tool-seg" aria-label="Pages">
         <button type="button" data-open-view="view-tools">Tools</button>
         <button type="button" class="on" aria-current="page" data-open-view="view-events">Events</button>
@@ -2463,7 +2448,6 @@
   <!-- ================= CHANGELOGS ================= -->
   <div id="view-changelogs" class="main-view">
     <div class="tool-chrome" aria-label="Changelogs page navigation">
-      <button type="button" class="tool-back" data-open-view="view-guide">← Back to the Guide</button>
       <nav class="tool-seg" aria-label="Pages">
         <button type="button" data-open-view="view-tools">Tools</button>
         <button type="button" data-open-view="view-events">Events</button>
@@ -7790,6 +7774,7 @@ function swapFor(atk){
       if(!e[2]) parts.push('Form / extra entry — no National number of its own');
       return parts.join(' · ');
     }
+    window.DEX=DEX;
     var SPRITE_ID={'Sylveon':700};
     /* Sprite URL for a National id, normal or shiny. Shiny uses the matching
        PokeAPI shiny sprite (Gen 5 black-white shiny, or shiny/700 for Sylveon). */
@@ -7800,6 +7785,23 @@ function swapFor(atk){
       return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+(shiny?'shiny/':'')+id+'.png';
     }
     window.__spriteUrlForId=spriteUrlForId;
+    /* Name -> National id for the auth / account modules. Their avatar
+       lookups used to read window.DEX, which was never exposed, so every
+       lookup missed and fell back to 479 (Rotom) for every avatar. Rotom
+       forms carry id 0 in DEX and share the base Rotom sprite (479). */
+    window.__dexNat=function(name){
+      if(name==='Sylveon') return 700;
+      for(var i=0;i<DEX.length;i++){
+        if(DEX[i][0]===name) return DEX[i][2]||(String(name).indexOf('Rotom')===0?479:null);
+      }
+      if(name&&String(name).indexOf('Rotom')===0) return 479;
+      return null;
+    };
+    window.__spriteUrlForName=function(name,shiny,speciesId){
+      var id=speciesId||window.__dexNat(name);
+      if(!id) return null;
+      return spriteUrlForId(id,!!shiny);
+    };
     function spriteFor(e){
       var id=SPRITE_ID[e[0]]||e[2]||479;
       var url=spriteUrlForId(id,colState(e[0]).shiny);
@@ -7888,7 +7890,7 @@ function swapFor(atk){
       var col=c.state.coll[name]||{};
       return {caught:!!col.caught,shiny:!!col.shiny,fav:!!c.state.favs[name]};
     }
-    function colLoggedIn(){ var c=window.PokeCollection; return !!(c&&c.state&&c.state.user); }
+    function colLoggedIn(){ var c=window.PokeCollection; return !!((c&&c.state&&c.state.user)||window.__currentUser); }
     function render(){
       var q=(document.getElementById('dex-search').value||'').trim().toLowerCase();
       var reg=document.getElementById('dex-region').value;
@@ -7906,7 +7908,7 @@ function swapFor(atk){
         if(cfv==='favorites'&&!colState(e[0]).fav) return;
         shown++;
         var cs=colState(e[0]);
-        var colDis=colLoggedIn()?'':' disabled="disabled"';
+        var colDis='';
         var colHint=colLoggedIn()?'':' title="Sign in to track your collection"';
         out.push('<div class="dex-row"><div class="dex-main">'+spriteFor(e)
           +'<div><div class="dex-name">'+esc(e[0])+'</div><div class="dex-nums">'+esc(regionNums(e))+'</div>'+eggBadges(e[0])+'</div>'
@@ -7935,6 +7937,7 @@ function swapFor(atk){
     listEl.addEventListener('click',function(ev){
       var cBtn=ev.target.closest?ev.target.closest('.dex-col-btn'):null;
       if(cBtn){
+        if(!colLoggedIn()){ if(window.__openAuthModal) window.__openAuthModal(); return; }
         if(cBtn.disabled) return;
         var C=window.PokeCollection; if(!C) return;
         var kind=cBtn.getAttribute('data-col');
@@ -7956,6 +7959,7 @@ function swapFor(atk){
           if(simg&&st&&window.__spriteUrlForId){
             var natId=parseInt(cBtn.getAttribute('data-nat'),10)||null;
             if(cBtn.getAttribute('data-name')==='Sylveon') natId=700;
+            if(!natId&&cBtn.getAttribute('data-name')&&cBtn.getAttribute('data-name').indexOf('Rotom')===0) natId=479;
             if(natId) simg.src=window.__spriteUrlForId(natId,!!st.shiny);
           }
           var cf=document.getElementById('dex-collection-filter');
@@ -8119,6 +8123,7 @@ function swapFor(atk){
       <label for="authUsername" id="authUsernameLabel" style="display:none">Username
         <input type="text" id="authUsername" autocomplete="username" placeholder="3–20 letters, numbers or _" maxlength="20" />
       </label>
+      <p class="auth-note" id="authUsernameHint" style="display:none;margin:4px 0 0">Try to make it your PokeMMO name — you can only change it once a month.</p>
       <p class="auth-error" id="authError" role="alert" hidden></p>
       <p class="auth-success" id="authSuccess" role="status" hidden></p>
       <button type="submit" class="auth-submit" id="authSubmit">Log in</button>
@@ -8147,6 +8152,7 @@ function swapFor(atk){
   var subEl=document.getElementById('authSub');
   var usernameEl=document.getElementById('authUsername');
   var usernameLabel=document.getElementById('authUsernameLabel');
+  var usernameHint=document.getElementById('authUsernameHint');
   var signOutBtn=document.getElementById('authSignOut');
   var overlay=document.getElementById('authOverlay');
   var closeBtn=document.getElementById('authClose');
@@ -8186,17 +8192,24 @@ function swapFor(atk){
   window.__validUsername=function(n){ return /^[A-Za-z0-9_]{3,20}$/.test(n||''); };
   var headerAvatarUrl=null;
   var headerRank='';
+  var headerInitial='?';
   var dexNatMap=null;
   function dexNatFor(name){
+    if(window.__dexNat) return window.__dexNat(name);
     if(!dexNatMap){
       dexNatMap={};
       var d=window.DEX||[];
-      for(var i=0;i<d.length;i++){ if(d[i]&&d[i][0]) dexNatMap[d[i][0]]=d[i][2]||null; }
+      for(var i=0;i<d.length;i++){ if(d[i]&&d[i][0]) dexNatMap[d[i][0]]=d[i][2]||(String(d[i][0]).indexOf('Rotom')===0?479:null); }
     }
     return dexNatMap[name]||null;
   }
   function avatarUrlFor(profile){
     if(!profile||!profile.avatar_species) return null;
+    /* Same name -> National-number sprite resolver as the Pokedex
+       (__spriteUrlForName / __dexNat): correct shiny sprite when
+       avatar_shiny is set, and null for an unknown name — never a
+       Rotom (479) fallback, so the header falls back to the initial. */
+    if(window.__spriteUrlForName) return window.__spriteUrlForName(profile.avatar_species,!!profile.avatar_shiny);
     var id=dexNatFor(profile.avatar_species)||null;
     if(profile.avatar_species==='Sylveon') id=700;
     if(!id) return null;
@@ -8210,6 +8223,19 @@ function swapFor(atk){
     headerRank=(profile&&profile.rank)||'';
     renderHeader();
   };
+  /* If a header avatar sprite ever fails to load, swap it for the
+     initial-letter circle instead of showing a broken image. */
+  document.addEventListener('error',function(e){
+    var t=e.target;
+    if(t&&t.classList&&t.classList.contains('auth-avatar')&&t.parentNode){
+      var s=document.createElement('span');
+      s.className='auth-initial';
+      s.setAttribute('aria-hidden','true');
+      s.textContent=headerInitial||'?';
+      t.parentNode.replaceChild(s,t);
+      headerAvatarUrl=null;
+    }
+  },true);
   function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   var LIKE_BS=String.fromCharCode(92);
   function likeEscape(v){ return String(v).split(LIKE_BS).join(LIKE_BS+LIKE_BS).split('%').join(LIKE_BS+'%').split('_').join(LIKE_BS+'_'); }
@@ -8246,7 +8272,8 @@ function swapFor(atk){
     submitBtn.textContent=signup?'Create account':'Log in';
     passEl.setAttribute('autocomplete',signup?'new-password':'current-password');
     if(usernameLabel) usernameLabel.style.display=signup?'block':'none';
-    if(subEl) subEl.textContent=signup?'Create an account — pick a username, then an email and a password.':'Log in to your account, or create one — it only takes an email and a password.';
+    if(usernameHint) usernameHint.style.display=signup?'block':'none';
+    if(subEl) subEl.textContent=signup?'Create an account — pick a username, then an email and a password. Try to make your username your PokeMMO name — you can only change it once a month.':'Log in to your account, or create one — it only takes an email and a password.';
     clearMessages();
   }
   function openModal(){
@@ -8264,12 +8291,20 @@ function swapFor(atk){
   }
   window.__openAuthModal=openModal;
   window.__openAuth=openModal;
+  /* Open straight on the Sign up tab — used when a logged-out visitor is
+     sent to log in and needs to register instead. The modal's tabs also
+     let them switch between Log in and Sign up at any time. */
+  window.__openAuthSignup=function(){ setMode('signup'); openModal(); };
   function renderHeader(){
     if(currentUser){
       var name=displayNameOf(currentUser)||'Signed in';
       var shortName=name.length>24?name.slice(0,21)+'…':name;
       var ownerBadge=headerRank==='owner'?'<span class="owner-badge">Owner</span>':'';
-      btn.innerHTML=(headerAvatarUrl?'<img class="auth-avatar" src="'+escHtml(headerAvatarUrl)+'" alt="" />':'')+'<span>'+escHtml(shortName)+'</span>'+ownerBadge;
+      headerInitial=(name||'?').charAt(0).toUpperCase();
+      var lead=headerAvatarUrl
+        ? '<img class="auth-avatar" src="'+escHtml(headerAvatarUrl)+'" alt="" />'
+        : '<span class="auth-initial" aria-hidden="true">'+escHtml(headerInitial)+'</span>';
+      btn.innerHTML=lead+'<span>'+escHtml(shortName)+'</span>'+ownerBadge;
       btn.classList.remove('is-primary');
       btn.title=name;
       if(menuName) menuName.innerHTML='@'+escHtml(name)+ownerBadge;
@@ -8480,9 +8515,9 @@ function swapFor(atk){
     var list=document.getElementById('saved-teams-list');
     if(!list) return;
     if(!state.user){
-      if(hint) hint.textContent='Sign in to save teams.';
-      if(nameEl) nameEl.disabled=true;
-      if(btn) btn.disabled=true;
+      if(hint) hint.textContent='Sign in to save teams — tap Save team and you can log in or create an account from there.';
+      if(nameEl) nameEl.disabled=false;
+      if(btn) btn.disabled=false;
       list.innerHTML='';
       return;
     }
@@ -8590,7 +8625,7 @@ function swapFor(atk){
   function saveTeam(){
     var msg=document.getElementById('save-team-msg');
     var setMsg=function(t){ if(msg) msg.textContent=t; };
-    if(!state.user||!client()){ setMsg('Sign in to save teams.'); return; }
+    if(!state.user||!client()){ if(window.__openAuthModal) window.__openAuthModal(); setMsg('Sign in to save teams — log in above, or use the Sign up tab in that window to register.'); return; }
     if(!needTables()){ setMsg(TABLE_MSG); return; }
     var team=readCurrentTeam();
     if(!team.slots.some(function(x){return x.species;})){ setMsg('Pick at least one Pok\u00e9mon first.'); return; }
@@ -8722,16 +8757,22 @@ function swapFor(atk){
   }
   var dexByName=null;
   function dexNat(name){
+    if(window.__dexNat) return window.__dexNat(name);
     if(!dexByName){
       dexByName={};
       var d=window.DEX||[];
-      for(var i=0;i<d.length;i++){ if(d[i]&&d[i][0]) dexByName[d[i][0]]=d[i][2]||null; }
+      for(var i=0;i<d.length;i++){ if(d[i]&&d[i][0]) dexByName[d[i][0]]=d[i][2]||(String(d[i][0]).indexOf('Rotom')===0?479:null); }
     }
     return dexByName[name]||null;
   }
   function spriteUrl(name,speciesId,shiny){
-    var id=speciesId||dexNat(name)||479;
+    /* Never fall back to a hard-coded species: an unresolved name must
+       return null (letter avatar / no image), not Rotom (479) — that
+       fallback is what made every profile picture show as Rotom. */
+    var id=speciesId||dexNat(name);
     if(name==='Sylveon') id=700;
+    if(!id&&name&&String(name).indexOf('Rotom')===0) id=479;
+    if(!id) return null;
     if(window.__spriteUrlForId) return window.__spriteUrlForId(id,!!shiny);
     if(id===700) return shiny
       ? 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/700.png'
@@ -8741,6 +8782,12 @@ function swapFor(atk){
   function avatarUrlForProfile(p){
     if(!p||!p.avatar_species) return null;
     return spriteUrl(p.avatar_species,null,!!p.avatar_shiny);
+  }
+  function caughtSpeciesId(name){
+    var id=null;
+    state.caughtList.forEach(function(r){ if(r.species_name===name&&r.species_id) id=r.species_id; });
+    if(id==null) state.collRows.forEach(function(r){ if(r.species_name===name&&r.species_id) id=r.species_id; });
+    return id;
   }
   /* Owner rank: profiles.rank='owner' (set in SQL for suwoo). Never a hardcoded
      email in the site code — the badge follows the rank field wherever the
@@ -8805,7 +8852,7 @@ function swapFor(atk){
     if(state.accountsOk===false) h+='<p class="acct-setup">'+esc(SETUP_MSG)+'</p>';
     var isEditing=!!(isOwn&&state.editing);
     var previewName=isEditing?(state.editName||name):name;
-    var avUrl=isEditing?(state.editAvatarSel?spriteUrl(state.editAvatarSel,null,!!state.editAvatarShiny):null):avatarUrlForProfile(prof);
+    var avUrl=isEditing?(state.editAvatarSel?spriteUrl(state.editAvatarSel,caughtSpeciesId(state.editAvatarSel),!!state.editAvatarShiny):null):avatarUrlForProfile(prof);
     var avInner=avUrl?'<span class="acct-avatar has-img"><img src="'+avUrl+'" alt="'+esc(previewName)+' avatar" /></span>':'<span class="acct-avatar" aria-hidden="true">'+esc((previewName||'?').charAt(0).toUpperCase())+'</span>';
     var pencilSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
     var checkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -8817,7 +8864,7 @@ function swapFor(atk){
       avHtml='<div class="acct-avatar-wrap">'+avInner+editBtn+'</div>';
     }
     var nameHtml=isEditing
-      ?'<label class="acct-edit-name" style="font-size:.85rem;font-weight:800">Username<input type="text" id="acct-edit-name-input" value="'+esc(state.editName)+'" maxlength="20" autocomplete="username" /></label><p class="acct-empty" style="margin-top:4px">3\u201320 characters, letters, numbers and underscores only.</p>'
+      ?'<label class="acct-edit-name" style="font-size:.85rem;font-weight:800">Username<input type="text" id="acct-edit-name-input" value="'+esc(state.editName)+'" maxlength="20" autocomplete="username" /></label><p class="acct-empty" style="margin-top:4px">3\u201320 characters, letters, numbers and underscores only.</p>'+nameCooldownNoteHTML()
       :'<p class="acct-name">'+esc(name)+ownerBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
     h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0">'+nameHtml+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div></div>';
     if(!isOwn){
@@ -8838,8 +8885,9 @@ function swapFor(atk){
           return '<div class="acct-pick'+(isSelE?' is-sel':'')+'" role="button" tabindex="0" data-act="acct-pick-edit-avatar" data-name="'+esc(r.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(r.species_name,r.species_id,isSelE&&state.editAvatarShiny)+'" alt="'+esc(r.species_name)+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span><b>'+esc(r.species_name)+'</b><span>'+(r.shiny?'\u2726 Shiny available':'')+'</span></div>';
         }).join('')+'</div></div>';
         if(selRowE){
-          h+='<div class="acct-form" style="margin-top:12px;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="acct-edit-avatar-shiny"'+(state.editAvatarShiny?' checked':'')+(selRowE.shiny?'':' disabled')+' /> Use shiny sprite</label><button type="button" class="gen-alt" data-act="acct-edit-clear-avatar">Remove picture</button><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
-          if(!selRowE.shiny) h+='<p class="acct-empty">Mark '+esc(state.editAvatarSel)+' Shiny in the Pok\u00e9dex to use its shiny sprite.</p>';
+          /* Shiny option is only shown at all when this Pokemon is marked
+             Shiny — no disabled checkbox and no explanatory note. */
+          h+='<div class="acct-form" style="margin-top:12px;align-items:center">'+(selRowE.shiny?'<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="acct-edit-avatar-shiny"'+(state.editAvatarShiny?' checked':'')+' /> Use shiny sprite</label>':'')+'<button type="button" class="gen-alt" data-act="acct-edit-clear-avatar">Remove picture</button><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
         }else{
           h+='<div class="acct-form" style="margin-top:12px;align-items:center"><p class="acct-empty" style="margin:0">Tap a Pok\u00e9mon above to choose it as your profile picture.</p><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
         }
@@ -8857,7 +8905,7 @@ function swapFor(atk){
       else if(!prof&&metaName(me)) h+='<p class="acct-setup">Your username isn\u2019t saved as a public profile yet \u2014 save it below so other trainers can find you.</p>';
       h+='<form class="acct-form" id="acct-name-form"><label>Username<input type="text" id="acct-name-input" value="'+esc(metaName(me)||(prof?prof.display_name:''))+'" maxlength="20" autocomplete="username" /></label><button type="submit" class="gen-go">Save username</button></form>';
       if(state.editMsg) h+='<p class="acct-msg'+(state.editKind==='err'?' is-err':' is-ok')+'">'+esc(state.editMsg)+'</p>';
-      h+='<p class="acct-empty">3\u201320 characters, letters, numbers and underscores only.</p></div>';
+      h+='<p class="acct-empty">3\u201320 characters, letters, numbers and underscores only.</p>'+nameCooldownNoteHTML()+'</div>';
     }
     h+='<div class="card acct-sec"><h3>Favourite Pok\u00e9mon</h3><p class="sec-sub">'+(isOwn?'Your starred favourites from the Pok\u00e9dex \u2014 tap one to open it.':'Their starred favourites from the Pok\u00e9dex \u2014 tap one to open it.')+'</p>';
     if(state.favsMsg) h+='<p class="acct-msg is-err">'+esc(state.favsMsg)+'</p>';
@@ -9064,15 +9112,69 @@ function swapFor(atk){
       }).catch(function(){ if(kind==='followers') state.followerList=[]; else state.followingList=[]; render(); });
     }).catch(function(){ if(kind==='followers') state.followerList=[]; else state.followingList=[]; render(); });
   }
+  /* ---- username changes: once a month (30-day cooldown) ----
+     The last change is stamped into Supabase user_metadata
+     (name_changed_at) on every successful change, so the cooldown
+     follows the account across devices. Setting a username for the
+     first time does not start the cooldown, and re-saving the same
+     name is never blocked — so avatar-only saves in edit mode keep
+     working during a cooldown. */
+  var NAME_COOLDOWN_MS=30*24*60*60*1000;
+  function currentDisplayName(){
+    return (state.profile&&state.profile.display_name)||metaName(state.user)||'';
+  }
+  function nameChangedAtTs(){
+    var m=(state.user&&state.user.user_metadata)||{};
+    var t=Date.parse(m.name_changed_at||'');
+    return isNaN(t)?null:t;
+  }
+  function nameCooldownUntil(newName){
+    if(!newName||newName===currentDisplayName()) return null;
+    var t=nameChangedAtTs();
+    if(t==null) return null;
+    var until=t+NAME_COOLDOWN_MS;
+    return Date.now()<until?until:null;
+  }
+  function fmtDay(ts){ return new Date(ts).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); }
+  function nameCooldownMsg(until){
+    return 'You can only change your username once a month \u2014 you last changed it on '+fmtDay(nameChangedAtTs())+', so you can change it again on '+fmtDay(until)+'.';
+  }
+  function stampNameChange(newName){
+    var changed=!!(newName&&newName!==currentDisplayName());
+    var data={display_name:newName};
+    if(changed) data.name_changed_at=new Date().toISOString();
+    return {data:data,changed:changed};
+  }
+  function applyLocalNameChange(stamp){
+    if(!state.user) return;
+    var m={};
+    var old=state.user.user_metadata||{};
+    for(var k in old) m[k]=old[k];
+    m.display_name=stamp.data.display_name;
+    if(stamp.changed) m.name_changed_at=stamp.data.name_changed_at;
+    state.user.user_metadata=m;
+  }
+  function nameCooldownNoteHTML(){
+    var h='<p class="acct-empty">Try to make it your PokeMMO name \u2014 you can only change your username once a month.</p>';
+    var t=nameChangedAtTs();
+    if(t!=null){
+      var until=t+NAME_COOLDOWN_MS;
+      if(Date.now()<until) h+='<p class="acct-msg">You changed your username on '+esc(fmtDay(t))+' \u2014 you can change it again on '+esc(fmtDay(until))+'.</p>';
+    }
+    return h;
+  }
   function saveName(){
     var input=document.getElementById('acct-name-input');
     var name=input?input.value.trim():'';
     var me=state.user, c=client();
     if(!me||!c) return;
     if(!window.__validUsername||!window.__validUsername(name)){ state.editMsg='Pick a username: 3\u201320 characters, letters, numbers and underscores only.'; state.editKind='err'; render(); return; }
+    var blockedUntil=nameCooldownUntil(name);
+    if(blockedUntil){ state.editMsg=nameCooldownMsg(blockedUntil); state.editKind='err'; render(); return; }
     state.editMsg='Saving\u2026'; state.editKind=''; render();
     function doSave(){
-      c.auth.updateUser({data:{display_name:name}}).then(function(up){
+      var stamp=stampNameChange(name);
+      c.auth.updateUser({data:stamp.data}).then(function(up){
         if(up.error){ state.editMsg='Couldn\u2019t save that username ('+String(up.error.message||'unknown error')+').'; state.editKind='err'; render(); return; }
         c.from('profiles').upsert({id:me.id,display_name:name},{onConflict:'id'}).then(function(ins){
           if(ins.error){
@@ -9084,8 +9186,9 @@ function swapFor(atk){
           state.myProfile={id:me.id,display_name:name,avatar_species:state.profile?state.profile.avatar_species:null,avatar_shiny:state.profile?!!state.profile.avatar_shiny:false,rank:state.profile?state.profile.rank:''};
           state.profile=state.myProfile;
           state.profileTaken=false;
+          applyLocalNameChange(stamp);
           if(window.__updateHeaderProfile) window.__updateHeaderProfile(state.myProfile);
-          state.editMsg='Username saved \u2014 the header now shows @'+name+'.';
+          state.editMsg='Username saved \u2014 the header now shows @'+name+'.'+(stamp.changed?' You can change it again in 30 days.':'');
           state.editKind='ok';
           render();
         }).catch(function(){ state.editMsg='Couldn\u2019t save the public profile.'; state.editKind='err'; render(); });
@@ -9123,6 +9226,8 @@ function swapFor(atk){
     var me=state.user, c=client();
     if(!me||!c) return;
     if(!window.__validUsername||!window.__validUsername(name)){ state.editProfileMsg='Pick a username: 3\u201320 characters, letters, numbers and underscores only.'; state.editProfileKind='err'; render(); return; }
+    var blockedUntilE=nameCooldownUntil(name);
+    if(blockedUntilE){ state.editProfileMsg=nameCooldownMsg(blockedUntilE)+' Keep your current username in the field above if you only want to save a new profile picture.'; state.editProfileKind='err'; render(); return; }
     /* avatar picker only offers caught Pokemon; guard the saved value too */
     var sel=state.editAvatarSel||'';
     if(sel){
@@ -9133,7 +9238,8 @@ function swapFor(atk){
     }
     state.editProfileMsg='Saving\u2026'; state.editProfileKind=''; render();
     function doSaveProfile(){
-      c.auth.updateUser({data:{display_name:name}}).then(function(up){
+      var stamp=stampNameChange(name);
+      c.auth.updateUser({data:stamp.data}).then(function(up){
         if(up.error){ state.editProfileMsg='Couldn\u2019t save that username ('+String(up.error.message||'unknown error')+').'; state.editProfileKind='err'; render(); return; }
         var row={id:me.id,display_name:name,avatar_species:sel||null,avatar_shiny:sel?!!state.editAvatarShiny:false};
         c.from('profiles').upsert(row,{onConflict:'id'}).then(function(res){
@@ -9147,8 +9253,9 @@ function swapFor(atk){
           state.profile=p; state.myProfile=p;
           state.avatarSel=row.avatar_species||''; state.avatarShiny=!!row.avatar_shiny;
           state.profileTaken=false;
+          applyLocalNameChange(stamp);
           state.editing=false;
-          state.editProfileMsg='Profile saved.';
+          state.editProfileMsg='Profile saved.'+(stamp.changed?' Username changed \u2014 you can change it again in 30 days.':'');
           state.editProfileKind='ok';
           if(window.__updateHeaderProfile) window.__updateHeaderProfile(p);
           render();
