@@ -143,7 +143,6 @@
      gradient "FIRST" badge. Neither rank adds a prefix before the name. */
   .owner-badge{display:inline-block;background:linear-gradient(135deg,#f7c948,#e879f9 55%,#8b5cf6);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
   .first-badge{display:inline-block;background:linear-gradient(135deg,#22d3ee,#38bdf8 45%,#2563eb);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
-  .team-member-badge{display:inline-block;background:linear-gradient(135deg,#c2410c,#92400e);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
   /* Team section (profile): own profile edits tag + name here only;
      other profiles show "[TAG] Name" or "No team". */
   .acct-team-display{font-size:1.3rem;font-weight:800;margin:2px 0 0}
@@ -8369,13 +8368,11 @@ function swapFor(atk){
   var headerRank='';
   var headerTeamTag='';
   var headerTeamName='';
-  /* Team Member badge check: exact only — tag exactly "BRCK" and name
-     exactly "BrockHard", case-sensitive, no trimming or variants. */
-  function headerIsBrockHard(){ return headerTeamTag==='BRCK'&&headerTeamName==='BrockHard'; }
+  /* Header shows only the rank badge (Owner / FIRST) next to the name.
+     The BrockHard team badge is showcase-only — it never appears as a
+     pill / prefix / label next to a name, here or anywhere else. */
   function headerBadgesHTML(){
-    var b=headerRank==='owner'?'<span class="owner-badge">Owner</span>':(headerRank==='first'?'<span class="first-badge">FIRST</span>':'');
-    if(headerIsBrockHard()) b+='<span class="team-member-badge">Team Member</span>';
-    return b;
+    return headerRank==='owner'?'<span class="owner-badge">Owner</span>':(headerRank==='first'?'<span class="first-badge">FIRST</span>':'');
   }
   var headerInitial='?';
   var dexNatMap=null;
@@ -9141,7 +9138,6 @@ function swapFor(atk){
      field do not qualify. */
   function isBrockHardTeam(tag,name){ return tag==='BRCK'&&name==='BrockHard'; }
   function isBrockHardProfile(p){ return !!p&&isBrockHardTeam(p.team_tag,p.team_name); }
-  function teamMemberBadge(p){ return isBrockHardProfile(p)?'<span class="team-member-badge">Team Member</span>':''; }
   function teamDisplayText(p){
     if(!p) return '';
     var tag=normTeamTag(p.team_tag), nm=normTeamName(p.team_name);
@@ -9421,13 +9417,13 @@ function swapFor(atk){
   function setHero(name,isOwn,rank,prof){
     var t=document.getElementById('acct-hero-title');
     var s=document.getElementById('acct-hero-sub');
-    if(t) t.innerHTML=isOwn?'Your <em>account.</em>':rankPrefix(rank)+esc(name)+rankBadge(rank)+teamMemberBadge(prof)+'&rsquo;s <em>account.</em>';
+    if(t) t.innerHTML=isOwn?'Your <em>account.</em>':rankPrefix(rank)+esc(name)+rankBadge(rank)+'&rsquo;s <em>account.</em>';
     if(s) s.textContent=isOwn?'Your username, favourites showcase, saved teams \u2014 and the trainers you follow.':'Their favourite Pok\u00e9mon and saved teams. Follow them to keep up with what they save.';
   }
   function userRowHTML(u,btnHTML){
     var av=avatarUrlForProfile(u);
     var img=av?'<img class="acct-mini-avatar" src="'+av+'" alt="" />':'';
-    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="'+esc(accountUrlFor(u))+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+teamMemberBadge(u)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+(teamDisplayText(u)?'<p class="acct-handle">'+esc(teamDisplayText(u))+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
+    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="'+esc(accountUrlFor(u))+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+(teamDisplayText(u)?'<p class="acct-handle">'+esc(teamDisplayText(u))+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
   }
   function searchHTML(){
     if(state.accountsOk===false) return '';
@@ -9544,7 +9540,7 @@ function swapFor(atk){
       }
       state.teamColsOk=true;
       applyTeamLocal(tag,name);
-      state.teamMsg=tag?('Team saved \u2014 your profile now shows ['+tag+'] '+name+'.'+(isBrockHardTeam(tag,name)?' You now have the Team Member badge.':'')):'Team cleared.';
+      state.teamMsg=tag?('Team saved \u2014 your profile now shows ['+tag+'] '+name+'.'+(isBrockHardTeam(tag,name)?' You earned a badge \u2014 see it in your Badges showcase.':'')):'Team cleared.';
       state.teamKind='ok';
       render();
     }).catch(function(){ state.teamMsg='Couldn\u2019t save your team.'; state.teamKind='err'; render(); });
@@ -9602,7 +9598,7 @@ function swapFor(atk){
     }
     var nameHtml=isEditing
       ?'<label class="acct-edit-name" style="font-size:.85rem;font-weight:800">Username<input type="text" id="acct-edit-name-input" value="'+esc(state.editName)+'" maxlength="20" autocomplete="username" /></label><p class="acct-empty" style="margin-top:4px">3\u201320 characters, letters, numbers and underscores only.</p>'+nameCooldownNoteHTML()
-      :'<p class="acct-name">'+rankPrefix(rank)+esc(name)+rankBadge(rank)+teamMemberBadge(prof)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
+      :'<p class="acct-name">'+rankPrefix(rank)+esc(name)+rankBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
     h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0;flex:1 1 auto">'+nameHtml+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div>'+badgesHTML(rank,prof)+'</div>';
     if(!isOwn){
       if(me) h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-follow">'+(state.isFollowing?'Unfollow':'Follow')+'</button>'+(state.followMsg?' <span class="acct-msg">'+esc(state.followMsg)+'</span>':'')+'</div>';
@@ -10279,11 +10275,10 @@ function swapFor(atk){
    Owner first, then FIRST, then alphabetically by username, and
    searchable by username. Each row links to that trainer's profile at
    /account/<username> (the router turns the link into in-app
-   navigation). Every row shows the member's rank badge (Owner / FIRST /
-   Member) next to their name, plus the Team Member badge — the same
-   .team-member-badge pill as on profiles — when the member's fetched
-   team_tag / team_name is exactly the [BRCK] BrockHard team (exact,
-   case-sensitive match only).
+   navigation). Every row shows only the member's rank badge (Owner /
+   FIRST / Member) next to their name — just the username plus that
+   rank badge. The BrockHard team badge is showcase-only and never
+   appears next to a name here.
    Pokedex completion is best-effort: when the member's
    pokedex_collection rows are readable, the row shows Owned / Shiny /
    Alpha against the in-game maximums 602 / 602 / 361, counted strictly
@@ -10300,23 +10295,11 @@ function swapFor(atk){
     if(rank==='first') return '<span class="first-badge">FIRST</span>';
     return '<span class="member-rank">Member</span>';
   }
-  /* Team Member badge: only for the [BRCK] BrockHard team — tag exactly
-     "BRCK" and name exactly "BrockHard", case-sensitive, no variants —
-     same pill (.team-member-badge) and same rule as on profiles / the
-     Account page, applied here in the Members list row renderer so it
-     shows next to every BrockHard member's name alongside their rank
-     badge. Lowercase, extra spacing, "Brock Hard", brackets in the
-     stored value, or a combined "[BRCK] BrockHard" string saved into a
-     single field do NOT qualify. */
   function isMissingTeamCol(err){
     if(!err) return false;
     var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
     return /team_tag|team_name/i.test(m)&&(/does not exist/i.test(m)||/Could not find/i.test(m)||/schema cache/i.test(m));
   }
-  function isBrockHardProfile(u){
-    return !!u&&u.team_tag==='BRCK'&&u.team_name==='BrockHard';
-  }
-  function teamMemberBadge(u){ return isBrockHardProfile(u)?'<span class="team-member-badge">Team Member</span>':''; }
   function teamText(u){
     var tag=String(u&&u.team_tag||'').trim().replace(/^\[/,'').replace(/\]$/,'').trim().toUpperCase();
     var nm=String(u&&u.team_name||'').trim();
@@ -10346,7 +10329,7 @@ function swapFor(atk){
     var name=u.display_name||'Trainer';
     var img=av?'<img class="acct-mini-avatar" src="'+esc(av)+'" alt="" />':'<span class="acct-mini-avatar members-initial" aria-hidden="true">'+esc(name.charAt(0).toUpperCase())+'</span>';
     var dex=dexText(u.id);
-    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><span class="members-name-line"><a href="'+esc(accountUrl(u))+'">'+esc(name)+'</a>'+rankBadge(u.rank)+teamMemberBadge(u)+'</span>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+(teamText(u)?'<p class="acct-handle">'+esc(teamText(u))+'</p>':'')+(dex?'<p class="acct-handle members-dex">'+esc(dex)+'</p>':'')+'</div></div></div>';
+    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><span class="members-name-line"><a href="'+esc(accountUrl(u))+'">'+esc(name)+'</a>'+rankBadge(u.rank)+'</span>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+(teamText(u)?'<p class="acct-handle">'+esc(teamText(u))+'</p>':'')+(dex?'<p class="acct-handle members-dex">'+esc(dex)+'</p>':'')+'</div></div></div>';
   }
   function renderList(){
     var el=document.getElementById('members-list');
