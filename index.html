@@ -2835,7 +2835,7 @@ if(pcEx)pcEx.addEventListener("click",function(){
       var gi = p.lastIndexOf('/guide/');
       if(gi >= 0 && SECTIONS[p.slice(gi + 7)]) return p.slice(0, gi);
       if(p === '/account' || p.indexOf('/account/') === 0) return '';
-      /* a user page (/account/<id>) loaded directly under a preview
+      /* a user page (/account/<username>) loaded directly under a preview
          sub-path: the base is everything before the /account segment,
          never the whole path — returning the whole path here corrupted
          BASE, so relPath() matched nothing and Back stopped working */
@@ -2912,7 +2912,9 @@ if(pcEx)pcEx.addEventListener("click",function(){
       var rel = relPath();
       /* retired GTL items page → its replacement, the Item Finder Map */
       if(rel === '/gtl-checker/items'){ pushRoute('/item-finder', true); show('view-item-finder', false); return; }
-      /* /account, /account/<user-id> and /account?user=<id> */
+      /* /account, /account/<username> (legacy /account/<uid> also lands
+         here — the Account module resolves it and replaces the URL with
+         the username URL) and /account?user=<username> */
       if(rel === '/account' || rel.indexOf('/account/') === 0){
         var aq = null;
         try{ aq = new URLSearchParams(location.search); }catch(e){ aq = null; }
@@ -8156,7 +8158,30 @@ function swapFor(atk){
     <p class="auth-note">Your account saves your Pok&eacute;dex collection, favourites and saved teams &mdash; nothing else changes.</p>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Supabase library loader — tries several CDNs in turn so one blocked or
+   slow CDN (ad-blocker, locked-down preview / test browser, CDN outage)
+   cannot silently kill sign-in. The auth module below polls for
+   window.supabase and initialises whenever the library arrives. */
+(function(){
+  var urls=[
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'
+  ];
+  var i=0;
+  function next(){
+    if(window.supabase&&window.supabase.createClient) return;
+    if(i>=urls.length){ window.__supabaseLoadFailed=true; return; }
+    var s=document.createElement('script');
+    s.src=urls[i++]; s.async=true;
+    s.onload=function(){ if(!(window.supabase&&window.supabase.createClient)) next(); };
+    s.onerror=function(){ next(); };
+    document.head.appendChild(s);
+  }
+  next();
+})();
+</script>
 <script>
 /* Supabase Auth — sign up / log in / log out. Sign-up collects a username,
    stored as user_metadata.display_name; the header shows the display name,
@@ -8377,7 +8402,17 @@ function swapFor(atk){
   if(accountBtn) accountBtn.addEventListener('click',function(){
     menu.hidden=true;
     btn.setAttribute('aria-expanded','false');
-    if(window.__navigateView) window.__navigateView('view-account');
+    /* Own profile page — link to the username URL (/account/<username>),
+       never a UID. Falls back to plain /account (also the own profile)
+       only when no username is known yet. */
+    var metaOwn=displayNameOf(currentUser);
+    var ownName=(metaOwn&&window.__validUsername&&window.__validUsername(metaOwn))?metaOwn:String(window.__ownUsername||'').trim();
+    var validOwn=ownName&&window.__validUsername&&window.__validUsername(ownName);
+    if(validOwn&&window.__pushRoute&&window.__showView){
+      window.__accountViewUser=ownName;
+      window.__pushRoute('/account/'+encodeURIComponent(ownName),false);
+      window.__showView('view-account',true);
+    }else if(window.__navigateView) window.__navigateView('view-account');
     else window.location.href='/account';
   });
   signOutBtn.addEventListener('click',function(){
@@ -8418,8 +8453,22 @@ function swapFor(atk){
     function startAuth(){
     submitBtn.disabled=true;
     submitBtn.textContent=mode==='signup'?'Creating account\u2026':'Logging in\u2026';
+    /* Send email-confirmation links back to the origin the user signed
+       up from (live site or preview), not only the Supabase Site URL.
+       Supabase still requires that origin to be allowlisted under
+       Authentication -> URL Configuration -> Redirect URLs, otherwise
+       it falls back to the Site URL. Password log-in itself never uses
+       a redirect URL. */
+    var redirectTo=null;
+    try{
+      if(/^https?:$/.test(window.location.protocol)&&window.location.origin&&window.location.origin.indexOf('http')===0){
+        redirectTo=window.location.origin+window.location.pathname;
+      }
+    }catch(e){ redirectTo=null; }
+    var signupOptions={data:{display_name:username}};
+    if(redirectTo) signupOptions.emailRedirectTo=redirectTo;
     var req = mode==='signup'
-      ? client.auth.signUp({email:email,password:password,options:{data:{display_name:username}}})
+      ? client.auth.signUp({email:email,password:password,options:signupOptions})
       : client.auth.signInWithPassword({email:email,password:password});
     req.then(function(res){
       submitBtn.disabled=false;
@@ -8450,9 +8499,30 @@ function swapFor(atk){
     window.__currentUser=currentUser;
     window.dispatchEvent(new CustomEvent('pokemmo:auth',{detail:{user:currentUser}}));
   }
-  if(window.supabase && window.supabase.createClient){
+  /* Session storage that survives sandboxed preview iframes: if
+     localStorage is unavailable or throws (opaque-origin sandbox), fall
+     back to in-memory storage so sign-in still works for the session
+     instead of the Supabase client throwing during init / sign-in. */
+  function safeStorage(){
     try{
-      client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      var t='__sb_probe__';
+      window.localStorage.setItem(t,'1');
+      window.localStorage.removeItem(t);
+      return window.localStorage;
+    }catch(e){
+      var mem={};
+      return {
+        getItem:function(k){ return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null; },
+        setItem:function(k,v){ mem[k]=String(v); },
+        removeItem:function(k){ delete mem[k]; }
+      };
+    }
+  }
+  function initClient(){
+    if(client) return true;
+    if(!(window.supabase && window.supabase.createClient)) return false;
+    try{
+      client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:safeStorage()}});
       window.__supabaseClient=client;
       authReady=true;
       client.auth.getSession().then(function(res){
@@ -8465,13 +8535,42 @@ function swapFor(atk){
         renderHeader();
         emitAuth();
       });
+      return true;
     }catch(err){
+      client=null;
       authReady=false;
       renderHeader();
+      return false;
     }
-  }else{
-    renderHeader();
   }
+  if(!initClient()){
+    /* The library loads async via the fallback loader above — keep
+       retrying for ~15s instead of giving up at parse time, which is
+       what left the test-browser Sign in button permanently dead
+       whenever the first CDN was slow or blocked. */
+    var sbTries=0;
+    var sbTimer=setInterval(function(){
+      sbTries++;
+      if(initClient()||sbTries>=60){ clearInterval(sbTimer); if(!client) renderHeader(); }
+    },250);
+  }
+  /* If Supabase sent the browser back with an auth error in the URL hash
+     (expired / rejected confirmation link, redirect URL not allowlisted),
+     surface it in the modal instead of failing silently. */
+  (function(){
+    var h=window.location.hash||'';
+    if(h.indexOf('error')===-1) return;
+    try{
+      var p=new URLSearchParams(h.slice(1));
+      var d=p.get('error_description')||p.get('error');
+      if(d){
+        setTimeout(function(){
+          openModal();
+          showError('That sign-in link didn\u2019t work ('+d.replace(/\+/g,' ')+'). Log in with your email and password instead \u2014 and if you just confirmed your email, that part already worked.');
+        },450);
+      }
+    }catch(e){}
+  })();
   renderHeader();
 })();
 </script>
@@ -8575,12 +8674,20 @@ function swapFor(atk){
       state.loading=false;
       var missing=results.some(function(r){ return r.error&&isMissingTable(r.error); });
       if(missing){ state.tablesOk=false; setTableError(TABLE_MSG); refreshUI(); rerenderDex(); return; }
-      var bad=results.filter(function(r){return r.error;})[0];
-      if(bad){ setTableError('Couldn\u2019t load your collection ('+String(bad.error.message||'unknown error')+'). The guide still works.'); refreshUI(); return; }
-      state.tablesOk=true; setTableError('');
-      state.favs={}; (results[0].data||[]).forEach(function(r){ state.favs[r.species_name]={species_id:r.species_id}; });
-      state.coll={}; (results[1].data||[]).forEach(function(r){ state.coll[r.species_name]={species_id:r.species_id,caught:!!r.caught,shiny:!!r.shiny}; });
-      state.teams=results[2].data||[];
+      /* Apply each query independently. The old all-or-nothing version
+         discarded EVERYTHING when any one query errored, so a single
+         failed saved_teams read made every Pokedex entry (including
+         Shiny marks) render as uncaught / not shiny after a reload,
+         even though the shiny rows were saved fine. */
+      var loadErrs=[];
+      if(results[0].error) loadErrs.push(results[0].error);
+      else { state.favs={}; (results[0].data||[]).forEach(function(r){ state.favs[r.species_name]={species_id:r.species_id}; }); }
+      if(results[1].error) loadErrs.push(results[1].error);
+      else { state.coll={}; (results[1].data||[]).forEach(function(r){ state.coll[r.species_name]={species_id:r.species_id,caught:!!r.caught,shiny:!!r.shiny}; }); }
+      if(results[2].error) loadErrs.push(results[2].error);
+      else state.teams=results[2].data||[];
+      if(loadErrs.length) setTableError('Couldn\u2019t load part of your collection ('+String(loadErrs[0].message||'unknown error')+'). The guide still works.');
+      else { state.tablesOk=true; setTableError(''); }
       refreshUI(); rerenderDex();
     }).catch(function(err){
       state.loading=false;
@@ -8747,7 +8854,7 @@ function swapFor(atk){
   if(!root) return;
   var SETUP_MSG='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql in Supabase Dashboard \u2192 SQL Editor. The guide still works; only profiles and following are paused.';
   var COLLECTION_MSG='Collection tables not set up yet \u2014 run supabase-collection.sql in Supabase Dashboard \u2192 SQL Editor first. The guide still works; only saving is paused.';
-  var state={user:null,viewedId:'',profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false,editing:false,editName:'',editAvatarSel:'',editAvatarShiny:false,editProfileMsg:'',editProfileKind:''};
+  var state={user:null,viewedId:'',viewedKey:'',viewedName:'',viewedNotFound:false,profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false,editing:false,editName:'',editAvatarSel:'',editAvatarShiny:false,editProfileMsg:'',editProfileKind:'',savingProfile:false,profileGen:0};
   function client(){ return window.__supabaseClient||null; }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function isMissingTable(err){
@@ -8770,6 +8877,10 @@ function swapFor(atk){
     var v=document.getElementById('view-account');
     return !!(v&&v.classList.contains('active'));
   }
+  /* Raw /account/<segment> from the URL: a username (current scheme),
+     a legacy UID (old links), a ?user= value, a hash fallback, or '' for
+     the plain /account route (the signed-in user's own profile). This is
+     NOT an id by itself — loadViewed() resolves it to a profile first. */
   function viewedIdFromUrl(){
     var p=location.pathname||'';
     if(p.length>1&&p.charAt(p.length-1)==='/') p=p.slice(0,-1);
@@ -8781,6 +8892,18 @@ function swapFor(atk){
     var h=location.hash||'';
     if(h.indexOf('#/account/')===0) return decodeURIComponent(h.slice(10));
     return window.__accountViewUser||'';
+  }
+  function isUuid(s){
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s||''));
+  }
+  /* Replace the current URL with the canonical username URL without
+     adding a history entry — used for legacy UID links and for fixing
+     the casing of a username typed in a different case, so Back never
+     lands on the UID / mis-cased URL again. */
+  function canonicalAccountReplace(username){
+    if(!username) return;
+    window.__accountViewUser=username;
+    if(window.__pushRoute){ try{ window.__pushRoute('/account/'+encodeURIComponent(username),true); }catch(e){} }
   }
   var dexByName=null;
   function dexNat(name){
@@ -8881,15 +9004,25 @@ function swapFor(atk){
     if(!items) items='<p class="acct-badge-none">No badges yet</p>';
     return '<div class="acct-badges"><span class="acct-badges-label">Badges</span><div class="acct-badges-row">'+items+'</div></div>';
   }
-  /* Unique, shareable Account page URL for a user id — routed through
-     the app router (__urlForRoute) so the href is correct both at the
-     domain root (/account/<id>) and under a preview sub-path / hash
-     fallback. The router's click handler turns it into in-app
-     navigation (pushState), and popstate restores the previous view. */
-  function accountUrlFor(id){
-    var route='/account/'+id;
+  /* Unique, shareable Account page URL for a trainer — always the
+     username (/account/<username>, e.g. /account/suwoo or
+     /account/BentoBoxErazo), never the UID. Accepts a profile object
+     ({display_name, id}) or a plain username string; the UID is used
+     only as a last-resort fallback for a profile that has no username
+     yet (there is no username URL to link to in that case). Routed
+     through the app router (__urlForRoute) so the href is correct both
+     at the domain root and under a preview sub-path / hash fallback.
+     The router's click handler turns it into in-app navigation
+     (pushState), and popstate restores the previous view. */
+  function accountUrlFor(userOrName){
+    var name='';
+    if(userOrName&&typeof userOrName==='object') name=String(userOrName.display_name||'').trim();
+    else if(userOrName) name=String(userOrName).trim();
+    if(!name&&userOrName&&typeof userOrName==='object'&&userOrName.id&&!isUuid(name)) name=String(userOrName.id);
+    var route='/account/'+encodeURIComponent(name);
     return window.__urlForRoute?window.__urlForRoute(route):route;
   }
+  window.__accountUrlFor=accountUrlFor;
   function likeEscape(v){
     if(window.__likeEscape) return window.__likeEscape(v);
     var BS=String.fromCharCode(92);
@@ -8905,7 +9038,7 @@ function swapFor(atk){
   function userRowHTML(u,btnHTML){
     var av=avatarUrlForProfile(u);
     var img=av?'<img class="acct-mini-avatar" src="'+av+'" alt="" />':'';
-    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="'+esc(accountUrlFor(u.id))+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
+    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="'+esc(accountUrlFor(u))+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
   }
   function searchHTML(){
     if(state.accountsOk===false) return '';
@@ -8925,19 +9058,32 @@ function swapFor(atk){
 
   function render(){
     var me=state.user;
+    if(state.viewedNotFound){
+      var heroT=document.getElementById('acct-hero-title');
+      if(heroT) heroT.innerHTML='Trainer <em>not found.</em>';
+      var heroS=document.getElementById('acct-hero-sub');
+      if(heroS) heroS.textContent='No trainer goes by that username.';
+      var nf='';
+      if(state.accountsOk===false) nf+='<p class="acct-setup">'+esc(SETUP_MSG)+'</p>';
+      nf+='<div class="card"><p style="font-size:.95rem;margin:4px 0 6px"><b>No trainer named \u201c'+esc(state.viewedKey||'')+'\u201d was found.</b></p><p class="acct-empty" style="margin:0">Check the spelling, or search for them below.</p></div>'+searchHTML();
+      root.innerHTML=nf;
+      return;
+    }
+    if(state.loading&&!state.loaded){
+      root.innerHTML='<p class="acct-empty">Loading\u2026</p>';
+      return;
+    }
     var vid=state.viewedId;
-    var isOwn=!!me&&(vid===''||vid===me.id);
-    var targetId=vid||(me?me.id:'');
+    /* Own profile: plain /account (no key) or a username/UID key that
+       resolved to the signed-in user's own id. */
+    var isOwn=!!me&&(state.viewedKey===''||vid===me.id);
+    var targetId=vid||(state.viewedKey===''&&me?me.id:'');
     if(!targetId){
       setHero('',true,'');
       var ph='';
       if(state.accountsOk===false) ph+='<p class="acct-setup">'+esc(SETUP_MSG)+'</p>';
       ph+='<div class="card"><p style="font-size:.95rem;margin:4px 0 10px">Sign in to see your account \u2014 your username, favourites and saved teams live here.</p><button type="button" class="gen-go" data-act="acct-signin">Sign in</button></div>'+searchHTML();
       root.innerHTML=ph;
-      return;
-    }
-    if(state.loading&&!state.loaded){
-      root.innerHTML='<p class="acct-empty">Loading\u2026</p>';
       return;
     }
     var prof=state.profile;
@@ -9038,8 +9184,11 @@ function swapFor(atk){
   }
 
   function loadViewed(){
-    var vid=viewedIdFromUrl();
-    state.viewedId=vid;
+    var rawKey=viewedIdFromUrl();
+    state.viewedKey=rawKey;
+    state.viewedId='';
+    state.viewedName='';
+    state.viewedNotFound=false;
     state.followerList=null; state.followingList=null; state.listKind='';
     state.followMsg=''; state.editMsg=''; state.editKind=''; state.avatarMsg=''; state.avatarKind='';
     state.profile=null; state.favs=[]; state.teams=[]; state.shinyByName={}; state.collRows=[]; state.caughtList=[];
@@ -9048,14 +9197,25 @@ function swapFor(atk){
     state.avatarSel=''; state.avatarShiny=false;
     state.editing=false; state.editName=''; state.editAvatarSel=''; state.editAvatarShiny=false; state.editProfileMsg=''; state.editProfileKind='';
     var me=state.user;
-    var targetId=vid||(me?me.id:'');
-    if(!targetId){ state.loaded=true; render(); return; }
     var c=client();
     if(!c){ state.loaded=true; render(); return; }
+    /* Generation guard: if a profile save lands while these reads are in
+       flight, the rows below are pre-save (stale) — discard and reload
+       fresh rather than overwriting the saved profile/avatar state. */
+    var loadGen=state.profileGen;
+    /* Resolve the URL key to a real profile id, then load that profile.
+       '' -> own profile (plain /account). A UUID -> legacy link: look it
+       up by id and replace the URL with its username URL. Anything else
+       is a username: look it up by display_name, case-insensitive
+       (usernames are unique), and canonicalise the URL casing. Only the
+       resolved id is ever used for the favourites / teams / follows /
+       collection queries — the username itself is just the address. */
+    function proceed(targetId,preloadedProfile){
+    if(!targetId){ state.loaded=true; render(); return; }
     if(!state.loaded){ state.loading=true; render(); }
-    var isOwn=!!me&&(vid===''||vid===me.id);
+    var isOwn=!!me&&(rawKey===''||targetId===me.id);
     Promise.all([
-      safe(c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank,created_at').eq('id',targetId).maybeSingle()),
+      preloadedProfile?Promise.resolve({data:preloadedProfile,error:null}):safe(c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank,created_at').eq('id',targetId).maybeSingle()),
       safe(c.from('favorites').select('species_id,species_name').eq('user_id',targetId).order('created_at',{ascending:false})),
       safe(c.from('saved_teams').select('id,name,team,created_at').eq('user_id',targetId).order('created_at',{ascending:false})),
       safe(c.from('follows').select('id',{count:'exact',head:true}).eq('following_id',targetId)),
@@ -9063,6 +9223,7 @@ function swapFor(atk){
       (me&&!isOwn)?safe(c.from('follows').select('id').eq('follower_id',me.id).eq('following_id',targetId).limit(1)):Promise.resolve({data:[],error:null}),
       safe(c.from('pokedex_collection').select('species_id,species_name,caught,shiny').eq('user_id',targetId))
     ]).then(function(rs){
+      if(state.profileGen!==loadGen){ loadViewed(); return; }
       state.loading=false; state.loaded=true;
       var missing=false;
       var profRes=rs[0];
@@ -9110,12 +9271,53 @@ function swapFor(atk){
       }
       if(missing) state.accountsOk=false;
       else if(!profRes.error) state.accountsOk=true;
+      if(state.profile&&state.profile.display_name) state.viewedName=state.profile.display_name;
+      if(isOwn&&state.profile&&state.profile.display_name) window.__ownUsername=state.profile.display_name;
       render();
     }).catch(function(){ state.loading=false; state.loaded=true; render(); });
+    }
+    if(!rawKey){
+      /* plain /account — the signed-in user's own profile */
+      state.viewedId='';
+      proceed(me?me.id:'',null);
+      return;
+    }
+    if(isUuid(rawKey)){
+      /* Legacy /account/<uid> link: resolve by id, then replace the URL
+         with the username URL so the UID never stays in the address. */
+      if(!state.loaded){ state.loading=true; render(); }
+      safe(c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank,created_at').eq('id',rawKey).maybeSingle()).then(function(res){
+        if(res.error){
+          if(isMissingTable(res.error)) state.accountsOk=false;
+          state.loading=false; state.loaded=true; state.viewedNotFound=true; render(); return;
+        }
+        if(!res.data){ state.loading=false; state.loaded=true; state.viewedNotFound=true; render(); return; }
+        state.viewedId=res.data.id;
+        state.viewedName=res.data.display_name||'';
+        if(res.data.display_name) canonicalAccountReplace(res.data.display_name);
+        state.loading=false;
+        proceed(res.data.id,res.data);
+      }).catch(function(){ state.loading=false; state.loaded=true; state.viewedNotFound=true; render(); });
+      return;
+    }
+    /* Username link: case-insensitive lookup by display_name. */
+    if(!state.loaded){ state.loading=true; render(); }
+    safe(c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank,created_at').ilike('display_name',likeEscape(rawKey)).limit(1)).then(function(res){
+      var prof=null;
+      if(!res.error&&res.data&&res.data.length) prof=res.data[0];
+      if(res.error&&isMissingTable(res.error)) state.accountsOk=false;
+      if(!prof){ state.loading=false; state.loaded=true; state.viewedNotFound=true; render(); return; }
+      state.viewedId=prof.id;
+      state.viewedName=prof.display_name||'';
+      if(prof.display_name&&rawKey!==prof.display_name) canonicalAccountReplace(prof.display_name);
+      state.loading=false;
+      proceed(prof.id,prof);
+    }).catch(function(){ state.loading=false; state.loaded=true; state.viewedNotFound=true; render(); });
   }
   function ensureMyProfile(){
     var me=state.user, c=client();
     if(!me||!c) return;
+    if(state.savingProfile) return; /* see the pokemmo:auth listener: never clobber an in-flight save with a pre-save read */
     var name=metaName(me);
     if(!name) return;
     c.from('profiles').select('id,display_name,avatar_species,avatar_shiny,rank').eq('id',me.id).maybeSingle().then(function(res){
@@ -9125,6 +9327,7 @@ function swapFor(atk){
       }
       if(res.data){
         state.myProfile=res.data;
+        if(res.data.display_name) window.__ownUsername=res.data.display_name;
         if(window.__updateHeaderProfile) window.__updateHeaderProfile(res.data);
         if(onAccountView()&&!state.profile) render();
         return;
@@ -9137,6 +9340,7 @@ function swapFor(atk){
           return;
         }
         state.myProfile={id:me.id,display_name:name,avatar_species:null,avatar_shiny:false,rank:'member'};
+        window.__ownUsername=name;
         if(window.__updateHeaderProfile) window.__updateHeaderProfile(state.myProfile);
         if(onAccountView()) render();
       });
@@ -9270,9 +9474,11 @@ function swapFor(atk){
     if(blockedUntil){ state.editMsg=nameCooldownMsg(blockedUntil); state.editKind='err'; render(); return; }
     state.editMsg='Saving\u2026'; state.editKind=''; render();
     function doSave(){
+      state.savingProfile=true;
+      setTimeout(function(){ state.savingProfile=false; },10000);
       var stamp=stampNameChange(name);
       c.auth.updateUser({data:stamp.data}).then(function(up){
-        if(up.error){ state.editMsg='Couldn\u2019t save that username ('+String(up.error.message||'unknown error')+').'; state.editKind='err'; render(); return; }
+        if(up.error){ state.savingProfile=false; state.editMsg='Couldn\u2019t save that username ('+String(up.error.message||'unknown error')+').'; state.editKind='err'; render(); return; }
         c.from('profiles').upsert({id:me.id,display_name:name},{onConflict:'id'}).then(function(ins){
           if(ins.error){
             if(isMissingTable(ins.error)){ state.accountsOk=false; state.editMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
@@ -9282,14 +9488,18 @@ function swapFor(atk){
           }
           state.myProfile={id:me.id,display_name:name,avatar_species:state.profile?state.profile.avatar_species:null,avatar_shiny:state.profile?!!state.profile.avatar_shiny:false,rank:state.profile?state.profile.rank:''};
           state.profile=state.myProfile;
+          window.__ownUsername=name;
+          if(state.viewedKey&&state.viewedKey!==name) canonicalAccountReplace(name);
           state.profileTaken=false;
           applyLocalNameChange(stamp);
+          state.profileGen++;
+          state.savingProfile=false;
           if(window.__updateHeaderProfile) window.__updateHeaderProfile(state.myProfile);
           state.editMsg='Username saved \u2014 the header now shows @'+name+'.'+(stamp.changed?' You can change it again in 30 days.':'');
           state.editKind='ok';
           render();
-        }).catch(function(){ state.editMsg='Couldn\u2019t save the public profile.'; state.editKind='err'; render(); });
-      }).catch(function(){ state.editMsg='Couldn\u2019t save that username.'; state.editKind='err'; render(); });
+        }).catch(function(){ state.savingProfile=false; state.editMsg='Couldn\u2019t save the public profile.'; state.editKind='err'; render(); });
+      }).catch(function(){ state.savingProfile=false; state.editMsg='Couldn\u2019t save that username.'; state.editKind='err'; render(); });
     }
     c.from('profiles').select('id').ilike('display_name',likeEscape(name)).neq('id',me.id).limit(1).then(function(chk){
       if(chk.data&&chk.data.length){ state.editMsg='That username is already taken \u2014 try another.'; state.editKind='err'; render(); return; }
@@ -9335,20 +9545,34 @@ function swapFor(atk){
     }
     state.editProfileMsg='Saving\u2026'; state.editProfileKind=''; render();
     function doSaveProfile(){
+      /* Flag first: updateUser() fires a pokemmo:auth event before the
+         profiles upsert below lands, and the auth listener must not
+         reload the pre-save profile over this save (see listener). The
+         timeout is a safety net so the flag can never stick. */
+      state.savingProfile=true;
+      setTimeout(function(){ state.savingProfile=false; },10000);
       var stamp=stampNameChange(name);
       c.auth.updateUser({data:stamp.data}).then(function(up){
-        if(up.error){ state.editProfileMsg='Couldn\u2019t save that username ('+String(up.error.message||'unknown error')+').'; state.editProfileKind='err'; render(); return; }
+        if(up.error){ state.savingProfile=false; state.editProfileMsg='Couldn\u2019t save that username ('+String(up.error.message||'unknown error')+').'; state.editProfileKind='err'; render(); return; }
         var row={id:me.id,display_name:name,avatar_species:sel||null,avatar_shiny:sel?!!state.editAvatarShiny:false};
-        c.from('profiles').upsert(row,{onConflict:'id'}).then(function(res){
+        c.from('profiles').upsert(row,{onConflict:'id'}).select('id,display_name,avatar_species,avatar_shiny,rank').then(function(res){
           if(res.error){
             if(isMissingTable(res.error)){ state.accountsOk=false; state.editProfileMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
             else if(String(res.error.code)==='23505'){ state.profileTaken=true; state.editProfileMsg='That username is already taken \u2014 try another.'; }
             else state.editProfileMsg='Couldn\u2019t save your profile ('+String(res.error.message||'unknown error')+').';
-            state.editProfileKind='err'; render(); return;
+            state.savingProfile=false; state.editProfileKind='err'; render(); return;
           }
-          var p={id:me.id,display_name:name,avatar_species:row.avatar_species,avatar_shiny:row.avatar_shiny,rank:state.profile?state.profile.rank:''};
+          /* Apply the row the database actually stored (returned by the
+             upsert's .select()), not just what was sent — state can never
+             drift from the saved avatar_shiny again. */
+          var savedRow=(res.data&&res.data[0])?res.data[0]:null;
+          var p={id:me.id,display_name:name,avatar_species:(savedRow&&savedRow.avatar_species!=null)?savedRow.avatar_species:row.avatar_species,avatar_shiny:savedRow?!!savedRow.avatar_shiny:row.avatar_shiny,rank:state.profile?state.profile.rank:''};
+          state.profileGen++;
+          state.savingProfile=false;
           state.profile=p; state.myProfile=p;
-          state.avatarSel=row.avatar_species||''; state.avatarShiny=!!row.avatar_shiny;
+          window.__ownUsername=name;
+          if(state.viewedKey&&state.viewedKey!==name) canonicalAccountReplace(name);
+          state.avatarSel=p.avatar_species||''; state.avatarShiny=!!p.avatar_shiny;
           state.profileTaken=false;
           applyLocalNameChange(stamp);
           state.editing=false;
@@ -9356,8 +9580,8 @@ function swapFor(atk){
           state.editProfileKind='ok';
           if(window.__updateHeaderProfile) window.__updateHeaderProfile(p);
           render();
-        }).catch(function(){ state.editProfileMsg='Couldn\u2019t save your profile.'; state.editProfileKind='err'; render(); });
-      }).catch(function(){ state.editProfileMsg='Couldn\u2019t save that username.'; state.editProfileKind='err'; render(); });
+        }).catch(function(){ state.savingProfile=false; state.editProfileMsg='Couldn\u2019t save your profile.'; state.editProfileKind='err'; render(); });
+      }).catch(function(){ state.savingProfile=false; state.editProfileMsg='Couldn\u2019t save that username.'; state.editProfileKind='err'; render(); });
     }
     c.from('profiles').select('id').ilike('display_name',likeEscape(name)).neq('id',me.id).limit(1).then(function(chk){
       if(chk.data&&chk.data.length){ state.editProfileMsg='That username is already taken \u2014 try another.'; state.editProfileKind='err'; render(); return; }
@@ -9368,15 +9592,18 @@ function swapFor(atk){
     var me=state.user, c=client();
     if(!me||!c||!state.avatarSel) return;
     var row={id:me.id,display_name:(state.profile&&state.profile.display_name)||metaName(me)||null,avatar_species:state.avatarSel,avatar_shiny:!!state.avatarShiny};
-    c.from('profiles').upsert(row,{onConflict:'id'}).then(function(res){
+    c.from('profiles').upsert(row,{onConflict:'id'}).select('id,display_name,avatar_species,avatar_shiny,rank').then(function(res){
       if(res.error){
         if(isMissingTable(res.error)){ state.accountsOk=false; state.avatarMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
         else if(String(res.error.code)==='23505'){ state.profileTaken=true; state.avatarMsg='That username is already taken \u2014 save a username first, then pick a picture.'; }
         else state.avatarMsg='Couldn\u2019t save that picture ('+String(res.error.message||'unknown error')+').';
         state.avatarKind='err'; render(); return;
       }
-      var p={id:me.id,display_name:row.display_name,avatar_species:state.avatarSel,avatar_shiny:!!state.avatarShiny,rank:state.profile?state.profile.rank:''};
+      var savedRowA=(res.data&&res.data[0])?res.data[0]:null;
+      var p={id:me.id,display_name:row.display_name,avatar_species:savedRowA&&savedRowA.avatar_species!=null?savedRowA.avatar_species:state.avatarSel,avatar_shiny:savedRowA?!!savedRowA.avatar_shiny:!!state.avatarShiny,rank:state.profile?state.profile.rank:''};
+      state.profileGen++;
       state.profile=p; state.myProfile=p;
+      state.avatarShiny=p.avatar_shiny;
       if(window.__updateHeaderProfile) window.__updateHeaderProfile(p);
       state.avatarMsg='Profile picture saved.';
       state.avatarKind='ok';
@@ -9526,8 +9753,17 @@ function swapFor(atk){
   });
   window.addEventListener('pokemmo:auth',function(e){
     state.user=(e.detail&&e.detail.user)||null;
+    /* While a profile save is in flight, do NOT reload the profile from
+       the database: saving calls auth.updateUser(), which fires this
+       event BEFORE the profiles upsert lands, so ensureMyProfile() /
+       loadViewed() here read the pre-save row (avatar_shiny still false)
+       and their late responses overwrote the just-saved shiny avatar
+       everywhere — header, Account page, follow lists — making a saved
+       shiny sprite look like it had reverted to normal. The save's own
+       handler applies the saved row when it finishes. */
+    if(state.savingProfile) return;
     if(state.user){ ensureMyProfile(); }
-    else { state.myProfile=null; state.profileTaken=false; }
+    else { state.myProfile=null; state.profileTaken=false; window.__ownUsername=''; }
     if(onAccountView()) loadViewed();
   });
   if(window.__currentUser){ state.user=window.__currentUser; ensureMyProfile(); }
