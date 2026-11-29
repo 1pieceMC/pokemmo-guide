@@ -9452,17 +9452,23 @@ function swapFor(atk){
      those columns do not exist yet the save falls back to session-only
      state and the section shows the exact SQL to add them, so nothing
      else about profile saving breaks. Other profiles: read-only
-     "[TAG] Name", or "No team". */
+     "[TAG] Name", or "No team".
+     NO PRE-FILL: the two inputs are never seeded with a default or
+     example team. Their values come ONLY from the team actually saved
+     on this profile (prof.team_tag / prof.team_name) — with no saved
+     team both values are empty strings, the fields render blank, and
+     the section shows "No team". BRCK / BrockHard appear solely as
+     grey placeholder hints, never as filled values. */
   function teamSectionHTML(isOwn,prof){
     var h='<div class="card acct-sec"><h3>Team</h3>';
     if(isOwn){
-      var tagVal=state.teamTagDraft!=null?state.teamTagDraft:normTeamTag(prof?prof.team_tag:'');
-      var nameVal=state.teamNameDraft!=null?state.teamNameDraft:normTeamName(prof?prof.team_name:'');
+      var tagVal=normTeamTag(prof?prof.team_tag:'');
+      var nameVal=normTeamName(prof?prof.team_name:'');
       h+='<p class="sec-sub">Your PokeMMO team, shown on your profile as [TAG] Name. Leave both fields empty to have no team.</p>';
       h+='<div class="acct-form"><label class="acct-team-tag-field">Team Tag<input type="text" id="acct-team-tag-input" value="'+esc(tagVal)+'" placeholder="BRCK" maxlength="6" autocomplete="off" /></label><label>Team Name<input type="text" id="acct-team-name-input" value="'+esc(nameVal)+'" placeholder="BrockHard" maxlength="30" autocomplete="off" /></label><button type="button" class="gen-go" data-act="acct-save-team">Save team</button></div>';
       h+='<p class="acct-empty" style="margin-top:8px">Tag: 2\u20136 letters or numbers, shown in brackets. Name: 2\u201330 characters.</p>';
       if(teamDisplayText(prof)) h+='<p class="acct-team-display">'+teamDisplayHTML(prof)+'</p>';
-      else h+='<p class="acct-empty">No team set yet.</p>';
+      else h+='<p class="acct-empty">No team</p>';
       if(state.teamMsg) h+='<p class="acct-msg'+(state.teamKind==='err'?' is-err':' is-ok')+'">'+esc(state.teamMsg)+'</p>';
       if(state.teamColsOk===false){
         h+='<p class="acct-setup">Team saving needs two new columns on the profiles table \u2014 until you run this in Supabase Dashboard \u2192 SQL Editor, your team only lasts for this session. Everything else on your profile saves as normal.<span class="acct-sql">'+esc(TEAM_SQL)+'</span></p>';
@@ -9490,10 +9496,24 @@ function swapFor(atk){
     state.teamTagDraft=tag; state.teamNameDraft=name;
     var me=state.user, c=client();
     if(!me||!c) return;
-    if((!tag&&name)||(tag&&!name)){ state.teamMsg='Add both a Team Tag and a Team Name \u2014 or clear both to have no team.'; state.teamKind='err'; render(); return; }
-    if(tag&&!/^[A-Z0-9]{2,6}$/.test(tag)){ state.teamMsg='Team Tag needs 2\u20136 letters or numbers (e.g. BRCK).'; state.teamKind='err'; render(); return; }
-    if(name&&(name.length<2||name.length>30||!/^[A-Za-z0-9][A-Za-z0-9 _\'-]*$/.test(name))){ state.teamMsg='Team Name needs 2\u201330 characters: letters, numbers, spaces, underscores or hyphens.'; state.teamKind='err'; render(); return; }
-    state.teamMsg='Saving\u2026'; state.teamKind=''; render();
+    /* The section renders its inputs from the SAVED team only (see
+       teamSectionHTML — no pre-fill). A re-render for a validation
+       message would therefore wipe what the user just typed, so after
+       those renders put the user's own just-submitted text back into
+       the rebuilt fields. This restores only text the user themselves
+       entered in this save attempt — never a default or saved value
+       they did not type. */
+    function renderTeam(){
+      render();
+      var te=document.getElementById('acct-team-tag-input');
+      var ne=document.getElementById('acct-team-name-input');
+      if(te) te.value=tag;
+      if(ne) ne.value=name;
+    }
+    if((!tag&&name)||(tag&&!name)){ state.teamMsg='Add both a Team Tag and a Team Name \u2014 or clear both to have no team.'; state.teamKind='err'; renderTeam(); return; }
+    if(tag&&!/^[A-Z0-9]{2,6}$/.test(tag)){ state.teamMsg='Team Tag needs 2\u20136 letters or numbers (e.g. BRCK).'; state.teamKind='err'; renderTeam(); return; }
+    if(name&&(name.length<2||name.length>30||!/^[A-Za-z0-9][A-Za-z0-9 _\'-]*$/.test(name))){ state.teamMsg='Team Name needs 2\u201330 characters: letters, numbers, spaces, underscores or hyphens.'; state.teamKind='err'; renderTeam(); return; }
+    state.teamMsg='Saving\u2026'; state.teamKind=''; renderTeam();
     function sessionOnly(){
       state.teamColsOk=false;
       applyTeamLocal(tag,name);
