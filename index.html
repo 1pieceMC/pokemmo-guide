@@ -57,6 +57,33 @@
   .top-actions button:hover{border-color:var(--teal);color:var(--teal)}
   .top-actions button.is-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .top-actions button.is-primary:hover{color:var(--bg);opacity:.92}
+  /* ---------- account / auth ---------- */
+  .auth-wrap{position:relative;flex:none}
+  .auth-btn{max-width:210px;overflow:hidden;text-overflow:ellipsis}
+  .auth-btn.is-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .auth-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px;z-index:80}
+  .auth-menu-email{display:block;font-size:.85rem;font-weight:700;word-break:break-all;padding:4px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .auth-menu button{appearance:none;width:100%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:800;font-size:.85rem;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left}
+  .auth-menu button:hover{border-color:var(--red);color:var(--red-ink)}
+  .auth-overlay{position:fixed;inset:0;background:rgba(20,24,32,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}
+  .auth-overlay[hidden]{display:none}
+  .auth-modal{position:relative;width:100%;max-width:400px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:26px 24px 22px}
+  .auth-modal h2{font-size:1.35rem;font-weight:800;margin:0 28px 4px 0}
+  .auth-sub{color:var(--ink2);font-size:.9rem;margin:0 0 16px}
+  .auth-close{position:absolute;top:10px;right:12px;appearance:none;border:0;background:transparent;color:var(--ink2);font-size:1.5rem;line-height:1;cursor:pointer;padding:6px}
+  .auth-close:hover{color:var(--ink)}
+  .auth-tabs{display:flex;gap:6px;margin-bottom:16px}
+  .auth-tab{flex:1;appearance:none;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink2);font:inherit;font-weight:800;font-size:.9rem;border-radius:999px;padding:8px;cursor:pointer}
+  .auth-tab.is-active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .auth-modal label{display:block;font-size:.85rem;font-weight:800;margin-bottom:12px}
+  .auth-modal input{display:block;width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;padding:10px 12px}
+  .auth-modal input:focus{outline:2px solid var(--teal);outline-offset:1px}
+  .auth-submit{appearance:none;width:100%;border:0;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:.95rem;border-radius:999px;padding:11px;cursor:pointer;margin-top:4px}
+  .auth-submit:hover{opacity:.92}
+  .auth-submit:disabled{opacity:.55;cursor:wait}
+  .auth-error{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:9px 12px;font-size:.88rem;font-weight:700;margin:0 0 12px}
+  .auth-success{background:var(--good-bg);border:1px solid var(--good-line);color:var(--good-ink);border-radius:10px;padding:9px 12px;font-size:.88rem;font-weight:700;margin:0 0 12px}
+  .auth-note{color:var(--ink2);font-size:.8rem;margin:12px 0 0;text-align:center}
   /* selection bar — segmented chapters, always fits, no sideways scroll */
   .selection-bar{max-width:1180px;margin:0 auto;padding:2px 18px 10px}
   .selection-in{display:flex;gap:6px}
@@ -513,6 +540,13 @@
       <button type="button" data-open-view="view-tools" data-nav="tools">Tools</button>
       <button type="button" data-open-view="view-events" data-nav="events">Events</button>
       <button type="button" data-open-view="view-changelogs" data-nav="changelogs">Changelogs</button>
+      <span class="auth-wrap" id="authWrap">
+        <button type="button" id="authBtn" class="auth-btn is-primary" aria-haspopup="true" aria-expanded="false">Sign in</button>
+        <span class="auth-menu" id="authMenu" hidden>
+          <span class="auth-menu-email" id="authMenuEmail"></span>
+          <button type="button" id="authSignOut">Log out</button>
+        </span>
+      </span>
     </div>
   </div>
   <nav class="selection-bar" aria-label="Guide sections">
@@ -7846,6 +7880,214 @@ function swapFor(atk){
   });
   buildLocOptions();
   render();
+})();
+</script>
+<!-- ================= ACCOUNT / AUTH ================= -->
+<div class="auth-overlay" id="authOverlay" hidden>
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button type="button" class="auth-close" id="authClose" aria-label="Close sign-in dialog">&times;</button>
+    <h2 id="authTitle">Sign in to PokeMMO Guide</h2>
+    <p class="auth-sub" id="authSub">Log in to your account, or create one — it only takes an email and a password.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Log in or sign up">
+      <button type="button" id="authTabLogin" class="auth-tab is-active" role="tab" aria-selected="true">Log in</button>
+      <button type="button" id="authTabSignup" class="auth-tab" role="tab" aria-selected="false">Sign up</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label for="authEmail">Email
+        <input type="email" id="authEmail" required autocomplete="email" placeholder="you@example.com" />
+      </label>
+      <label for="authPassword">Password
+        <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" />
+      </label>
+      <p class="auth-error" id="authError" role="alert" hidden></p>
+      <p class="auth-success" id="authSuccess" role="status" hidden></p>
+      <button type="submit" class="auth-submit" id="authSubmit">Log in</button>
+    </form>
+    <p class="auth-note">Your account is only used to sign in — no guide content changes.</p>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Supabase Auth — sign up / log in / log out. Auth-only: no saved teams,
+   favourites, or database tables. The publishable key below is public by
+   design and is the only key that belongs in client code. */
+(function(){
+  var SUPABASE_URL='https://xdmptszraohlmpmrcxjj.supabase.co';
+  var SUPABASE_ANON_KEY='sb_publishable_3QrvYMXcK2h4r5vBcOogNQ_DeSrsWjo';
+  var btn=document.getElementById('authBtn');
+  var menu=document.getElementById('authMenu');
+  var menuEmail=document.getElementById('authMenuEmail');
+  var signOutBtn=document.getElementById('authSignOut');
+  var overlay=document.getElementById('authOverlay');
+  var closeBtn=document.getElementById('authClose');
+  var tabLogin=document.getElementById('authTabLogin');
+  var tabSignup=document.getElementById('authTabSignup');
+  var form=document.getElementById('authForm');
+  var emailEl=document.getElementById('authEmail');
+  var passEl=document.getElementById('authPassword');
+  var errEl=document.getElementById('authError');
+  var okEl=document.getElementById('authSuccess');
+  var submitBtn=document.getElementById('authSubmit');
+  if(!btn||!overlay||!form) return;
+
+  var client=null;
+  var authReady=false;
+  var mode='login'; /* 'login' | 'signup' */
+  var currentUser=null;
+
+  function truncEmail(email){
+    if(!email) return '';
+    return email.length>24 ? email.slice(0,21)+'\u2026' : email;
+  }
+  function showError(msg){
+    errEl.textContent=msg;
+    errEl.hidden=false;
+    okEl.hidden=true;
+  }
+  function showSuccess(msg){
+    okEl.textContent=msg;
+    okEl.hidden=false;
+    errEl.hidden=true;
+  }
+  function clearMessages(){ errEl.hidden=true; okEl.hidden=true; }
+
+  function setMode(next){
+    mode=next;
+    var signup=(mode==='signup');
+    tabLogin.classList.toggle('is-active',!signup);
+    tabSignup.classList.toggle('is-active',signup);
+    tabLogin.setAttribute('aria-selected',String(!signup));
+    tabSignup.setAttribute('aria-selected',String(signup));
+    submitBtn.textContent=signup?'Create account':'Log in';
+    passEl.setAttribute('autocomplete',signup?'new-password':'current-password');
+    clearMessages();
+  }
+  function openModal(){
+    clearMessages();
+    if(!authReady){
+      showError('Sign-in couldn\u2019t load — the Supabase library failed to load (check your connection, ad-blocker, or VPN, then reload the page). The guide itself still works fine.');
+    }
+    overlay.hidden=false;
+    document.body.style.overflow='hidden';
+    setTimeout(function(){ emailEl.focus(); },30);
+  }
+  function closeModal(){
+    overlay.hidden=true;
+    document.body.style.overflow='';
+  }
+  function renderHeader(){
+    if(currentUser){
+      btn.textContent=truncEmail(currentUser.email||'Signed in');
+      btn.classList.remove('is-primary');
+      btn.title=currentUser.email||'';
+      menuEmail.textContent=currentUser.email||'';
+    }else{
+      btn.textContent='Sign in';
+      btn.classList.add('is-primary');
+      btn.title='';
+      menu.hidden=true;
+      btn.setAttribute('aria-expanded','false');
+    }
+  }
+  function friendlyError(err){
+    if(!err) return 'Something went wrong. Please try again.';
+    var m=String(err.message||'');
+    if(/invalid login credentials/i.test(m)) return 'That email and password didn\u2019t match. Double-check both and try again.';
+    if(/user already registered/i.test(m)) return 'An account with this email already exists — switch to the Log in tab instead.';
+    if(/password should be at least 6/i.test(m)) return 'Your password needs to be at least 6 characters.';
+    if(/email not confirmed/i.test(m)) return 'Please confirm your email first — check your inbox for the confirmation link, then try again.';
+    if(/email rate limit|too many requests/i.test(m)) return 'Too many attempts — please wait a few minutes and try again.';
+    if(/invalid email/i.test(m)) return 'That doesn\u2019t look like a valid email address.';
+    if(/network|fetch failed|failed to fetch/i.test(m)) return 'Couldn\u2019t reach the sign-in service. Check your connection and try again.';
+    return m;
+  }
+
+  btn.addEventListener('click',function(){
+    if(currentUser){
+      var open=menu.hidden;
+      menu.hidden=!open;
+      btn.setAttribute('aria-expanded',String(open));
+    }else{
+      openModal();
+    }
+  });
+  document.addEventListener('click',function(e){
+    if(currentUser && !menu.hidden && !document.getElementById('authWrap').contains(e.target)){
+      menu.hidden=true;
+      btn.setAttribute('aria-expanded','false');
+    }
+  });
+  signOutBtn.addEventListener('click',function(){
+    if(!client) return;
+    menu.hidden=true;
+    btn.setAttribute('aria-expanded','false');
+    client.auth.signOut().then(function(){
+      currentUser=null;
+      renderHeader();
+    });
+  });
+  closeBtn.addEventListener('click',closeModal);
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) closeModal(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !overlay.hidden) closeModal(); });
+  tabLogin.addEventListener('click',function(){ setMode('login'); });
+  tabSignup.addEventListener('click',function(){ setMode('signup'); });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    clearMessages();
+    var email=emailEl.value.trim();
+    var password=passEl.value;
+    if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ showError('Please enter a valid email address.'); return; }
+    if(!password||password.length<6){ showError('Your password needs to be at least 6 characters.'); return; }
+    if(!authReady||!client){ showError('Sign-in couldn\u2019t load — the Supabase library failed to load. Reload the page and try again.'); return; }
+    submitBtn.disabled=true;
+    submitBtn.textContent=mode==='signup'?'Creating account\u2026':'Logging in\u2026';
+    var req = mode==='signup'
+      ? client.auth.signUp({email:email,password:password})
+      : client.auth.signInWithPassword({email:email,password:password});
+    req.then(function(res){
+      submitBtn.disabled=false;
+      submitBtn.textContent=mode==='signup'?'Create account':'Log in';
+      if(res.error){ showError(friendlyError(res.error)); return; }
+      if(mode==='signup'){
+        if(res.data && res.data.session){
+          showSuccess('Account created — you\u2019re signed in.');
+          setTimeout(closeModal,900);
+        }else{
+          showSuccess('Account created! Check your email for a confirmation link, then come back and log in.');
+        }
+        return;
+      }
+      closeModal();
+      form.reset();
+    }).catch(function(err){
+      submitBtn.disabled=false;
+      submitBtn.textContent=mode==='signup'?'Create account':'Log in';
+      showError(friendlyError(err));
+    });
+  });
+
+  /* Init once. If the CDN failed, the site keeps working and the button
+     explains the problem instead of silently doing nothing. */
+  if(window.supabase && window.supabase.createClient){
+    try{
+      client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      authReady=true;
+      client.auth.getSession().then(function(res){
+        currentUser=(res.data && res.data.session)?res.data.session.user:null;
+        renderHeader();
+      }).catch(function(){ renderHeader(); });
+      client.auth.onAuthStateChange(function(_event,session){
+        currentUser=session?session.user:null;
+        renderHeader();
+      });
+    }catch(err){
+      authReady=false;
+      renderHeader();
+    }
+  }else{
+    renderHeader();
+  }
+  renderHeader();
 })();
 </script>
 
