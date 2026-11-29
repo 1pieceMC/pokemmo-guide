@@ -88,7 +88,7 @@
   .auth-menu-email{font-weight:600;color:var(--ink2)}
   /* ---------- account page ---------- */
   .acct-head{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
-  .acct-avatar{flex:none;width:64px;height:64px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800}
+  .acct-avatar{flex:none;width:80px;height:80px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.1rem;font-weight:800}
   .acct-name{font-size:1.4rem;font-weight:800;margin:0}
   .acct-handle{color:var(--ink2);font-weight:700;margin:2px 0 0}
   .acct-email{color:var(--ink2);font-size:.9rem;margin:2px 0 0;word-break:break-all}
@@ -120,8 +120,8 @@
   .acct-user-row .acct-handle{margin:0}
   .acct-empty{color:var(--ink2);font-size:.92rem;margin:8px 0 0}
   .auth-btn{display:inline-flex;align-items:center}
-  .auth-avatar{width:22px;height:22px;flex:none;image-rendering:pixelated;object-fit:contain;margin-right:6px;border-radius:6px;background:var(--surface2)}
-  .auth-initial{width:24px;height:24px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;margin-right:6px}
+  .auth-avatar{width:28px;height:28px;flex:none;image-rendering:pixelated;object-fit:contain;margin-right:6px;border-radius:6px;background:var(--surface2)}
+  .auth-initial{width:30px;height:30px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;margin-right:6px}
   /* Ranks: shown next to the name everywhere it appears (header, dropdown,
      Account page, follow lists, search results, other profiles).
      Owner: gold-to-purple gradient "Owner" badge. First: cyan-to-blue
@@ -132,11 +132,11 @@
      art itself is Gen 5-style pixel medallions (inline SVG, chunky stepped
      pixels) generated in the Account module; names sit underneath. */
   .acct-badges{margin-left:auto;flex:none;border-left:1px solid var(--line);padding-left:18px;text-align:center}
-  .acct-badges-label{display:block;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+  .acct-badges-label{display:block;font-size:.8rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin-bottom:7px}
   .acct-badges-row{display:flex;gap:14px;justify-content:center}
   .acct-badge{margin:0;text-align:center}
-  .acct-badge svg{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto}
-  .acct-badge figcaption{font-size:.78rem;font-weight:800;margin-top:4px;white-space:nowrap}
+  .acct-badge svg{width:70px;height:70px;image-rendering:pixelated;display:block;margin:0 auto}
+  .acct-badge figcaption{font-size:.98rem;font-weight:800;margin-top:5px;white-space:nowrap}
   .acct-badge-none{color:var(--ink2);font-size:.85rem;font-weight:700;margin:6px 0 0;white-space:nowrap}
   @media (max-width:640px){
     .acct-badges{margin-left:0;border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:12px;flex:1 1 100%;text-align:left}
@@ -144,11 +144,11 @@
     .acct-badge-none{white-space:normal}
   }
   .acct-avatar.has-img{background:var(--surface2);border:1px solid var(--line)}
-  .acct-avatar img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
-  .acct-mini-avatar{width:28px;height:28px;flex:none;image-rendering:pixelated;object-fit:contain;border-radius:6px;background:var(--surface2)}
+  .acct-avatar img{width:80px;height:80px;image-rendering:pixelated;object-fit:contain}
+  .acct-mini-avatar{width:35px;height:35px;flex:none;image-rendering:pixelated;object-fit:contain;border-radius:6px;background:var(--surface2)}
   .acct-user-row .acct-who{display:flex;gap:10px;align-items:center;min-width:0}
-  .acct-avatar-wrap{position:relative;flex:none;width:64px;height:64px}
-  .acct-avatar-wrap .acct-avatar{width:64px;height:64px}
+  .acct-avatar-wrap{position:relative;flex:none;width:80px;height:80px}
+  .acct-avatar-wrap .acct-avatar{width:80px;height:80px}
   .acct-edit-btn{position:absolute;top:-7px;right:-7px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.22);z-index:2}
   .acct-edit-btn:hover{border-color:var(--teal);color:var(--teal)}
   .acct-edit-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -589,8 +589,9 @@
   .dex-season[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
 
   /* ---------- pokedex v2: sprites, type + egg badges ---------- */
-  .dex-sprite{width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center}
-  .dex-sprite img{width:56px;height:56px;image-rendering:pixelated;object-fit:contain}
+  .dex-sprite{width:70px;height:70px;flex:none;display:flex;align-items:center;justify-content:center}
+  .dex-sprite img{width:70px;height:70px;image-rendering:pixelated;object-fit:contain}
+  .dex-lock-note{font-size:.85rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:9px;padding:7px 10px;margin:10px 0 0}
   .type-badge{font-size:.72rem;font-weight:800;border-radius:6px;padding:3px 9px;color:#fff;letter-spacing:.02em}
   .egg-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
   .egg-badge{font-size:.7rem;font-weight:700;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:999px;padding:2px 8px}
@@ -2367,7 +2368,7 @@
       </div>
       <div class="dex-collection" id="dex-collection">
         <div class="dex-coll-head"><strong>My collection</strong> <span id="dex-coll-summary">Sign in to track your collection</span></div>
-        <div class="dex-coll-bar" role="progressbar" aria-label="Pok&eacute;dex collection progress" aria-valuemin="0" aria-valuemax="655" aria-valuenow="0"><div class="dex-coll-fill" id="dex-coll-fill"></div></div>
+        <div class="dex-coll-bar" role="progressbar" aria-label="Pok&eacute;dex collection progress" aria-valuemin="0" aria-valuemax="647" aria-valuenow="0"><div class="dex-coll-fill" id="dex-coll-fill"></div></div>
         <p class="dex-coll-note" id="dex-coll-note">Sign in to track your collection &mdash; mark species Caught or Shiny and star your favourites. Your marks are saved to your account.</p>
         <p class="dex-coll-error" id="dex-coll-error" role="alert" hidden></p>
       </div>
@@ -2484,14 +2485,6 @@
 
   <!-- ================= ACCOUNT ================= -->
   <div id="view-account" class="main-view">
-    <div class="tool-chrome" aria-label="Account page navigation">
-      <button type="button" class="tool-back" data-open-view="view-guide">← Back to the Guide</button>
-      <nav class="tool-seg" aria-label="Pages">
-        <button type="button" data-open-view="view-tools">Tools</button>
-        <button type="button" data-open-view="view-events">Events</button>
-        <button type="button" data-open-view="view-changelogs">Changelogs</button>
-      </nav>
-    </div>
     <div class="tools-hero">
       <span class="tag">Account</span>
       <h2 id="acct-hero-title">Your <em>account.</em></h2>
@@ -7803,6 +7796,31 @@ function swapFor(atk){
     }
     window.DEX=DEX;
     var SPRITE_ID={'Sylveon':700};
+    /* PokeMMO obtainability — source: PokeMMO forum ShinyDex research
+       (601 non-legendary shiny-registrable, 14 legendary shiny-findable).
+       SHINY_LOCKED: can be encountered / temporarily held in PokeMMO but
+       never kept as a shiny, so the Shiny button is disabled for them.
+       UNOBTAINABLE: not obtainable in PokeMMO at all (Giratina is a boss
+       battle only and cannot be caught), so both Caught and Shiny are
+       disabled. Everything else — including the roaming legendaries
+       (Articuno, Zapdos, Moltres, Raikou, Entei, Suicune, Cobalion,
+       Terrakion, Virizion, Heatran, Cresselia, Jirachi, Meloetta,
+       Shaymin) and the Rotom forms, which share the base Rotom shiny —
+       keeps both buttons enabled. */
+    var SHINY_LOCKED={'Mewtwo':1,'Lugia':1,'Rayquaza':1,'Arceus':1,'Darkrai':1,'Zekrom':1,'Keldeo':1};
+    var UNOBTAINABLE={'Mew':1,'Celebi':1,'Deoxys':1,'Phione':1,'Manaphy':1,'Victini':1,'Genesect':1,'Giratina':1};
+    function isShinyLocked(name){ return !!SHINY_LOCKED[name]; }
+    function isUnobtainable(name){ return !!UNOBTAINABLE[name]; }
+    function canCaught(name){ return !isUnobtainable(name); }
+    function canShiny(name){ return !isUnobtainable(name)&&!isShinyLocked(name); }
+    var MAX_CAUGHT=DEX.filter(function(e){return canCaught(e[0]);}).length;
+    var MAX_SHINY=DEX.filter(function(e){return canShiny(e[0]);}).length;
+    window.__dexCanCaught=canCaught;
+    window.__dexCanShiny=canShiny;
+    window.__dexIsShinyLocked=isShinyLocked;
+    window.__dexIsUnobtainable=isUnobtainable;
+    window.__dexMaxCaught=MAX_CAUGHT;
+    window.__dexMaxShiny=MAX_SHINY;
     /* Sprite URL for a National id, normal or shiny. Shiny uses the matching
        PokeAPI shiny sprite (Gen 5 black-white shiny, or shiny/700 for Sylveon). */
     function spriteUrlForId(id,shiny){
@@ -7831,8 +7849,10 @@ function swapFor(atk){
     };
     function spriteFor(e){
       var id=SPRITE_ID[e[0]]||e[2]||479;
-      var url=spriteUrlForId(id,colState(e[0]).shiny);
-      return '<span class="dex-sprite"><img src="'+url+'" alt="'+esc(e[0])+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span>';
+      /* A saved shiny mark on a shiny-locked / unobtainable species is
+         invalid — show the normal sprite, never the shiny one. */
+      var url=spriteUrlForId(id,colState(e[0]).shiny&&canShiny(e[0]));
+      return '<span class="dex-sprite"><img src="'+url+'" alt="'+esc(e[0])+' sprite" loading="lazy" width="70" height="70" onerror="this.remove()" /></span>';
     }
     function typeBadges(types){
       return types.split('/').map(function(t){
@@ -7929,22 +7949,43 @@ function swapFor(atk){
         if(reg!=='all' && genOf(e[2])!==reg) return;
         if(eggSel!=='all' && (EGG[e[0]]||'').split(' / ').indexOf(eggSel)===-1) return;
         if(q && e[0].toLowerCase().indexOf(q)===-1) return;
-        if(cfv==='caught'&&!colState(e[0]).caught) return;
-        if(cfv==='notcaught'&&colState(e[0]).caught) return;
-        if(cfv==='shiny'&&!colState(e[0]).shiny) return;
-        if(cfv==='favorites'&&!colState(e[0]).fav) return;
+        var rawCs=colState(e[0]);
+        /* Effective marks: a saved mark that PokeMMO makes impossible
+           (caught on an unobtainable species, shiny on a shiny-locked or
+           unobtainable one) is invalid — it never counts, never filters
+           in, and never renders as on. */
+        var effCaught=rawCs.caught&&canCaught(e[0]);
+        var effShiny=rawCs.shiny&&canShiny(e[0]);
+        if(cfv==='caught'&&!effCaught) return;
+        if(cfv==='notcaught'&&effCaught) return;
+        if(cfv==='shiny'&&!effShiny) return;
+        if(cfv==='favorites'&&!rawCs.fav) return;
         shown++;
-        var cs=colState(e[0]);
-        var colDis='';
+        var cs={caught:effCaught,shiny:effShiny,fav:rawCs.fav};
+        var unob=isUnobtainable(e[0]);
+        var locked=isShinyLocked(e[0]);
         var colHint=colLoggedIn()?'':' title="Sign in to track your collection"';
+        var caughtDis=unob?' disabled':'';
+        var caughtTitle=unob?' title="Not obtainable in PokeMMO"':colHint;
+        var shinyDis=(unob||locked)?' disabled':'';
+        var shinyTitle=unob?' title="Not obtainable in PokeMMO"':(locked?' title="Shiny-locked in PokeMMO"':colHint);
+        var lockNote='';
+        if(unob){
+          lockNote='Not obtainable in PokeMMO — Caught and Shiny are unavailable for this entry.';
+          if(rawCs.caught||rawCs.shiny) lockNote+=' A mark saved earlier is invalid and no longer counts.';
+        }else if(locked){
+          lockNote='Shiny-locked in PokeMMO — it can be encountered, but never kept as a shiny, so Shiny is unavailable for this entry.';
+          if(rawCs.shiny) lockNote+=' A shiny mark saved earlier is invalid and no longer counts.';
+        }
         out.push('<div class="dex-row"><div class="dex-main">'+spriteFor(e)
           +'<div><div class="dex-name">'+esc(e[0])+'</div><div class="dex-nums">'+esc(regionNums(e))+'</div>'+eggBadges(e[0])+'</div>'
           +'<div class="types" style="margin:0;display:flex;gap:5px;flex-wrap:wrap">'+typeBadges(e[1])+'</div>'
           +'<span class="dex-btns"><button type="button" class="dex-loc-btn" data-dex="'+esc(e[0])+'" aria-expanded="false">Locations</button>'
           +'<button type="button" class="dex-evo-btn" data-evo="'+esc(e[0])+'" aria-expanded="false">Evolution</button>'
-          +'<button type="button" class="dex-col-btn'+(cs.caught?' is-on':'')+'" data-col="caught" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.caught?'true':'false')+'"'+colDis+colHint+'>\u2713 Caught</button>'
-          +'<button type="button" class="dex-col-btn'+(cs.shiny?' is-on':'')+'" data-col="shiny" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.shiny?'true':'false')+'"'+colDis+colHint+'>\u2726 Shiny</button>'
-          +'<button type="button" class="dex-col-btn dex-fav'+(cs.fav?' is-on':'')+'" data-col="fav" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.fav?'true':'false')+'"'+colDis+colHint+'>'+(cs.fav?'\u2605 Favourite':'\u2606 Favourite')+'</button></span></div>'
+          +'<button type="button" class="dex-col-btn'+(cs.caught?' is-on':'')+'" data-col="caught" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.caught?'true':'false')+'"'+caughtDis+caughtTitle+'>\u2713 Caught</button>'
+          +'<button type="button" class="dex-col-btn'+(cs.shiny?' is-on':'')+'" data-col="shiny" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.shiny?'true':'false')+'"'+shinyDis+shinyTitle+'>\u2726 Shiny</button>'
+          +'<button type="button" class="dex-col-btn dex-fav'+(cs.fav?' is-on':'')+'" data-col="fav" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.fav?'true':'false')+'"'+colHint+'>'+(cs.fav?'\u2605 Favourite':'\u2606 Favourite')+'</button></span></div>'
+          +(lockNote?'<p class="dex-lock-note">'+esc(lockNote)+'</p>':'')
           +'<div class="dex-loc"></div><div class="dex-evo"></div></div>');
       });
       listEl.innerHTML=out.length?out.join(''):'<p style="color:var(--ink2)">No species match that search with these filters.</p>';
@@ -7975,7 +8016,7 @@ function swapFor(atk){
           if(!st||!row) return;
           Array.prototype.forEach.call(row.querySelectorAll('.dex-col-btn'),function(b){
             var k=b.getAttribute('data-col');
-            var on=k==='fav'?st.fav:(k==='shiny'?st.shiny:st.caught);
+            var on=k==='fav'?st.fav:(k==='shiny'?(st.shiny&&canShiny(nm)):(st.caught&&canCaught(nm)));
             b.setAttribute('aria-pressed',on?'true':'false');
             b.classList.toggle('is-on',!!on);
             if(k==='fav') b.textContent=on?'\u2605 Favourite':'\u2606 Favourite';
@@ -7987,7 +8028,7 @@ function swapFor(atk){
             var natId=parseInt(cBtn.getAttribute('data-nat'),10)||null;
             if(cBtn.getAttribute('data-name')==='Sylveon') natId=700;
             if(!natId&&cBtn.getAttribute('data-name')&&cBtn.getAttribute('data-name').indexOf('Rotom')===0) natId=479;
-            if(natId) simg.src=window.__spriteUrlForId(natId,!!st.shiny);
+            if(natId) simg.src=window.__spriteUrlForId(natId,!!st.shiny&&canShiny(cBtn.getAttribute('data-name')));
           }
           var cf=document.getElementById('dex-collection-filter');
           if(cf&&cf.value!=='all') render();
@@ -8258,13 +8299,16 @@ function swapFor(atk){
     /* Same name -> National-number sprite resolver as the Pokedex
        (__spriteUrlForName / __dexNat): correct shiny sprite when
        avatar_shiny is set, and null for an unknown name — never a
-       Rotom (479) fallback, so the header falls back to the initial. */
-    if(window.__spriteUrlForName) return window.__spriteUrlForName(profile.avatar_species,!!profile.avatar_shiny);
+       Rotom (479) fallback, so the header falls back to the initial.
+       A shiny flag saved for a shiny-locked / unobtainable species is
+       invalid and is ignored here too. */
+    var wantShiny=!!profile.avatar_shiny&&(!window.__dexCanShiny||window.__dexCanShiny(profile.avatar_species));
+    if(window.__spriteUrlForName) return window.__spriteUrlForName(profile.avatar_species,wantShiny);
     var id=dexNatFor(profile.avatar_species)||null;
     if(profile.avatar_species==='Sylveon') id=700;
     if(!id) return null;
-    if(window.__spriteUrlForId) return window.__spriteUrlForId(id,!!profile.avatar_shiny);
-    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+(profile.avatar_shiny?'shiny/':'')+id+'.png';
+    if(window.__spriteUrlForId) return window.__spriteUrlForId(id,wantShiny);
+    return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+(wantShiny?'shiny/':'')+id+'.png';
   }
   /* Called by the Account module when the signed-in user's profile loads or
      changes: shows their avatar + rank badge in the header.
@@ -8592,6 +8636,13 @@ function swapFor(atk){
   var state={user:null,favs:{},coll:{},teams:[],tablesOk:null,loading:false};
   function client(){ return window.__supabaseClient||null; }
   function total(){ return (typeof window.__dexTotal==='number'&&window.__dexTotal>0)?window.__dexTotal:TOTAL_FALLBACK; }
+  /* Obtainability comes from the Pokedex module: species that cannot be
+     caught / cannot be shiny in PokeMMO never count toward the totals,
+     and the maxes exclude them (caught max 647, shiny max 640 of 655). */
+  function canCaught(name){ return window.__dexCanCaught?window.__dexCanCaught(name):true; }
+  function canShiny(name){ return window.__dexCanShiny?window.__dexCanShiny(name):true; }
+  function maxCaught(){ return (typeof window.__dexMaxCaught==='number'&&window.__dexMaxCaught>0)?window.__dexMaxCaught:total(); }
+  function maxShiny(){ return (typeof window.__dexMaxShiny==='number'&&window.__dexMaxShiny>0)?window.__dexMaxShiny:total(); }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function isMissingTable(err){
     if(!err) return false;
@@ -8607,7 +8658,9 @@ function swapFor(atk){
   var TABLE_MSG='Collection tables not set up yet \u2014 run the SQL in Supabase Dashboard \u2192 SQL Editor first (supabase-collection.sql). The guide still works; only saving is paused.';
   function counts(){
     var caught=0,shiny=0;
-    Object.keys(state.coll).forEach(function(k){ if(state.coll[k].caught)caught++; if(state.coll[k].shiny)shiny++; });
+    /* Saved marks on species PokeMMO makes impossible are invalid and
+       are not counted (they stay in the account data, harmlessly). */
+    Object.keys(state.coll).forEach(function(k){ if(state.coll[k].caught&&canCaught(k))caught++; if(state.coll[k].shiny&&canShiny(k))shiny++; });
     return {caught:caught,shiny:shiny,favs:Object.keys(state.favs).length};
   }
   function updateProgress(){
@@ -8623,10 +8676,10 @@ function swapFor(atk){
       if(note) note.hidden=false;
       return;
     }
-    var c=counts(); var t=total();
-    sum.textContent=c.caught+' / '+t+' caught \u00b7 '+c.shiny+' shiny \u00b7 '+c.favs+' favourite'+(c.favs===1?'':'s');
-    if(fill) fill.style.width=(t?Math.round(c.caught/t*100):0)+'%';
-    if(bar){ bar.setAttribute('aria-valuenow',String(c.caught)); bar.setAttribute('aria-valuemax',String(t)); }
+    var c=counts(); var mc=maxCaught(); var ms=maxShiny();
+    sum.textContent=c.caught+' / '+mc+' caught \u00b7 '+c.shiny+' / '+ms+' shiny \u00b7 '+c.favs+' favourite'+(c.favs===1?'':'s');
+    if(fill) fill.style.width=(mc?Math.round(c.caught/mc*100):0)+'%';
+    if(bar){ bar.setAttribute('aria-valuenow',String(c.caught)); bar.setAttribute('aria-valuemax',String(mc)); }
     if(note) note.hidden=true;
   }
   function rerenderDex(){
@@ -8706,6 +8759,10 @@ function swapFor(atk){
   function toggleCollection(name,nat,field){
     if(!state.user||!client()) return Promise.resolve(null);
     if(!needTables()) return Promise.resolve(colState(name));
+    /* Never write an impossible mark: caught on an unobtainable species
+       or shiny on a shiny-locked / unobtainable one stays off. */
+    if(field==='caught'&&!canCaught(name)) return Promise.resolve(colState(name));
+    if(field==='shiny'&&!canShiny(name)) return Promise.resolve(colState(name));
     var prev=state.coll[name]||{caught:false,shiny:false};
     var next={species_id:(nat||null),caught:!!prev.caught,shiny:!!prev.shiny};
     next[field]=!prev[field];
@@ -8915,7 +8972,15 @@ function swapFor(atk){
     }
     return dexByName[name]||null;
   }
+  /* Obtainability from the Pokedex module: a saved shiny mark on a
+     shiny-locked / unobtainable species is invalid — never render its
+     shiny sprite, and an unobtainable species never counts as caught. */
+  function canShinyName(name){ return window.__dexCanShiny?window.__dexCanShiny(name):true; }
+  function canCaughtName(name){ return window.__dexCanCaught?window.__dexCanCaught(name):true; }
   function spriteUrl(name,speciesId,shiny){
+    /* A shiny sprite can never be shown for a shiny-locked or
+       unobtainable species, whatever flag was saved earlier. */
+    if(shiny&&!canShinyName(name)) shiny=false;
     /* Never fall back to a hard-coded species: an unresolved name must
        return null (letter avatar / no image), not Rotom (479) — that
        fallback is what made every profile picture show as Rotom. */
@@ -8931,7 +8996,7 @@ function swapFor(atk){
   }
   function avatarUrlForProfile(p){
     if(!p||!p.avatar_species) return null;
-    return spriteUrl(p.avatar_species,null,!!p.avatar_shiny);
+    return spriteUrl(p.avatar_species,null,!!p.avatar_shiny&&canShinyName(p.avatar_species));
   }
   function caughtSpeciesId(name){
     var id=null;
@@ -8967,7 +9032,7 @@ function swapFor(atk){
         if(c) rects+='<rect x="'+(x*4)+'" y="'+(y*4)+'" width="4" height="4" fill="'+c+'"/>';
       }
     }
-    return '<svg viewBox="0 0 48 48" width="56" height="56" shape-rendering="crispEdges" aria-hidden="true" focusable="false">'+rects+'</svg>';
+    return '<svg viewBox="0 0 48 48" width="70" height="70" shape-rendering="crispEdges" aria-hidden="true" focusable="false">'+rects+'</svg>';
   }
   var OWNER_BADGE_SVG=pixelBadgeSVG([
     '....KKKK....',
@@ -9125,12 +9190,12 @@ function swapFor(atk){
         state.caughtList.forEach(function(r){ if(r.species_name===state.editAvatarSel) selRowE=r; });
         h+='<div class="acct-avatar-grid"><div class="acct-grid">'+state.caughtList.map(function(r){
           var isSelE=r.species_name===state.editAvatarSel;
-          return '<div class="acct-pick'+(isSelE?' is-sel':'')+'" role="button" tabindex="0" data-act="acct-pick-edit-avatar" data-name="'+esc(r.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(r.species_name,r.species_id,isSelE&&state.editAvatarShiny)+'" alt="'+esc(r.species_name)+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span><b>'+esc(r.species_name)+'</b><span>'+(r.shiny?'\u2726 Shiny available':'')+'</span></div>';
+          return '<div class="acct-pick'+(isSelE?' is-sel':'')+'" role="button" tabindex="0" data-act="acct-pick-edit-avatar" data-name="'+esc(r.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(r.species_name,r.species_id,isSelE&&state.editAvatarShiny)+'" alt="'+esc(r.species_name)+' sprite" loading="lazy" width="70" height="70" onerror="this.remove()" /></span><b>'+esc(r.species_name)+'</b><span>'+((r.shiny&&canShinyName(r.species_name))?'\u2726 Shiny available':'')+'</span></div>';
         }).join('')+'</div></div>';
         if(selRowE){
           /* Shiny option is only shown at all when this Pokemon is marked
              Shiny — no disabled checkbox and no explanatory note. */
-          h+='<div class="acct-form" style="margin-top:12px;align-items:center">'+(selRowE.shiny?'<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="acct-edit-avatar-shiny"'+(state.editAvatarShiny?' checked':'')+' /> Use shiny sprite</label>':'')+'<button type="button" class="gen-alt" data-act="acct-edit-clear-avatar">Remove picture</button><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
+          h+='<div class="acct-form" style="margin-top:12px;align-items:center">'+((selRowE.shiny&&canShinyName(selRowE.species_name))?'<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="acct-edit-avatar-shiny"'+(state.editAvatarShiny?' checked':'')+' /> Use shiny sprite</label>':'')+'<button type="button" class="gen-alt" data-act="acct-edit-clear-avatar">Remove picture</button><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
         }else{
           h+='<div class="acct-form" style="margin-top:12px;align-items:center"><p class="acct-empty" style="margin:0">Tap a Pok\u00e9mon above to choose it as your profile picture.</p><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
         }
@@ -9142,20 +9207,16 @@ function swapFor(atk){
       h+='<p class="acct-msg'+(state.editProfileKind==='err'?' is-err':' is-ok')+'">'+esc(state.editProfileMsg)+'</p>';
     }
     h+='</div>';
-    if(isOwn){
-      h+='<div class="card acct-sec"><h3>Username</h3><p class="sec-sub">This is the name shown in the header and to other trainers.</p>';
-      if(state.profileTaken) h+='<p class="acct-setup">That username is already taken by another trainer \u2014 pick a different one below.</p>';
-      else if(!prof&&metaName(me)) h+='<p class="acct-setup">Your username isn\u2019t saved as a public profile yet \u2014 save it below so other trainers can find you.</p>';
-      h+='<form class="acct-form" id="acct-name-form"><label>Username<input type="text" id="acct-name-input" value="'+esc(metaName(me)||(prof?prof.display_name:''))+'" maxlength="20" autocomplete="username" /></label><button type="submit" class="gen-go">Save username</button></form>';
-      if(state.editMsg) h+='<p class="acct-msg'+(state.editKind==='err'?' is-err':' is-ok')+'">'+esc(state.editMsg)+'</p>';
-      h+='<p class="acct-empty">3\u201320 characters, letters, numbers and underscores only.</p>'+nameCooldownNoteHTML()+'</div>';
-    }
+    /* No standalone Username section in view mode: the username shows
+       only as the name / @handle in the profile header above, and it is
+       edited exclusively inside the pencil Edit Profile mode (the
+       username field at the top of the header card while editing). */
     h+='<div class="card acct-sec"><h3>Favourite Pok\u00e9mon</h3><p class="sec-sub">'+(isOwn?'Your starred favourites from the Pok\u00e9dex \u2014 tap one to open it.':'Their starred favourites from the Pok\u00e9dex \u2014 tap one to open it.')+'</p>';
     if(state.favsMsg) h+='<p class="acct-msg is-err">'+esc(state.favsMsg)+'</p>';
     else if(!state.favs.length) h+='<p class="acct-empty">'+(isOwn?'No favourites yet \u2014 star Pok\u00e9mon in the Pok\u00e9dex.':'No favourites yet.')+'</p>';
     else{
       h+='<div class="acct-grid">'+state.favs.map(function(f){
-        return '<div class="acct-fav" role="button" tabindex="0" data-act="acct-fav" data-name="'+esc(f.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(f.species_name,f.species_id,!!state.shinyByName[f.species_name])+'" alt="'+esc(f.species_name)+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span><b>'+esc(f.species_name)+'</b><span>Pok\u00e9dex \u2192</span></div>';
+        return '<div class="acct-fav" role="button" tabindex="0" data-act="acct-fav" data-name="'+esc(f.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(f.species_name,f.species_id,!!state.shinyByName[f.species_name])+'" alt="'+esc(f.species_name)+' sprite" loading="lazy" width="70" height="70" onerror="this.remove()" /></span><b>'+esc(f.species_name)+'</b><span>Pok\u00e9dex \u2192</span></div>';
       }).join('')+'</div>';
     }
     h+='</div>';
@@ -9263,8 +9324,8 @@ function swapFor(atk){
         state.shinyByName={};
         state.caughtList=[];
         state.collRows.forEach(function(r){
-          if(r.shiny) state.shinyByName[r.species_name]=true;
-          if(r.caught) state.caughtList.push(r);
+          if(r.shiny&&canShinyName(r.species_name)) state.shinyByName[r.species_name]=true;
+          if(r.caught&&canCaughtName(r.species_name)) state.caughtList.push(r);
         });
         state.caughtList.sort(function(a,b){ return String(a.species_name).localeCompare(String(b.species_name)); });
         state.caughtMsg='';
@@ -9539,7 +9600,7 @@ function swapFor(atk){
     var sel=state.editAvatarSel||'';
     if(sel){
       var okCaught=false, selShiny=false;
-      state.caughtList.forEach(function(r){ if(r.species_name===sel){ okCaught=true; selShiny=!!r.shiny; } });
+      state.caughtList.forEach(function(r){ if(r.species_name===sel){ okCaught=true; selShiny=!!r.shiny&&canShinyName(r.species_name); } });
       if(!okCaught){ state.editProfileMsg='That Pok\u00e9mon isn\u2019t marked Caught in your Pok\u00e9dex \u2014 pick a caught one.'; state.editProfileKind='err'; render(); return; }
       if(state.editAvatarShiny&&!selShiny) state.editAvatarShiny=false;
     }
