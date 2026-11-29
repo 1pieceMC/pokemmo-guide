@@ -128,6 +128,18 @@
   .acct-avatar img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
   .acct-mini-avatar{width:28px;height:28px;flex:none;image-rendering:pixelated;object-fit:contain;border-radius:6px;background:var(--surface2)}
   .acct-user-row .acct-who{display:flex;gap:10px;align-items:center;min-width:0}
+  .acct-avatar-wrap{position:relative;flex:none;width:64px;height:64px}
+  .acct-avatar-wrap .acct-avatar{width:64px;height:64px}
+  .acct-edit-btn{position:absolute;top:-7px;right:-7px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.22);z-index:2}
+  .acct-edit-btn:hover{border-color:var(--teal);color:var(--teal)}
+  .acct-edit-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .acct-edit-btn.is-save{background:var(--teal);border-color:var(--teal);color:#fff}
+  .acct-edit-btn.is-save:hover{color:#fff;opacity:.92}
+  .acct-edit-btn svg{width:16px;height:16px;display:block}
+  .acct-edit-panel{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .acct-edit-panel h3{margin:0 0 4px}
+  .acct-edit-name input{display:block;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;padding:10px 12px;min-width:220px;max-width:100%}
+  .acct-edit-name input:focus{outline:2px solid var(--teal);outline-offset:1px}
   .acct-avatar-grid{max-height:340px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:12px}
   .acct-pick{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px;text-align:center;cursor:pointer}
   .acct-pick:hover{border-color:var(--teal)}
@@ -8673,7 +8685,7 @@ function swapFor(atk){
   if(!root) return;
   var SETUP_MSG='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql in Supabase Dashboard \u2192 SQL Editor. The guide still works; only profiles and following are paused.';
   var COLLECTION_MSG='Collection tables not set up yet \u2014 run supabase-collection.sql in Supabase Dashboard \u2192 SQL Editor first. The guide still works; only saving is paused.';
-  var state={user:null,viewedId:'',profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false};
+  var state={user:null,viewedId:'',profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false,editing:false,editName:'',editAvatarSel:'',editAvatarShiny:false,editProfileMsg:'',editProfileKind:''};
   function client(){ return window.__supabaseClient||null; }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function isMissingTable(err){
@@ -8791,12 +8803,52 @@ function swapFor(atk){
     setHero(name,isOwn,rank);
     var h='';
     if(state.accountsOk===false) h+='<p class="acct-setup">'+esc(SETUP_MSG)+'</p>';
-    var avUrl=avatarUrlForProfile(prof);
-    var avHtml=avUrl?'<span class="acct-avatar has-img"><img src="'+avUrl+'" alt="'+esc(name)+' avatar" /></span>':'<span class="acct-avatar" aria-hidden="true">'+esc((name||'?').charAt(0).toUpperCase())+'</span>';
-    h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0"><p class="acct-name">'+esc(name)+ownerBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>')+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div></div>';
+    var isEditing=!!(isOwn&&state.editing);
+    var previewName=isEditing?(state.editName||name):name;
+    var avUrl=isEditing?(state.editAvatarSel?spriteUrl(state.editAvatarSel,null,!!state.editAvatarShiny):null):avatarUrlForProfile(prof);
+    var avInner=avUrl?'<span class="acct-avatar has-img"><img src="'+avUrl+'" alt="'+esc(previewName)+' avatar" /></span>':'<span class="acct-avatar" aria-hidden="true">'+esc((previewName||'?').charAt(0).toUpperCase())+'</span>';
+    var pencilSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+    var checkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    var avHtml=avInner;
+    if(isOwn){
+      var editBtn=isEditing
+        ?'<button type="button" class="acct-edit-btn is-save" data-act="acct-save-profile" aria-label="Save profile" title="Save profile">'+checkSvg+'</button>'
+        :'<button type="button" class="acct-edit-btn" data-act="acct-edit-profile" aria-label="Edit Profile" title="Edit Profile">'+pencilSvg+'</button>';
+      avHtml='<div class="acct-avatar-wrap">'+avInner+editBtn+'</div>';
+    }
+    var nameHtml=isEditing
+      ?'<label class="acct-edit-name" style="font-size:.85rem;font-weight:800">Username<input type="text" id="acct-edit-name-input" value="'+esc(state.editName)+'" maxlength="20" autocomplete="username" /></label><p class="acct-empty" style="margin-top:4px">3\u201320 characters, letters, numbers and underscores only.</p>'
+      :'<p class="acct-name">'+esc(name)+ownerBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
+    h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0">'+nameHtml+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div></div>';
     if(!isOwn){
       if(me) h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-follow">'+(state.isFollowing?'Unfollow':'Follow')+'</button>'+(state.followMsg?' <span class="acct-msg">'+esc(state.followMsg)+'</span>':'')+'</div>';
       else h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-signin">Sign in to follow</button></div>';
+    }
+    if(isEditing){
+      /* ---- edit mode: username (above) + profile picture picker, saved
+         together by the checkmark on the avatar ---- */
+      h+='<div class="acct-edit-panel"><h3>Profile picture</h3><p class="sec-sub">Pick any Pok\u00e9mon you have marked Caught in the Pok\u00e9dex. If you also marked it Shiny, you can use its shiny sprite. Tap the checkmark on your profile picture when you are done to save your username and picture together.</p>';
+      if(state.caughtMsg) h+='<p class="acct-msg is-err">'+esc(state.caughtMsg)+'</p>';
+      else if(!state.caughtList.length) h+='<p class="acct-empty">No caught Pok\u00e9mon yet \u2014 mark some Caught in the Pok\u00e9dex first.</p>';
+      else{
+        var selRowE=null;
+        state.caughtList.forEach(function(r){ if(r.species_name===state.editAvatarSel) selRowE=r; });
+        h+='<div class="acct-avatar-grid"><div class="acct-grid">'+state.caughtList.map(function(r){
+          var isSelE=r.species_name===state.editAvatarSel;
+          return '<div class="acct-pick'+(isSelE?' is-sel':'')+'" role="button" tabindex="0" data-act="acct-pick-edit-avatar" data-name="'+esc(r.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(r.species_name,r.species_id,isSelE&&state.editAvatarShiny)+'" alt="'+esc(r.species_name)+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span><b>'+esc(r.species_name)+'</b><span>'+(r.shiny?'\u2726 Shiny available':'')+'</span></div>';
+        }).join('')+'</div></div>';
+        if(selRowE){
+          h+='<div class="acct-form" style="margin-top:12px;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="acct-edit-avatar-shiny"'+(state.editAvatarShiny?' checked':'')+(selRowE.shiny?'':' disabled')+' /> Use shiny sprite</label><button type="button" class="gen-alt" data-act="acct-edit-clear-avatar">Remove picture</button><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
+          if(!selRowE.shiny) h+='<p class="acct-empty">Mark '+esc(state.editAvatarSel)+' Shiny in the Pok\u00e9dex to use its shiny sprite.</p>';
+        }else{
+          h+='<div class="acct-form" style="margin-top:12px;align-items:center"><p class="acct-empty" style="margin:0">Tap a Pok\u00e9mon above to choose it as your profile picture.</p><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
+        }
+      }
+      if(!state.caughtList.length) h+='<div style="margin-top:12px"><button type="button" class="gen-alt" data-act="acct-cancel-edit">Cancel</button></div>';
+      if(state.editProfileMsg) h+='<p class="acct-msg'+(state.editProfileKind==='err'?' is-err':' is-ok')+'">'+esc(state.editProfileMsg)+'</p>';
+      h+='</div>';
+    }else if(isOwn&&state.editProfileMsg){
+      h+='<p class="acct-msg'+(state.editProfileKind==='err'?' is-err':' is-ok')+'">'+esc(state.editProfileMsg)+'</p>';
     }
     h+='</div>';
     if(isOwn){
@@ -8806,27 +8858,6 @@ function swapFor(atk){
       h+='<form class="acct-form" id="acct-name-form"><label>Username<input type="text" id="acct-name-input" value="'+esc(metaName(me)||(prof?prof.display_name:''))+'" maxlength="20" autocomplete="username" /></label><button type="submit" class="gen-go">Save username</button></form>';
       if(state.editMsg) h+='<p class="acct-msg'+(state.editKind==='err'?' is-err':' is-ok')+'">'+esc(state.editMsg)+'</p>';
       h+='<p class="acct-empty">3\u201320 characters, letters, numbers and underscores only.</p></div>';
-      /* ---- profile picture: only Pokemon marked Caught; shiny sprite only
-         for ones also marked Shiny ---- */
-      h+='<div class="card acct-sec"><h3>Profile picture</h3><p class="sec-sub">Pick any Pok\u00e9mon you have marked Caught in the Pok\u00e9dex. If you also marked it Shiny, you can use its shiny sprite.</p>';
-      if(state.caughtMsg) h+='<p class="acct-msg is-err">'+esc(state.caughtMsg)+'</p>';
-      else if(!state.caughtList.length) h+='<p class="acct-empty">No caught Pok\u00e9mon yet \u2014 mark some Caught in the Pok\u00e9dex first.</p>';
-      else{
-        var selRow=null;
-        state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) selRow=r; });
-        h+='<div class="acct-avatar-grid"><div class="acct-grid">'+state.caughtList.map(function(r){
-          var isSel=r.species_name===state.avatarSel;
-          return '<div class="acct-pick'+(isSel?' is-sel':'')+'" role="button" tabindex="0" data-act="acct-pick-avatar" data-name="'+esc(r.species_name)+'"><span class="dex-sprite"><img src="'+spriteUrl(r.species_name,r.species_id,isSel&&state.avatarShiny)+'" alt="'+esc(r.species_name)+' sprite" loading="lazy" width="56" height="56" onerror="this.remove()" /></span><b>'+esc(r.species_name)+'</b><span>'+(r.shiny?'\u2726 Shiny available':'')+'</span></div>';
-        }).join('')+'</div></div>';
-        if(selRow){
-          h+='<div class="acct-form" style="margin-top:12px;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="acct-avatar-shiny"'+(state.avatarShiny?' checked':'')+(selRow.shiny?'':' disabled')+' /> Use shiny sprite</label><button type="button" class="gen-go" data-act="acct-save-avatar">Save profile picture</button><button type="button" class="gen-alt" data-act="acct-clear-avatar">Remove picture</button></div>';
-          if(!selRow.shiny) h+='<p class="acct-empty">Mark '+esc(state.avatarSel)+' Shiny in the Pok\u00e9dex to use its shiny sprite.</p>';
-        }else{
-          h+='<p class="acct-empty">Tap a Pok\u00e9mon above to choose it as your profile picture.</p>';
-        }
-        if(state.avatarMsg) h+='<p class="acct-msg'+(state.avatarKind==='err'?' is-err':' is-ok')+'">'+esc(state.avatarMsg)+'</p>';
-      }
-      h+='</div>';
     }
     h+='<div class="card acct-sec"><h3>Favourite Pok\u00e9mon</h3><p class="sec-sub">'+(isOwn?'Your starred favourites from the Pok\u00e9dex \u2014 tap one to open it.':'Their starred favourites from the Pok\u00e9dex \u2014 tap one to open it.')+'</p>';
     if(state.favsMsg) h+='<p class="acct-msg is-err">'+esc(state.favsMsg)+'</p>';
@@ -8870,6 +8901,7 @@ function swapFor(atk){
     state.favsMsg=''; state.teamsMsg=''; state.caughtMsg='';
     state.followers=0; state.following=0; state.isFollowing=false;
     state.avatarSel=''; state.avatarShiny=false;
+    state.editing=false; state.editName=''; state.editAvatarSel=''; state.editAvatarShiny=false; state.editProfileMsg=''; state.editProfileKind='';
     var me=state.user;
     var targetId=vid||(me?me.id:'');
     if(!targetId){ state.loaded=true; render(); return; }
@@ -9064,6 +9096,70 @@ function swapFor(atk){
       doSave();
     }).catch(function(){ doSave(); });
   }
+  function syncEditNameFromDom(){
+    var inp=document.getElementById('acct-edit-name-input');
+    if(inp) state.editName=inp.value;
+  }
+  function enterEditProfile(){
+    var me=state.user;
+    var prof=state.profile;
+    state.editName=(prof&&prof.display_name)||metaName(me)||'';
+    state.editAvatarSel=(prof&&prof.avatar_species)||state.avatarSel||'';
+    state.editAvatarShiny=prof?!!prof.avatar_shiny:!!state.avatarShiny;
+    state.editProfileMsg=''; state.editProfileKind='';
+    state.editing=true;
+    render();
+    var inp=document.getElementById('acct-edit-name-input');
+    if(inp){ inp.focus(); try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(e){} }
+  }
+  function cancelEditProfile(){
+    state.editing=false; state.editProfileMsg=''; state.editProfileKind='';
+    render();
+  }
+  function saveProfileEdit(){
+    syncEditNameFromDom();
+    var name=(state.editName||'').trim();
+    state.editName=name;
+    var me=state.user, c=client();
+    if(!me||!c) return;
+    if(!window.__validUsername||!window.__validUsername(name)){ state.editProfileMsg='Pick a username: 3\u201320 characters, letters, numbers and underscores only.'; state.editProfileKind='err'; render(); return; }
+    /* avatar picker only offers caught Pokemon; guard the saved value too */
+    var sel=state.editAvatarSel||'';
+    if(sel){
+      var okCaught=false, selShiny=false;
+      state.caughtList.forEach(function(r){ if(r.species_name===sel){ okCaught=true; selShiny=!!r.shiny; } });
+      if(!okCaught){ state.editProfileMsg='That Pok\u00e9mon isn\u2019t marked Caught in your Pok\u00e9dex \u2014 pick a caught one.'; state.editProfileKind='err'; render(); return; }
+      if(state.editAvatarShiny&&!selShiny) state.editAvatarShiny=false;
+    }
+    state.editProfileMsg='Saving\u2026'; state.editProfileKind=''; render();
+    function doSaveProfile(){
+      c.auth.updateUser({data:{display_name:name}}).then(function(up){
+        if(up.error){ state.editProfileMsg='Couldn\u2019t save that username ('+String(up.error.message||'unknown error')+').'; state.editProfileKind='err'; render(); return; }
+        var row={id:me.id,display_name:name,avatar_species:sel||null,avatar_shiny:sel?!!state.editAvatarShiny:false};
+        c.from('profiles').upsert(row,{onConflict:'id'}).then(function(res){
+          if(res.error){
+            if(isMissingTable(res.error)){ state.accountsOk=false; state.editProfileMsg='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql first.'; }
+            else if(String(res.error.code)==='23505'){ state.profileTaken=true; state.editProfileMsg='That username is already taken \u2014 try another.'; }
+            else state.editProfileMsg='Couldn\u2019t save your profile ('+String(res.error.message||'unknown error')+').';
+            state.editProfileKind='err'; render(); return;
+          }
+          var p={id:me.id,display_name:name,avatar_species:row.avatar_species,avatar_shiny:row.avatar_shiny,rank:state.profile?state.profile.rank:''};
+          state.profile=p; state.myProfile=p;
+          state.avatarSel=row.avatar_species||''; state.avatarShiny=!!row.avatar_shiny;
+          state.profileTaken=false;
+          state.editing=false;
+          state.editProfileMsg='Profile saved.';
+          state.editProfileKind='ok';
+          if(window.__updateHeaderProfile) window.__updateHeaderProfile(p);
+          render();
+        }).catch(function(){ state.editProfileMsg='Couldn\u2019t save your profile.'; state.editProfileKind='err'; render(); });
+      }).catch(function(){ state.editProfileMsg='Couldn\u2019t save that username.'; state.editProfileKind='err'; render(); });
+    }
+    c.from('profiles').select('id').ilike('display_name',likeEscape(name)).neq('id',me.id).limit(1).then(function(chk){
+      if(chk.data&&chk.data.length){ state.editProfileMsg='That username is already taken \u2014 try another.'; state.editProfileKind='err'; render(); return; }
+      doSaveProfile();
+    }).catch(function(){ doSaveProfile(); });
+  }
   function saveAvatar(){
     var me=state.user, c=client();
     if(!me||!c||!state.avatarSel) return;
@@ -9157,6 +9253,23 @@ function swapFor(atk){
       if(state.listKind==='following'){ state.listKind=''; render(); } else loadList('following');
     }
     else if(act==='acct-fav'){ openInPokedex(el.getAttribute('data-name')); }
+    else if(act==='acct-edit-profile'){ enterEditProfile(); }
+    else if(act==='acct-save-profile'){ saveProfileEdit(); }
+    else if(act==='acct-cancel-edit'){ cancelEditProfile(); }
+    else if(act==='acct-pick-edit-avatar'){
+      syncEditNameFromDom();
+      state.editAvatarSel=el.getAttribute('data-name')||'';
+      var erow=null;
+      state.caughtList.forEach(function(r){ if(r.species_name===state.editAvatarSel) erow=r; });
+      state.editAvatarShiny=!!(erow&&erow.shiny&&state.editAvatarShiny);
+      state.editProfileMsg='';
+      render();
+    }
+    else if(act==='acct-edit-clear-avatar'){
+      syncEditNameFromDom();
+      state.editAvatarSel=''; state.editAvatarShiny=false; state.editProfileMsg='';
+      render();
+    }
     else if(act==='acct-pick-avatar'){
       state.avatarSel=el.getAttribute('data-name')||'';
       var row=null;
@@ -9182,13 +9295,24 @@ function swapFor(atk){
       state.avatarMsg='';
       render();
     }
+    if(ev.target&&ev.target.id==='acct-edit-avatar-shiny'){
+      syncEditNameFromDom();
+      state.editAvatarShiny=!!ev.target.checked;
+      state.editProfileMsg='';
+      render();
+    }
+  });
+  root.addEventListener('input',function(ev){
+    if(ev.target&&ev.target.id==='acct-edit-name-input'){ state.editName=ev.target.value; }
   });
   root.addEventListener('submit',function(ev){
     if(ev.target&&ev.target.id==='acct-name-form'){ ev.preventDefault(); saveName(); }
   });
   root.addEventListener('keydown',function(ev){
     if(ev.key==='Enter'&&ev.target&&ev.target.id==='acct-search-input'){ ev.preventDefault(); runSearch(); }
+    if(ev.key==='Enter'&&ev.target&&ev.target.id==='acct-edit-name-input'){ ev.preventDefault(); saveProfileEdit(); }
     if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-fav'){ ev.preventDefault(); openInPokedex(ev.target.getAttribute('data-name')); }
+    if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-edit-avatar'){ ev.preventDefault(); syncEditNameFromDom(); state.editAvatarSel=ev.target.getAttribute('data-name')||''; var ekrow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.editAvatarSel) ekrow=r; }); state.editAvatarShiny=!!(ekrow&&ekrow.shiny&&state.editAvatarShiny); state.editProfileMsg=''; render(); }
     if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-act')==='acct-pick-avatar'){ ev.preventDefault(); state.avatarSel=ev.target.getAttribute('data-name')||''; var krow=null; state.caughtList.forEach(function(r){ if(r.species_name===state.avatarSel) krow=r; }); state.avatarShiny=!!(krow&&krow.shiny&&state.avatarShiny); state.avatarMsg=''; render(); }
   });
   window.addEventListener('pokemmo:auth',function(e){
