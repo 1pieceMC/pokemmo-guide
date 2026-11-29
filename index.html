@@ -122,9 +122,13 @@
   .auth-btn{display:inline-flex;align-items:center}
   .auth-avatar{width:22px;height:22px;flex:none;image-rendering:pixelated;object-fit:contain;margin-right:6px;border-radius:6px;background:var(--surface2)}
   .auth-initial{width:24px;height:24px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;margin-right:6px}
-  /* Owner rank: gold-to-purple gradient badge, shown next to the name
-     everywhere it appears (header, Account page, follow lists). */
+  /* Ranks: shown next to the name everywhere it appears (header, dropdown,
+     Account page, follow lists, search results, other profiles).
+     Owner: gold-to-purple gradient badge. First Registered: cyan-to-blue
+     gradient badge plus a gradient "First" prefix before the name. */
   .owner-badge{display:inline-block;background:linear-gradient(135deg,#f7c948,#e879f9 55%,#8b5cf6);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+  .first-badge{display:inline-block;background:linear-gradient(135deg,#22d3ee,#38bdf8 45%,#2563eb);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+  .first-prefix{font-weight:800;background:linear-gradient(135deg,#0891b2,#2563eb);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0284c7}
   .acct-avatar.has-img{background:var(--surface2);border:1px solid var(--line)}
   .acct-avatar img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
   .acct-mini-avatar{width:28px;height:28px;flex:none;image-rendering:pixelated;object-fit:contain;border-radius:6px;background:var(--surface2)}
@@ -8217,7 +8221,8 @@ function swapFor(atk){
     return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/'+(profile.avatar_shiny?'shiny/':'')+id+'.png';
   }
   /* Called by the Account module when the signed-in user's profile loads or
-     changes: shows their avatar + Owner badge in the header. */
+     changes: shows their avatar + rank badge/prefix in the header.
+     profiles.rank is 'member', 'owner' or 'first'. */
   window.__updateHeaderProfile=function(profile){
     headerAvatarUrl=avatarUrlFor(profile);
     headerRank=(profile&&profile.rank)||'';
@@ -8299,15 +8304,16 @@ function swapFor(atk){
     if(currentUser){
       var name=displayNameOf(currentUser)||'Signed in';
       var shortName=name.length>24?name.slice(0,21)+'…':name;
-      var ownerBadge=headerRank==='owner'?'<span class="owner-badge">Owner</span>':'';
+      var ownerBadge=headerRank==='owner'?'<span class="owner-badge">Owner</span>':(headerRank==='first'?'<span class="first-badge">First Registered</span>':'');
+      var rankPrefix=headerRank==='first'?'<span class="first-prefix">First</span> ':'';
       headerInitial=(name||'?').charAt(0).toUpperCase();
       var lead=headerAvatarUrl
         ? '<img class="auth-avatar" src="'+escHtml(headerAvatarUrl)+'" alt="" />'
         : '<span class="auth-initial" aria-hidden="true">'+escHtml(headerInitial)+'</span>';
-      btn.innerHTML=lead+'<span>'+escHtml(shortName)+'</span>'+ownerBadge;
+      btn.innerHTML=lead+'<span>'+rankPrefix+escHtml(shortName)+'</span>'+ownerBadge;
       btn.classList.remove('is-primary');
-      btn.title=name;
-      if(menuName) menuName.innerHTML='@'+escHtml(name)+ownerBadge;
+      btn.title=(headerRank==='first'?'First ':'')+name;
+      if(menuName) menuName.innerHTML=rankPrefix+'@'+escHtml(name)+ownerBadge;
       menuEmail.textContent=currentUser.email||'';
     }else{
       headerAvatarUrl=null;
@@ -8708,7 +8714,8 @@ function swapFor(atk){
    Usernames (Supabase user_metadata.display_name, mirrored in public.profiles),
    the /account page (own profile + other trainers' public profiles), following,
    profile pictures picked from caught Pokemon (shiny sprite if marked shiny),
-   the Owner rank (profiles.rank='owner'), a favourited showcase and saved teams.
+   the ranks (profiles.rank='owner' for Owner, 'first' for First Registered
+   with a "First" name prefix, otherwise 'member'), a favourited showcase and saved teams.
    Uses only the publishable key, via window.__supabaseClient. Tables (see
    supabase-accounts.sql — run it in Supabase Dashboard > SQL Editor first):
    public.profiles, public.follows, plus public read on public.favorites /
@@ -8789,10 +8796,19 @@ function swapFor(atk){
     if(id==null) state.collRows.forEach(function(r){ if(r.species_name===name&&r.species_id) id=r.species_id; });
     return id;
   }
-  /* Owner rank: profiles.rank='owner' (set in SQL for suwoo). Never a hardcoded
-     email in the site code — the badge follows the rank field wherever the
-     name appears. */
-  function ownerBadge(rank){ return rank==='owner'?'<span class="owner-badge">Owner</span>':''; }
+  /* Ranks: profiles.rank is 'member' (default, no badge), 'owner' or 'first'
+     (set in SQL only). Never a hardcoded email in the site code — the badge
+     and prefix follow the rank field wherever the name appears.
+     Owner: gold-to-purple "Owner" badge, no prefix.
+     First Registered: cyan-to-blue "First Registered" badge plus a
+     "First" prefix before the name. */
+  function rankBadge(rank){
+    if(rank==='owner') return '<span class="owner-badge">Owner</span>';
+    if(rank==='first') return '<span class="first-badge">First Registered</span>';
+    return '';
+  }
+  function rankPrefix(rank){ return rank==='first'?'<span class="first-prefix">First</span> ':''; }
+  function ownerBadge(rank){ return rankBadge(rank); }
   function likeEscape(v){
     if(window.__likeEscape) return window.__likeEscape(v);
     var BS=String.fromCharCode(92);
@@ -8802,13 +8818,13 @@ function swapFor(atk){
   function setHero(name,isOwn,rank){
     var t=document.getElementById('acct-hero-title');
     var s=document.getElementById('acct-hero-sub');
-    if(t) t.innerHTML=isOwn?'Your <em>account.</em>':esc(name)+ownerBadge(rank)+'&rsquo;s <em>account.</em>';
+    if(t) t.innerHTML=isOwn?'Your <em>account.</em>':rankPrefix(rank)+esc(name)+rankBadge(rank)+'&rsquo;s <em>account.</em>';
     if(s) s.textContent=isOwn?'Your username, favourites showcase, saved teams \u2014 and the trainers you follow.':'Their favourite Pok\u00e9mon and saved teams. Follow them to keep up with what they save.';
   }
   function userRowHTML(u,btnHTML){
     var av=avatarUrlForProfile(u);
     var img=av?'<img class="acct-mini-avatar" src="'+av+'" alt="" />':'';
-    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="/account/'+esc(u.id)+'">'+esc(u.display_name||'Trainer')+ownerBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
+    return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="/account/'+esc(u.id)+'">'+rankPrefix(u.rank)+esc(u.display_name||'Trainer')+rankBadge(u.rank)+'</a>'+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div><span>'+(btnHTML||'')+'</span></div>';
   }
   function searchHTML(){
     if(state.accountsOk===false) return '';
@@ -8865,7 +8881,7 @@ function swapFor(atk){
     }
     var nameHtml=isEditing
       ?'<label class="acct-edit-name" style="font-size:.85rem;font-weight:800">Username<input type="text" id="acct-edit-name-input" value="'+esc(state.editName)+'" maxlength="20" autocomplete="username" /></label><p class="acct-empty" style="margin-top:4px">3\u201320 characters, letters, numbers and underscores only.</p>'+nameCooldownNoteHTML()
-      :'<p class="acct-name">'+esc(name)+ownerBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
+      :'<p class="acct-name">'+rankPrefix(rank)+esc(name)+rankBadge(rank)+'</p>'+(known?'<p class="acct-handle">@'+esc(name)+'</p>':'<p class="acct-handle">Hasn\u2019t picked a username yet</p>');
     h+='<div class="card"><div class="acct-head">'+avHtml+'<div style="min-width:0">'+nameHtml+(isOwn&&me&&me.email?'<p class="acct-email">'+esc(me.email)+'</p>':'')+'<div class="acct-counts"><button type="button" data-act="acct-show-followers"><b>'+state.followers+'</b><span>Followers</span></button><button type="button" data-act="acct-show-following"><b>'+state.following+'</b><span>Following</span></button></div></div></div>';
     if(!isOwn){
       if(me) h+='<div style="margin-top:12px"><button type="button" class="gen-go" data-act="acct-follow">'+(state.isFollowing?'Unfollow':'Follow')+'</button>'+(state.followMsg?' <span class="acct-msg">'+esc(state.followMsg)+'</span>':'')+'</div>';
