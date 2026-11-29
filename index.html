@@ -617,15 +617,6 @@
   .dex-sprite{width:104px;height:104px;flex:none;display:flex;align-items:center;justify-content:center}
   .dex-sprite img{width:104px;height:104px;object-fit:contain}
   @media (max-width:640px){ .dex-sprite{width:84px;height:84px} .dex-sprite img{width:84px;height:84px} }
-  /* ---------- TEST BUILD banner ---------- */
-  .test-banner{margin-top:18px;background:#3a1410;border:2px dashed #e8564a;border-radius:14px;padding:14px 16px;color:#ffe9e5}
-  @media (prefers-color-scheme: light){ .test-banner{background:#fdf0e3;color:#7a2b13;border-color:#d3382c} }
-  .test-banner b.tb-title{font-family:"Bricolage Grotesque",sans-serif;font-size:1.08rem;letter-spacing:.02em}
-  .test-pill{display:inline-block;background:#d3382c;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 9px;vertical-align:2px;margin-right:8px}
-  .test-banner p{margin:6px 0 0;font-size:.93rem}
-  .test-banner .tb-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .test-banner .tb-links button{appearance:none;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:.85rem;border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px}
-  .test-banner .tb-links button:hover{opacity:.75}
   .test-tag{display:inline-block;background:#d3382c;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:3px 9px;vertical-align:2px}
   /* ---------- pokemon face icons (TEST) ----------
      Round face badges next to text — EV hordes, gym teams, strongest-six
@@ -894,19 +885,6 @@
 </header>
 
 <div class="wrap">
-  <!-- ================= TEST BUILD BANNER ================= -->
-  <div class="test-banner" role="note" id="test-banner">
-    <span class="test-pill">Test build</span><b class="tb-title">Preview only — this copy is NOT live</b>
-    <p>Latest test round: <b>(1)</b> the Cosmetics outfit viewer no longer clips off the right edge of the page at any width; <b>(2)</b> followers are fixed — picking a normal follower never asks you to sign in (it works signed out), and only the <b>Shiny</b> toggle prompts sign-in, for registered users who marked that Pokémon Shiny in their own Pokédex; <b>(3)</b> Pokédex obtainability is split <b>temp vs perm</b> — temporary legendaries (KOTH Mewtwo / Lugia / Rayquaza / Arceus, event summons Darkrai / Shaymin / Keldeo, story dragons Zekrom / Reshiram) are badged “Temp only” and still count as <b>Caught (OT)</b> registrations and toward Caught totals, never as Shiny or Alpha (shiny max is now 638); <b>(4)</b> the long tool intro text is trimmed across the Tools hub, Cosmetics, Item Finder Map, Pokédex, Team Optimizer, Breeding and GTL pages; <b>(5)</b> tapping Followers / Following on a profile jumps straight down to that list; <b>(6)</b> profile names now read <b>&lt;rank pill&gt; [team tag] username</b> — the pill sits in front and the ’s-account wording is gone; <b>(7)</b> the browser tab is now “suwoo’s PokeMMO Guide &amp; Tool” with a Pokédex icon. Nothing here has been pushed to the live site.</p>
-    <div class="tb-links">
-      <button type="button" data-open-view="view-cosmetics-tool">Test the outfit viewer →</button>
-      <button type="button" data-open-view="view-pokedex-tool">Test the animated Pokédex →</button>
-      <button type="button" data-open-view="view-ev-tool">Test face icons in EV Training →</button>
-      <button type="button" data-open-view="view-guide">Test face icons in the Guide →</button>
-      <button type="button" data-open-view="view-teams">Test the Teams page →</button>
-      <button type="button" data-open-view="view-team-tool">Test Single Build sprites →</button>
-    </div>
-  </div>
   <!-- ================= HERO ================= -->
   <div class="hero">
     <h1>Five regions. <em>One guide</em> that won't waste your money.</h1>
