@@ -100,6 +100,16 @@
   .acct-sec{margin-top:18px}
   .acct-sec h3{margin:0 0 4px}
   .acct-sec .sec-sub{margin:0 0 10px}
+  /* Pokedex completion stat boxes — dark Gen 5 dex-panel cards, one
+     accent colour per stat, big numbers and a gradient progress bar. */
+  .acct-dex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .acct-dex-box{--ac:#3d9be9;background:linear-gradient(160deg,#1c2537 0%,#11161f 78%);border:1px solid #2c3648;border-top:3px solid var(--ac);border-radius:10px;padding:10px 12px 12px;box-shadow:0 0 14px -6px var(--ac),inset 0 1px 0 rgba(255,255,255,.05)}
+  .acct-dex-label{display:block;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
+  .acct-dex-num{display:block;font-size:1.5rem;font-weight:900;line-height:1.15;margin-top:3px;color:#f4f7fb}
+  .acct-dex-num small{font-size:.85rem;font-weight:700;color:#93a1b5}
+  .acct-dex-bar{display:block;height:6px;border-radius:999px;background:rgba(255,255,255,.09);margin-top:9px;overflow:hidden}
+  .acct-dex-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ac),rgba(255,255,255,.45));box-shadow:0 0 8px -1px var(--ac);transition:width .3s ease}
+  @media (max-width:640px){ .acct-dex-grid{grid-template-columns:repeat(2,1fr)} }
   .acct-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
   .acct-form label{font-size:.85rem;font-weight:800}
   .acct-form input{display:block;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;padding:10px 12px;min-width:220px}
@@ -2363,13 +2373,14 @@
           <option value="caught">Caught</option>
           <option value="notcaught">Not caught</option>
           <option value="shiny">Shiny</option>
+          <option value="alpha">Alpha</option>
           <option value="favorites">Favourites</option>
         </select>
       </div>
       <div class="dex-collection" id="dex-collection">
         <div class="dex-coll-head"><strong>My collection</strong> <span id="dex-coll-summary">Sign in to track your collection</span></div>
         <div class="dex-coll-bar" role="progressbar" aria-label="Pok&eacute;dex collection progress" aria-valuemin="0" aria-valuemax="647" aria-valuenow="0"><div class="dex-coll-fill" id="dex-coll-fill"></div></div>
-        <p class="dex-coll-note" id="dex-coll-note">Sign in to track your collection &mdash; mark species Caught or Shiny and star your favourites. Your marks are saved to your account.</p>
+        <p class="dex-coll-note" id="dex-coll-note">Sign in to track your collection &mdash; mark species Caught, Shiny or Alpha and star your favourites. Your marks are saved to your account.</p>
         <p class="dex-coll-error" id="dex-coll-error" role="alert" hidden></p>
       </div>
       <p style="color:var(--ink2);font-size:.9rem;margin:10px 0 0" id="dex-count" aria-live="polite"></p>
@@ -7813,14 +7824,38 @@ function swapFor(atk){
     function isUnobtainable(name){ return !!UNOBTAINABLE[name]; }
     function canCaught(name){ return !isUnobtainable(name); }
     function canShiny(name){ return !isUnobtainable(name)&&!isShinyLocked(name); }
+    /* Owner override: a profile whose rank is 'owner' may hold the seven
+       shiny-locked species as shiny. The rank always comes from the
+       signed-in user's profile row (window.__currentRank, set by the
+       auth module when the profile loads) or from the profile being
+       viewed — never from a hardcoded username or email. The eight
+       unobtainable species stay impossible for everyone, owner included:
+       canShinyFor still returns false for them at every rank. */
+    function canShinyFor(name,rank){ return !isUnobtainable(name)&&(!isShinyLocked(name)||rank==='owner'); }
+    /* The signed-in user's own rank, for the Pokedex / collection views
+       (which always show the signed-in user's own marks). */
+    function myRank(){ return window.__currentRank||''; }
+    function canShinyMine(name){ return canShinyFor(name,myRank()); }
+    /* Alphas: in PokeMMO, Alpha Pokemon are regular wild species that
+       appear in Alpha swarms. Legendary and mythical species never
+       appear as Alphas, and unobtainable species cannot be caught at
+       all, so every legendary / mythical / unobtainable entry has its
+       Alpha button disabled; every other species can be an Alpha. */
+    var LEGENDARY={'Articuno':1,'Zapdos':1,'Moltres':1,'Raikou':1,'Entei':1,'Suicune':1,'Ho-Oh':1,'Regirock':1,'Regice':1,'Registeel':1,'Latias':1,'Latios':1,'Kyogre':1,'Groudon':1,'Jirachi':1,'Uxie':1,'Mesprit':1,'Azelf':1,'Dialga':1,'Palkia':1,'Heatran':1,'Regigigas':1,'Cresselia':1,'Shaymin':1,'Cobalion':1,'Terrakion':1,'Virizion':1,'Tornadus':1,'Thundurus':1,'Reshiram':1,'Landorus':1,'Kyurem':1,'Meloetta':1};
+    function isLegendary(name){ return !!LEGENDARY[name]||isShinyLocked(name)||isUnobtainable(name); }
+    function canAlpha(name){ return !isUnobtainable(name)&&!isLegendary(name); }
     var MAX_CAUGHT=DEX.filter(function(e){return canCaught(e[0]);}).length;
     var MAX_SHINY=DEX.filter(function(e){return canShiny(e[0]);}).length;
+    var MAX_SHINY_OWNER=DEX.filter(function(e){return canShinyFor(e[0],'owner');}).length;
     window.__dexCanCaught=canCaught;
     window.__dexCanShiny=canShiny;
+    window.__dexCanShinyFor=canShinyFor;
+    window.__dexCanAlpha=canAlpha;
     window.__dexIsShinyLocked=isShinyLocked;
     window.__dexIsUnobtainable=isUnobtainable;
     window.__dexMaxCaught=MAX_CAUGHT;
     window.__dexMaxShiny=MAX_SHINY;
+    window.__dexMaxShinyFor=function(rank){ return rank==='owner'?MAX_SHINY_OWNER:MAX_SHINY; };
     /* Sprite URL for a National id, normal or shiny. Shiny uses the matching
        PokeAPI shiny sprite (Gen 5 black-white shiny, or shiny/700 for Sylveon). */
     function spriteUrlForId(id,shiny){
@@ -7850,8 +7885,10 @@ function swapFor(atk){
     function spriteFor(e){
       var id=SPRITE_ID[e[0]]||e[2]||479;
       /* A saved shiny mark on a shiny-locked / unobtainable species is
-         invalid — show the normal sprite, never the shiny one. */
-      var url=spriteUrlForId(id,colState(e[0]).shiny&&canShiny(e[0]));
+         invalid — show the normal sprite, never the shiny one. The one
+         exception is the site owner (profile rank 'owner'), whose marks
+         on the shiny-locked species are valid and render shiny. */
+      var url=spriteUrlForId(id,colState(e[0]).shiny&&canShinyMine(e[0]));
       return '<span class="dex-sprite"><img src="'+url+'" alt="'+esc(e[0])+' sprite" loading="lazy" width="70" height="70" onerror="this.remove()" /></span>';
     }
     function typeBadges(types){
@@ -7933,9 +7970,9 @@ function swapFor(atk){
        uncaught / not shiny / not favourited. ---- */
     function colState(name){
       var c=window.PokeCollection;
-      if(!c||!c.state) return {caught:false,shiny:false,fav:false};
+      if(!c||!c.state) return {caught:false,shiny:false,alpha:false,fav:false};
       var col=c.state.coll[name]||{};
-      return {caught:!!col.caught,shiny:!!col.shiny,fav:!!c.state.favs[name]};
+      return {caught:!!col.caught,shiny:!!col.shiny,alpha:!!col.alpha,fav:!!c.state.favs[name]};
     }
     function colLoggedIn(){ var c=window.PokeCollection; return !!((c&&c.state&&c.state.user)||window.__currentUser); }
     function render(){
@@ -7955,27 +7992,39 @@ function swapFor(atk){
            unobtainable one) is invalid — it never counts, never filters
            in, and never renders as on. */
         var effCaught=rawCs.caught&&canCaught(e[0]);
-        var effShiny=rawCs.shiny&&canShiny(e[0]);
+        var effShiny=rawCs.shiny&&canShinyMine(e[0]);
+        var effAlpha=rawCs.alpha&&canAlpha(e[0]);
         if(cfv==='caught'&&!effCaught) return;
         if(cfv==='notcaught'&&effCaught) return;
         if(cfv==='shiny'&&!effShiny) return;
+        if(cfv==='alpha'&&!effAlpha) return;
         if(cfv==='favorites'&&!rawCs.fav) return;
         shown++;
-        var cs={caught:effCaught,shiny:effShiny,fav:rawCs.fav};
+        var cs={caught:effCaught,shiny:effShiny,alpha:effAlpha,fav:rawCs.fav};
         var unob=isUnobtainable(e[0]);
-        var locked=isShinyLocked(e[0]);
+        /* Shiny-locked for this viewer: the owner (profile rank
+           'owner') is exempt, everyone else keeps the lock. */
+        var locked=isShinyLocked(e[0])&&myRank()!=='owner';
+        var alphaOk=canAlpha(e[0]);
         var colHint=colLoggedIn()?'':' title="Sign in to track your collection"';
         var caughtDis=unob?' disabled':'';
         var caughtTitle=unob?' title="Not obtainable in PokeMMO"':colHint;
         var shinyDis=(unob||locked)?' disabled':'';
         var shinyTitle=unob?' title="Not obtainable in PokeMMO"':(locked?' title="Shiny-locked in PokeMMO"':colHint);
+        var alphaDis=alphaOk?'':' disabled';
+        var alphaTitle=unob?' title="Not obtainable in PokeMMO"':(!alphaOk?' title="No Alpha form in PokeMMO"':colHint);
         var lockNote='';
         if(unob){
-          lockNote='Not obtainable in PokeMMO — Caught and Shiny are unavailable for this entry.';
-          if(rawCs.caught||rawCs.shiny) lockNote+=' A mark saved earlier is invalid and no longer counts.';
+          lockNote='Not obtainable in PokeMMO — Caught, Shiny and Alpha are unavailable for this entry.';
+          if(rawCs.caught||rawCs.shiny||rawCs.alpha) lockNote+=' A mark saved earlier is invalid and no longer counts.';
         }else if(locked){
           lockNote='Shiny-locked in PokeMMO — it can be encountered, but never kept as a shiny, so Shiny is unavailable for this entry.';
           if(rawCs.shiny) lockNote+=' A shiny mark saved earlier is invalid and no longer counts.';
+        }
+        if(!unob&&!alphaOk){
+          if(lockNote) lockNote+=' ';
+          lockNote+='No Alpha form in PokeMMO — Alpha Pokémon are regular wild species found in Alpha swarms, and legendary species never appear as Alphas, so Alpha is unavailable for this entry.';
+          if(rawCs.alpha) lockNote+=' An Alpha mark saved earlier is invalid and no longer counts.';
         }
         out.push('<div class="dex-row"><div class="dex-main">'+spriteFor(e)
           +'<div><div class="dex-name">'+esc(e[0])+'</div><div class="dex-nums">'+esc(regionNums(e))+'</div>'+eggBadges(e[0])+'</div>'
@@ -7984,6 +8033,7 @@ function swapFor(atk){
           +'<button type="button" class="dex-evo-btn" data-evo="'+esc(e[0])+'" aria-expanded="false">Evolution</button>'
           +'<button type="button" class="dex-col-btn'+(cs.caught?' is-on':'')+'" data-col="caught" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.caught?'true':'false')+'"'+caughtDis+caughtTitle+'>\u2713 Caught</button>'
           +'<button type="button" class="dex-col-btn'+(cs.shiny?' is-on':'')+'" data-col="shiny" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.shiny?'true':'false')+'"'+shinyDis+shinyTitle+'>\u2726 Shiny</button>'
+          +'<button type="button" class="dex-col-btn'+(cs.alpha?' is-on':'')+'" data-col="alpha" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.alpha?'true':'false')+'"'+alphaDis+alphaTitle+'>\u03b1 Alpha</button>'
           +'<button type="button" class="dex-col-btn dex-fav'+(cs.fav?' is-on':'')+'" data-col="fav" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.fav?'true':'false')+'"'+colHint+'>'+(cs.fav?'\u2605 Favourite':'\u2606 Favourite')+'</button></span></div>'
           +(lockNote?'<p class="dex-lock-note">'+esc(lockNote)+'</p>':'')
           +'<div class="dex-loc"></div><div class="dex-evo"></div></div>');
@@ -8016,7 +8066,7 @@ function swapFor(atk){
           if(!st||!row) return;
           Array.prototype.forEach.call(row.querySelectorAll('.dex-col-btn'),function(b){
             var k=b.getAttribute('data-col');
-            var on=k==='fav'?st.fav:(k==='shiny'?(st.shiny&&canShiny(nm)):(st.caught&&canCaught(nm)));
+            var on=k==='fav'?st.fav:(k==='shiny'?(st.shiny&&canShinyMine(nm)):(k==='alpha'?(st.alpha&&canAlpha(nm)):(st.caught&&canCaught(nm))));
             b.setAttribute('aria-pressed',on?'true':'false');
             b.classList.toggle('is-on',!!on);
             if(k==='fav') b.textContent=on?'\u2605 Favourite':'\u2606 Favourite';
@@ -8028,13 +8078,14 @@ function swapFor(atk){
             var natId=parseInt(cBtn.getAttribute('data-nat'),10)||null;
             if(cBtn.getAttribute('data-name')==='Sylveon') natId=700;
             if(!natId&&cBtn.getAttribute('data-name')&&cBtn.getAttribute('data-name').indexOf('Rotom')===0) natId=479;
-            if(natId) simg.src=window.__spriteUrlForId(natId,!!st.shiny&&canShiny(cBtn.getAttribute('data-name')));
+            if(natId) simg.src=window.__spriteUrlForId(natId,!!st.shiny&&canShinyMine(cBtn.getAttribute('data-name')));
           }
           var cf=document.getElementById('dex-collection-filter');
           if(cf&&cf.value!=='all') render();
         };
         if(kind==='fav') C.toggleFav(nm,nat).then(done);
         else if(kind==='shiny') C.toggleShiny(nm,nat).then(done);
+        else if(kind==='alpha') C.toggleAlpha(nm,nat).then(done);
         else C.toggleCaught(nm,nat).then(done);
         return;
       }
@@ -8301,8 +8352,10 @@ function swapFor(atk){
        avatar_shiny is set, and null for an unknown name — never a
        Rotom (479) fallback, so the header falls back to the initial.
        A shiny flag saved for a shiny-locked / unobtainable species is
-       invalid and is ignored here too. */
-    var wantShiny=!!profile.avatar_shiny&&(!window.__dexCanShiny||window.__dexCanShiny(profile.avatar_species));
+       invalid and is ignored here too — except for the site owner
+       (profile rank 'owner'), whose shiny-locked marks are valid. */
+    var canShinyAvatar=window.__dexCanShinyFor?window.__dexCanShinyFor(profile.avatar_species,profile.rank||''):(window.__dexCanShiny?window.__dexCanShiny(profile.avatar_species):true);
+    var wantShiny=!!profile.avatar_shiny&&canShinyAvatar;
     if(window.__spriteUrlForName) return window.__spriteUrlForName(profile.avatar_species,wantShiny);
     var id=dexNatFor(profile.avatar_species)||null;
     if(profile.avatar_species==='Sylveon') id=700;
@@ -8316,7 +8369,17 @@ function swapFor(atk){
   window.__updateHeaderProfile=function(profile){
     headerAvatarUrl=avatarUrlFor(profile);
     headerRank=(profile&&profile.rank)||'';
+    /* Publish the signed-in user's rank for the Pokedex / collection
+       modules: the owner override for shiny-locked species is checked
+       from this profile rank, never from a hardcoded name or email.
+       Once the rank lands, refresh the collection totals (owner shiny
+       max is 647, not 640) and re-render the Pokedex so the owner's
+       Shiny buttons unlock. */
+    window.__currentRank=headerRank;
     renderHeader();
+    if(window.PokeCollection&&window.PokeCollection.updateProgress) window.PokeCollection.updateProgress();
+    var ds=document.getElementById('dex-search');
+    if(ds) ds.dispatchEvent(new Event('input',{bubbles:true}));
   };
   /* If a header avatar sprite ever fails to load, swap it for the
      initial-letter circle instead of showing a broken image. */
@@ -8407,6 +8470,7 @@ function swapFor(atk){
     }else{
       headerAvatarUrl=null;
       headerRank='';
+      window.__currentRank='';
       btn.textContent='Sign in';
       btn.classList.add('is-primary');
       btn.title='';
@@ -8633,16 +8697,40 @@ function swapFor(atk){
    login/logout via the 'pokemmo:auth' event. */
 (function(){
   var TOTAL_FALLBACK=655;
-  var state={user:null,favs:{},coll:{},teams:[],tablesOk:null,loading:false};
+  var state={user:null,favs:{},coll:{},teams:[],tablesOk:null,loading:false,alphaOk:null};
   function client(){ return window.__supabaseClient||null; }
   function total(){ return (typeof window.__dexTotal==='number'&&window.__dexTotal>0)?window.__dexTotal:TOTAL_FALLBACK; }
   /* Obtainability comes from the Pokedex module: species that cannot be
      caught / cannot be shiny in PokeMMO never count toward the totals,
-     and the maxes exclude them (caught max 647, shiny max 640 of 655). */
+     and the maxes exclude them (caught max 647, shiny max 640 of 655).
+     The signed-in user's rank comes from their profile
+     (window.__currentRank): at rank 'owner' the seven shiny-locked
+     species become shiny-able, so their marks count and the shiny max
+     rises to 647. Unobtainable species never count at any rank. */
   function canCaught(name){ return window.__dexCanCaught?window.__dexCanCaught(name):true; }
-  function canShiny(name){ return window.__dexCanShiny?window.__dexCanShiny(name):true; }
+  function canShiny(name){ return window.__dexCanShinyFor?window.__dexCanShinyFor(name,window.__currentRank||''):(window.__dexCanShiny?window.__dexCanShiny(name):true); }
+  function canAlpha(name){ return window.__dexCanAlpha?window.__dexCanAlpha(name):true; }
   function maxCaught(){ return (typeof window.__dexMaxCaught==='number'&&window.__dexMaxCaught>0)?window.__dexMaxCaught:total(); }
-  function maxShiny(){ return (typeof window.__dexMaxShiny==='number'&&window.__dexMaxShiny>0)?window.__dexMaxShiny:total(); }
+  function maxShiny(){ return window.__dexMaxShinyFor?window.__dexMaxShinyFor(window.__currentRank||''):((typeof window.__dexMaxShiny==='number'&&window.__dexMaxShiny>0)?window.__dexMaxShiny:total()); }
+  /* Alpha progress is shown against PokeMMO's in-game Caught Alpha
+     maximum (361), the same maximum the profile Pokedex section uses. */
+  function maxAlpha(){ return 361; }
+  /* Alpha marks persist in an `alpha` column on pokedex_collection.
+     Until that column exists, reads/writes detect the missing-column
+     error and fall back to the caught/shiny columns only, so existing
+     saving never breaks; Alpha toggles then last for the session and
+     this note tells the site owner exactly what to run. */
+  var ALPHA_SQL_MSG='Alpha marks can\u2019t be saved yet \u2014 the pokedex_collection table needs an alpha column. Run this in Supabase Dashboard \u2192 SQL Editor: alter table public.pokedex_collection add column if not exists alpha boolean not null default false; \u2014 until then Alpha toggles only last for this session. Caught and Shiny saving works as normal.';
+  function isMissingAlphaCol(err){
+    if(!err) return false;
+    if(err.code==='PGRST204') return true;
+    var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
+    return /alpha/i.test(m)&&(/does not exist/i.test(m)||/Could not find/i.test(m)||/schema cache/i.test(m));
+  }
+  function showAlphaNote(){
+    var el=document.getElementById('dex-coll-error');
+    if(el){ el.textContent=ALPHA_SQL_MSG; el.hidden=false; }
+  }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function isMissingTable(err){
     if(!err) return false;
@@ -8657,11 +8745,11 @@ function swapFor(atk){
   }
   var TABLE_MSG='Collection tables not set up yet \u2014 run the SQL in Supabase Dashboard \u2192 SQL Editor first (supabase-collection.sql). The guide still works; only saving is paused.';
   function counts(){
-    var caught=0,shiny=0;
+    var caught=0,shiny=0,alpha=0;
     /* Saved marks on species PokeMMO makes impossible are invalid and
        are not counted (they stay in the account data, harmlessly). */
-    Object.keys(state.coll).forEach(function(k){ if(state.coll[k].caught&&canCaught(k))caught++; if(state.coll[k].shiny&&canShiny(k))shiny++; });
-    return {caught:caught,shiny:shiny,favs:Object.keys(state.favs).length};
+    Object.keys(state.coll).forEach(function(k){ if(state.coll[k].caught&&canCaught(k))caught++; if(state.coll[k].shiny&&canShiny(k))shiny++; if(state.coll[k].alpha&&canAlpha(k))alpha++; });
+    return {caught:caught,shiny:shiny,alpha:alpha,favs:Object.keys(state.favs).length};
   }
   function updateProgress(){
     var sum=document.getElementById('dex-coll-summary');
@@ -8677,10 +8765,11 @@ function swapFor(atk){
       return;
     }
     var c=counts(); var mc=maxCaught(); var ms=maxShiny();
-    sum.textContent=c.caught+' / '+mc+' caught \u00b7 '+c.shiny+' / '+ms+' shiny \u00b7 '+c.favs+' favourite'+(c.favs===1?'':'s');
+    sum.textContent=c.caught+' / '+mc+' caught \u00b7 '+c.shiny+' / '+ms+' shiny \u00b7 '+c.alpha+' / '+maxAlpha()+' alpha \u00b7 '+c.favs+' favourite'+(c.favs===1?'':'s');
     if(fill) fill.style.width=(mc?Math.round(c.caught/mc*100):0)+'%';
     if(bar){ bar.setAttribute('aria-valuenow',String(c.caught)); bar.setAttribute('aria-valuemax',String(mc)); }
     if(note) note.hidden=true;
+    if(state.alphaOk===false) showAlphaNote();
   }
   function rerenderDex(){
     var s=document.getElementById('dex-search');
@@ -8719,9 +8808,20 @@ function swapFor(atk){
     if(state.loading) return;
     state.loading=true;
     var uid=state.user.id;
+    /* Read the alpha column when it exists; if it does not exist yet,
+       remember that (state.alphaOk=false) and re-read without it so
+       Caught / Shiny loading is never blocked by the missing column. */
+    var collQ=c.from('pokedex_collection').select('species_id,species_name,caught,shiny,alpha').eq('user_id',uid).then(function(r){
+      if(r.error&&isMissingAlphaCol(r.error)){
+        state.alphaOk=false;
+        return c.from('pokedex_collection').select('species_id,species_name,caught,shiny').eq('user_id',uid);
+      }
+      if(!r.error) state.alphaOk=true;
+      return r;
+    });
     Promise.all([
       c.from('favorites').select('species_id,species_name').eq('user_id',uid),
-      c.from('pokedex_collection').select('species_id,species_name,caught,shiny').eq('user_id',uid),
+      collQ,
       c.from('saved_teams').select('id,name,team,created_at').eq('user_id',uid).order('created_at',{ascending:false})
     ]).then(function(results){
       state.loading=false;
@@ -8736,7 +8836,7 @@ function swapFor(atk){
       if(results[0].error) loadErrs.push(results[0].error);
       else { state.favs={}; (results[0].data||[]).forEach(function(r){ state.favs[r.species_name]={species_id:r.species_id}; }); }
       if(results[1].error) loadErrs.push(results[1].error);
-      else { state.coll={}; (results[1].data||[]).forEach(function(r){ state.coll[r.species_name]={species_id:r.species_id,caught:!!r.caught,shiny:!!r.shiny}; }); }
+      else { state.coll={}; (results[1].data||[]).forEach(function(r){ state.coll[r.species_name]={species_id:r.species_id,caught:!!r.caught,shiny:!!r.shiny,alpha:!!r.alpha}; }); }
       if(results[2].error) loadErrs.push(results[2].error);
       else state.teams=results[2].data||[];
       if(loadErrs.length) setTableError('Couldn\u2019t load part of your collection ('+String(loadErrs[0].message||'unknown error')+'). The guide still works.');
@@ -8750,7 +8850,7 @@ function swapFor(atk){
   }
   function colState(name){
     var col=state.coll[name]||{};
-    return {caught:!!col.caught,shiny:!!col.shiny,fav:!!state.favs[name]};
+    return {caught:!!col.caught,shiny:!!col.shiny,alpha:!!col.alpha,fav:!!state.favs[name]};
   }
   function needTables(){
     if(state.tablesOk===false){ setTableError(TABLE_MSG); return false; }
@@ -8759,26 +8859,52 @@ function swapFor(atk){
   function toggleCollection(name,nat,field){
     if(!state.user||!client()) return Promise.resolve(null);
     if(!needTables()) return Promise.resolve(colState(name));
-    /* Never write an impossible mark: caught on an unobtainable species
-       or shiny on a shiny-locked / unobtainable one stays off. */
+    /* Never write an impossible mark: caught on an unobtainable species,
+       shiny on a shiny-locked / unobtainable one (the signed-in owner's
+       rank exempts them from the shiny lock only), or alpha on a
+       legendary / unobtainable species stays off. */
     if(field==='caught'&&!canCaught(name)) return Promise.resolve(colState(name));
     if(field==='shiny'&&!canShiny(name)) return Promise.resolve(colState(name));
-    var prev=state.coll[name]||{caught:false,shiny:false};
-    var next={species_id:(nat||null),caught:!!prev.caught,shiny:!!prev.shiny};
+    if(field==='alpha'&&!canAlpha(name)) return Promise.resolve(colState(name));
+    var prev=state.coll[name]||{caught:false,shiny:false,alpha:false};
+    var next={species_id:(nat||null),caught:!!prev.caught,shiny:!!prev.shiny,alpha:!!prev.alpha};
     next[field]=!prev[field];
     state.coll[name]=next; updateProgress();
-    return client().from('pokedex_collection').upsert({user_id:state.user.id,species_id:(nat||null),species_name:name,caught:next.caught,shiny:next.shiny},{onConflict:'user_id,species_name'}).then(function(res){
-      if(res.error){
-        if(isMissingTable(res.error)){ state.tablesOk=false; setTableError(TABLE_MSG); renderSavedTeams(); }
-        else { state.coll[name]=prev; updateProgress(); setTableError('Couldn\u2019t save that change ('+String(res.error.message||'unknown error')+').'); }
-        return colState(name);
+    /* The alpha flag is only sent when the column is known to exist;
+       if an upsert that included it still hits the missing-column
+       error, learn that (alphaOk=false) and retry without it, so a
+       missing alpha column can never break Caught / Shiny saving. */
+    function payload(withAlpha){
+      var p={user_id:state.user.id,species_id:(nat||null),species_name:name,caught:next.caught,shiny:next.shiny};
+      if(withAlpha) p.alpha=next.alpha;
+      return p;
+    }
+    function doUpsert(withAlpha){
+      return client().from('pokedex_collection').upsert(payload(withAlpha),{onConflict:'user_id,species_name'});
+    }
+    return doUpsert(state.alphaOk!==false).then(function(res){
+      if(res.error&&state.alphaOk!==false&&isMissingAlphaCol(res.error)){
+        state.alphaOk=false;
+        return doUpsert(false).then(function(res2){
+          if(res2.error) res=res2;
+          else { showAlphaNote(); return colState(name); }
+          return handleErr(res);
+        });
       }
+      if(res.error) return handleErr(res);
+      if(state.alphaOk==null) state.alphaOk=true;
       setTableError('');
+      if(state.alphaOk===false) showAlphaNote();
       return colState(name);
     }).catch(function(){
       state.coll[name]=prev; updateProgress();
       return colState(name);
     });
+    function handleErr(res){
+      if(isMissingTable(res.error)){ state.tablesOk=false; setTableError(TABLE_MSG); renderSavedTeams(); }
+      else { state.coll[name]=prev; updateProgress(); setTableError('Couldn\u2019t save that change ('+String(res.error.message||'unknown error')+').'); }
+      return colState(name);
+    }
   }
   function toggleFav(name,nat){
     if(!state.user||!client()) return Promise.resolve(null);
@@ -8865,6 +8991,7 @@ function swapFor(atk){
     colState:colState,
     toggleCaught:function(n,nat){return toggleCollection(n,nat,'caught');},
     toggleShiny:function(n,nat){return toggleCollection(n,nat,'shiny');},
+    toggleAlpha:function(n,nat){return toggleCollection(n,nat,'alpha');},
     toggleFav:toggleFav,
     saveTeam:saveTeam,
     loadAll:loadAll,
@@ -8920,6 +9047,22 @@ function swapFor(atk){
     var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
     return /relation .* does not exist/i.test(m)||/Could not find the table/i.test(m)||/PGRST205/.test(m);
   }
+  /* The pokedex_collection alpha column may not exist yet (the site
+     owner adds it with one SQL statement); profile reads must fall
+     back to the caught/shiny columns instead of failing. */
+  function isMissingAlphaCol(err){
+    if(!err) return false;
+    if(err.code==='PGRST204') return true;
+    var m=String(err.message||'')+' '+String(err.details||'')+' '+String(err.hint||'');
+    return /alpha/i.test(m)&&(/does not exist/i.test(m)||/Could not find/i.test(m)||/schema cache/i.test(m));
+  }
+  function collRowsFor(uid){
+    var c=client();
+    return safe(c.from('pokedex_collection').select('species_id,species_name,caught,shiny,alpha').eq('user_id',uid)).then(function(r){
+      if(r.error&&isMissingAlphaCol(r.error)) return safe(c.from('pokedex_collection').select('species_id,species_name,caught,shiny').eq('user_id',uid));
+      return r;
+    });
+  }
   function metaName(u){
     if(!u) return '';
     var m=u.user_metadata||{};
@@ -8974,13 +9117,24 @@ function swapFor(atk){
   }
   /* Obtainability from the Pokedex module: a saved shiny mark on a
      shiny-locked / unobtainable species is invalid — never render its
-     shiny sprite, and an unobtainable species never counts as caught. */
-  function canShinyName(name){ return window.__dexCanShiny?window.__dexCanShiny(name):true; }
+     shiny sprite, and an unobtainable species never counts as caught.
+     Owner override: when the profile these marks belong to has rank
+     'owner', its shiny-locked marks are valid and render honestly for
+     every viewer; the rank used is always that profile's own rank
+     field, never a hardcoded name or email. */
+  function canShinyForRank(name,rank){ return window.__dexCanShinyFor?window.__dexCanShinyFor(name,rank||''):(window.__dexCanShiny?window.__dexCanShiny(name):true); }
+  /* Rank of the profile being rendered (the viewed trainer); when no
+     profile is loaded yet, the signed-in user's own rank. */
+  function profileRank(){ if(state.profile) return state.profile.rank||''; return (state.myProfile&&state.myProfile.rank)||''; }
+  function canShinyName(name){ return canShinyForRank(name,profileRank()); }
   function canCaughtName(name){ return window.__dexCanCaught?window.__dexCanCaught(name):true; }
-  function spriteUrl(name,speciesId,shiny){
+  function canAlphaName(name){ return window.__dexCanAlpha?window.__dexCanAlpha(name):true; }
+  function spriteUrl(name,speciesId,shiny,rank){
     /* A shiny sprite can never be shown for a shiny-locked or
-       unobtainable species, whatever flag was saved earlier. */
-    if(shiny&&!canShinyName(name)) shiny=false;
+       unobtainable species, whatever flag was saved earlier — unless
+       the marks belong to the owner (rank 'owner'), checked from the
+       rank passed in or, by default, the rendered profile's rank. */
+    if(shiny&&!canShinyForRank(name,rank==null?profileRank():rank)) shiny=false;
     /* Never fall back to a hard-coded species: an unresolved name must
        return null (letter avatar / no image), not Rotom (479) — that
        fallback is what made every profile picture show as Rotom. */
@@ -8996,7 +9150,49 @@ function swapFor(atk){
   }
   function avatarUrlForProfile(p){
     if(!p||!p.avatar_species) return null;
-    return spriteUrl(p.avatar_species,null,!!p.avatar_shiny&&canShinyName(p.avatar_species));
+    /* Gated by that profile's own rank: the owner's shiny-locked
+       avatar renders shiny on their profile, in search results and in
+       follow lists alike; anyone else's is stripped to the normal
+       sprite by spriteUrl. */
+    return spriteUrl(p.avatar_species,null,!!p.avatar_shiny,p.rank||'');
+  }
+  /* Pokedex completion section for a profile, in PokeMMO's in-game dex
+     summary format (Seen / Owned / Caught OT / Caught Alpha / Owned
+     Shiny / Owned Costumes, against the game's maximums 605 / 602 /
+     602 / 361 / 602 / 12). Counts come from the profile's real
+     pokedex_collection rows: Owned and Caught OT are its effective
+     Caught marks (the site does not track OT separately from traded,
+     so both read the same marks), Seen is every species with any mark,
+     Owned Shiny counts shiny marks that are valid for this profile's
+     rank (the owner's shiny-locked marks count), Caught Alpha counts
+     its Alpha marks on Alpha-eligible species. The site has no
+     costume-form tracking, so Owned Costumes honestly reads 0. */
+  function dexStatsHTML(isOwn,rank){
+    if(state.caughtMsg) return '<p class="acct-msg is-err">'+esc(state.caughtMsg)+'</p>';
+    var seen=0,owned=0,alpha=0,shiny=0;
+    state.collRows.forEach(function(r){
+      var c=!!r.caught&&canCaughtName(r.species_name);
+      var s=!!r.shiny&&canShinyForRank(r.species_name,rank);
+      var a=!!r.alpha&&canAlphaName(r.species_name);
+      if(c) owned++;
+      if(s) shiny++;
+      if(a) alpha++;
+      if(c||s||a) seen++;
+    });
+    function box(label,val,max,accent){
+      var pct=max?Math.min(100,Math.round(val/max*100)):0;
+      return '<div class="acct-dex-box" style="--ac:'+accent+'"><span class="acct-dex-label">'+label+'</span><span class="acct-dex-num">'+val+' <small>/ '+max+'</small></span><span class="acct-dex-bar"><span class="acct-dex-fill" style="width:'+pct+'%"></span></span></div>';
+    }
+    var html='<div class="acct-dex-grid">'
+      +box('Seen',seen,605,'#58c24e')
+      +box('Owned',owned,602,'#3d9be9')
+      +box('Caught OT',owned,602,'#e8b93c')
+      +box('Caught Alpha',alpha,361,'#e0643a')
+      +box('Owned Shiny',shiny,602,'#c05fd0')
+      +box('Owned Costumes',0,12,'#2bb3a3')
+      +'</div>';
+    if(!seen&&!owned&&!shiny&&!alpha) html+='<p class="acct-empty" style="margin-top:10px">No Pok\u00e9dex progress yet'+(isOwn?' \u2014 mark Pok\u00e9mon Caught, Shiny or Alpha in the Pok\u00e9dex to start filling this in.':'.')+'</p>';
+    return html;
   }
   function caughtSpeciesId(name){
     var id=null;
@@ -9211,6 +9407,7 @@ function swapFor(atk){
        only as the name / @handle in the profile header above, and it is
        edited exclusively inside the pencil Edit Profile mode (the
        username field at the top of the header card while editing). */
+    h+='<div class="card acct-sec"><h3>Pok\u00e9dex completion</h3><p class="sec-sub">'+(isOwn?'Your dex progress in PokeMMO\u2019s in-game summary format, counted from your Pok\u00e9dex marks.':'Their dex progress in PokeMMO\u2019s in-game summary format, counted from their Pok\u00e9dex marks.')+'</p>'+dexStatsHTML(isOwn,rank||profileRank())+'</div>';
     h+='<div class="card acct-sec"><h3>Favourite Pok\u00e9mon</h3><p class="sec-sub">'+(isOwn?'Your starred favourites from the Pok\u00e9dex \u2014 tap one to open it.':'Their starred favourites from the Pok\u00e9dex \u2014 tap one to open it.')+'</p>';
     if(state.favsMsg) h+='<p class="acct-msg is-err">'+esc(state.favsMsg)+'</p>';
     else if(!state.favs.length) h+='<p class="acct-empty">'+(isOwn?'No favourites yet \u2014 star Pok\u00e9mon in the Pok\u00e9dex.':'No favourites yet.')+'</p>';
@@ -9282,7 +9479,7 @@ function swapFor(atk){
       safe(c.from('follows').select('id',{count:'exact',head:true}).eq('following_id',targetId)),
       safe(c.from('follows').select('id',{count:'exact',head:true}).eq('follower_id',targetId)),
       (me&&!isOwn)?safe(c.from('follows').select('id').eq('follower_id',me.id).eq('following_id',targetId).limit(1)):Promise.resolve({data:[],error:null}),
-      safe(c.from('pokedex_collection').select('species_id,species_name,caught,shiny').eq('user_id',targetId))
+      collRowsFor(targetId)
     ]).then(function(rs){
       if(state.profileGen!==loadGen){ loadViewed(); return; }
       state.loading=false; state.loaded=true;
