@@ -10203,18 +10203,27 @@ function swapFor(atk){
   function canShinyName(name){ return window.__dexCanShinyForUser?window.__dexCanShinyForUser(name,grantUsername(),profileRank()):canShinyForRank(name,profileRank()); }
   function canCaughtName(name){ return window.__dexCanCaughtFor?window.__dexCanCaughtFor(name,grantUsername()):(window.__dexCanCaught?window.__dexCanCaught(name):true); }
   function canAlphaName(name){ return window.__dexCanAlphaFor?window.__dexCanAlphaFor(name,grantUsername()):(window.__dexCanAlpha?window.__dexCanAlpha(name):true); }
-  function spriteUrl(name,speciesId,shiny,rank,username){
+  function spriteUrl(name,speciesId,shiny,rank,username,forAvatar){
     /* A shiny sprite can never be shown for a shiny-locked or
        unobtainable species, whatever flag was saved earlier — unless
        the marks belong to the owner (rank 'owner'), checked from the
        rank passed in or, by default, the rendered profile's rank. The
-       suwoo unobtainable grant is stricter: its shiny sprites render
-       only for suwoo himself signed in as suwoo (viewerIsSuwoo),
-       never for a visitor who merely opened suwoo's profile, followed
-       him, or found him in search — the username argument is honoured
-       only when the viewer is that same suwoo. */
+       suwoo unobtainable grant is stricter for Pokedex marks: its
+       shiny sprites render only for suwoo himself signed in as suwoo
+       (viewerIsSuwoo), never for a visitor who merely opened suwoo's
+       profile, followed him, or found him in search — the username
+       argument is honoured only when the viewer is that same suwoo.
+       AVATARS are the one exception (forAvatar, passed only by
+       avatarUrlForProfile): an avatar is that trainer's own chosen
+       profile picture, so its saved avatar_shiny flag is honoured
+       keyed to the avatar's owner (the username argument) wherever
+       the avatar shows — profile header, search results, follow
+       lists, Members and Teams. Without this, suwoo's shiny Giratina
+       avatar fell back to the normal sprite in every list even
+       though his profile saved avatar_shiny=true. Pokedex marks,
+       favourites and the avatar picker keep the viewer rule above. */
     var uname=username==null?profileUsername():username;
-    if(window.__dexIsUnobtainable&&window.__dexIsUnobtainable(name)&&!viewerIsSuwoo()) uname='';
+    if(!forAvatar&&window.__dexIsUnobtainable&&window.__dexIsUnobtainable(name)&&!viewerIsSuwoo()) uname='';
     var canShinySprite=window.__dexCanShinyForUser?window.__dexCanShinyForUser(name,uname,rank==null?profileRank():rank):canShinyForRank(name,rank==null?profileRank():rank);
     if(shiny&&!canShinySprite) shiny=false;
     /* Never fall back to a hard-coded species: an unresolved name must
@@ -10235,12 +10244,16 @@ function swapFor(atk){
   }
   function avatarUrlForProfile(p){
     if(!p||!p.avatar_species) return null;
-    /* Gated by that profile's own rank: the owner's shiny-locked
-       avatar renders shiny on their profile, in search results and in
-       follow lists alike; anyone else's is stripped to the normal
-       sprite by spriteUrl. suwoo's avatar is gated by his username
-       instead, so an unobtainable avatar of his renders shiny too. */
-    return spriteUrl(p.avatar_species,null,!!p.avatar_shiny,p.rank||'',p.display_name||'');
+    /* Gated by that profile's own saved avatar_shiny flag, checked
+       against that profile's own username + rank: the owner's
+       shiny-locked avatar renders shiny on their profile, in search
+       results and in follow lists alike, and suwoo's unobtainable
+       (Giratina) avatar renders shiny from his username grant —
+       forAvatar=true makes spriteUrl honour the avatar owner's
+       username instead of stripping it for non-suwoo viewers.
+       Anyone else's locked / unobtainable avatar is still stripped
+       to the normal sprite by the same check. */
+    return spriteUrl(p.avatar_species,null,!!p.avatar_shiny,p.rank||'',p.display_name||'',true);
   }
   /* Pokedex completion section for a profile, in PokeMMO's in-game dex
      summary format (Owned / Caught Alpha / Owned Shiny, against the
@@ -11380,9 +11393,16 @@ function swapFor(atk){
   function rankOrder(rank){ return rank==='owner'?0:(rank==='first'?1:2); }
   function avatarFor(u){
     if(!u.avatar_species||!window.__spriteUrlForName) return '';
-    /* Display follows the profile's own rank (the owner's shiny-locked
-       avatar renders shiny), exactly like the Account page. */
-    var canShiny=window.__dexCanShinyFor?window.__dexCanShinyFor(u.avatar_species,u.rank||''):(window.__dexCanShiny?window.__dexCanShiny(u.avatar_species):true);
+    /* Display follows that member's own saved avatar_shiny flag, gated
+       by that member's own username + rank — the same per-trainer
+       check the header uses (__dexCanShinyForUser). The rank-only
+       check (__dexCanShinyFor) always returns false for unobtainable
+       species, so it stripped suwoo's shiny Giratina avatar here even
+       though his profile saves avatar_shiny=true; keying the check to
+       the member (not the viewer) lets his granted shiny render, lets
+       the owner's shiny-locked avatar render, and keeps everyone
+       else's unobtainable / locked species on the normal sprite. */
+    var canShiny=window.__dexCanShinyForUser?window.__dexCanShinyForUser(u.avatar_species,u.display_name||'',u.rank||''):(window.__dexCanShinyFor?window.__dexCanShinyFor(u.avatar_species,u.rank||''):(window.__dexCanShiny?window.__dexCanShiny(u.avatar_species):true));
     return window.__spriteUrlForName(u.avatar_species,!!u.avatar_shiny&&canShiny)||'';
   }
   function accountUrl(u){
@@ -11528,9 +11548,22 @@ function client(){ return window.__supabaseClient||null; }
 function normTag(v){ return String(v||'').trim().replace(/^\[/,'').replace(/\]$/,'').trim().toUpperCase(); }
 function teamKey(u){ var tag=normTag(u.team_tag), nm=String(u.team_name||'').trim(); return (tag&&nm)?(tag+'|'+nm.toLowerCase()):''; }
 function teamDisplay(u){ var tag=normTag(u.team_tag), nm=String(u.team_name||'').trim(); return '<span class="tc-tag">['+esc(tag)+']</span> '+esc(nm); }
+/* A member's avatar URL from their own saved profile fields: shiny
+   animated Gen 5 sprite when avatar_shiny is true, normal otherwise.
+   The shiny gate is keyed to THAT member (their username + rank, via
+   __dexCanShinyForUser — the same check the header uses), never to
+   the viewer and never to the rank-only __dexCanShinyFor: that check
+   always returns false for unobtainable species, which is what
+   stripped suwoo's shiny Giratina avatar to the normal sprite on
+   this page while his profile / header showed the shiny one. */
+function memberAvatarUrl(u){
+  if(!u.avatar_species||!window.__spriteUrlForName) return '';
+  var canShiny=window.__dexCanShinyForUser?window.__dexCanShinyForUser(u.avatar_species,u.display_name||'',u.rank||''):(window.__dexCanShinyFor?window.__dexCanShinyFor(u.avatar_species,u.rank||''):(window.__dexCanShiny?window.__dexCanShiny(u.avatar_species):true));
+  return window.__spriteUrlForName(u.avatar_species,!!u.avatar_shiny&&canShiny)||'';
+}
 function memberAvatarHTML(u){
   var name=u.display_name||'Trainer';
-  var av=(u.avatar_species&&window.__spriteUrlForName)?(window.__spriteUrlForName(u.avatar_species,!!u.avatar_shiny&&(!window.__dexCanShinyFor||window.__dexCanShinyFor(u.avatar_species,u.rank||'')))||''):'';
+  var av=memberAvatarUrl(u);
   if(av) return '<img class="tc-av" src="'+esc(av)+'" alt="" loading="lazy" />';
   return '<span class="tc-av tc-av-init" aria-hidden="true">'+esc(name.charAt(0).toUpperCase())+'</span>';
 }
@@ -11588,7 +11621,7 @@ function openTeam(key){
   document.getElementById('teams-modal-list').innerHTML=tm.members.map(function(u){
     var name=u.display_name||'Trainer';
     var pfx=normTag(u.team_tag)?'['+normTag(u.team_tag)+'] ':'';
-    var av=(u.avatar_species&&window.__spriteUrlForName)?(window.__spriteUrlForName(u.avatar_species,!!u.avatar_shiny&&(!window.__dexCanShinyFor||window.__dexCanShinyFor(u.avatar_species,u.rank||'')))||''):'';
+    var av=memberAvatarUrl(u);
     var img=av?'<img class="acct-mini-avatar" src="'+esc(av)+'" alt="" />':'<span class="acct-mini-avatar members-initial" aria-hidden="true">'+esc(name.charAt(0).toUpperCase())+'</span>';
     return '<div class="acct-user-row"><div class="acct-who">'+img+'<div><a href="'+esc(accountHref(u))+'">'+esc(pfx+name)+'</a>'+rankBadgeHTML(u)+(u.display_name?'<p class="acct-handle">@'+esc(u.display_name)+'</p>':'')+'</div></div></div>';
   }).join('');
