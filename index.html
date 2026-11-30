@@ -628,6 +628,13 @@
   .dex-col-btn.dex-fav.is-on{background:var(--gold);border-color:var(--gold);color:#221a05}
   .dex-col-btn:disabled{opacity:.55;cursor:not-allowed}
   .dex-col-btn:disabled:hover{border-color:var(--line)}
+  .ot-warn{background:var(--warn-bg);border:1.5px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:.9rem;font-weight:700;line-height:1.45}
+  .team-card .tc-shinypill{display:inline-block;font-size:.85rem;font-weight:800;color:#221a05;background:var(--gold);border-radius:999px;padding:4px 12px;white-space:nowrap}
+  .proof-file{display:block;font-size:.85rem;font-weight:800;margin-bottom:12px;color:var(--ink)}
+  .proof-file input{display:block;width:100%;margin-top:5px;font:inherit;font-weight:600;font-size:.9rem;color:var(--ink)}
+  .proof-status{font-size:.9rem;font-weight:700;margin:10px 0 0;color:var(--ink2)}
+  .proof-err{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:9px 12px;font-size:.88rem;font-weight:700;margin:10px 0 0;white-space:pre-line}
+  .proof-ok{background:var(--good-bg);border:1px solid var(--good-line);color:var(--good-ink);border-radius:10px;padding:9px 12px;font-size:.88rem;font-weight:700;margin:10px 0 0}
   /* ---------- saved teams ---------- */
   .save-team-row{display:flex;gap:10px;flex-wrap:wrap}
   .save-team-row input[type="text"]{flex:1 1 220px;font:inherit;font-weight:600;color:var(--ink);background:var(--surface2);border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;min-height:44px}
@@ -2741,8 +2748,9 @@
       <div class="dex-collection" id="dex-collection">
         <div class="dex-coll-head"><strong>My collection</strong> <span id="dex-coll-summary">Sign in to track your collection</span></div>
         <div class="dex-coll-bar" role="progressbar" aria-label="Pok&eacute;dex collection progress" aria-valuemin="0" aria-valuemax="647" aria-valuenow="0"><div class="dex-coll-fill" id="dex-coll-fill"></div></div>
-        <p class="dex-coll-note" id="dex-coll-note">Sign in to track your collection &mdash; mark species Caught, Shiny or Alpha and star your favourites. Your marks are saved to your account.</p>
+        <p class="dex-coll-note" id="dex-coll-note">Sign in to track your collection &mdash; mark species Caught or Alpha, star your favourites, and log shinies with screenshot proof. Your marks are saved to your account.</p>
         <p class="dex-coll-error" id="dex-coll-error" role="alert" hidden></p>
+        <p class="dex-coll-note"><b>Logging a shiny needs proof.</b> Tap <b>Log Shiny</b> on a Pok&eacute;mon and upload screenshots of its Summary tab and its Information tab. The OT name on the Summary must match your site username exactly, or the shiny will not be logged. Screenshots are checked on your own device and are never uploaded or saved &mdash; only the shiny mark is saved.</p>
       </div>
       <p style="color:var(--ink2);font-size:.9rem;margin:10px 0 0" id="dex-count" aria-live="polite"></p>
       <div class="dex-list" id="dex-list"></div>
@@ -2875,7 +2883,7 @@
     <div class="tools-hero">
       <span class="tag">Teams</span>
       <h2>Every <em>team</em> on the site.</h2>
-      <p>Every PokeMMO team that trainers here have put on their profile. Tap a team to see all of its members — tap a member&rsquo;s name to open their profile.</p>
+      <p>Every PokeMMO team that trainers here have put on their profile. Tap a team to see all of its members — tap a member&rsquo;s name to open their profile. Teams are ranked by total shinies — every member&rsquo;s shinies added together.</p>
     </div>
     <div id="teams-root" style="margin-top:14px"><p class="acct-empty">Loading teams&hellip;</p></div>
     <div class="teams-modal" id="teams-modal" hidden>
@@ -9009,7 +9017,7 @@ function swapFor(atk){
           +'<span class="dex-btns"><button type="button" class="dex-loc-btn" data-dex="'+esc(e[0])+'" aria-expanded="false">Locations</button>'
           +'<button type="button" class="dex-evo-btn" data-evo="'+esc(e[0])+'" aria-expanded="false">Evolution</button>'
           +'<button type="button" class="dex-col-btn'+(cs.caught?' is-on':'')+'" data-col="caught" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.caught?'true':'false')+'"'+caughtDis+caughtTitle+'>\u2713 Caught</button>'
-          +'<button type="button" class="dex-col-btn'+(cs.shiny?' is-on':'')+'" data-col="shiny" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.shiny?'true':'false')+'"'+shinyDis+shinyTitle+'>\u2726 Shiny</button>'
+          +'<button type="button" class="dex-col-btn'+(cs.shiny?' is-on':'')+'" data-col="shiny" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.shiny?'true':'false')+'"'+shinyDis+shinyTitle+'>'+(cs.shiny?'\u2726 Shiny':'Log Shiny')+'</button>'
           +'<button type="button" class="dex-col-btn'+(cs.alpha?' is-on':'')+'" data-col="alpha" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.alpha?'true':'false')+'"'+alphaDis+alphaTitle+'>\u03b1 Alpha</button>'
           +'<button type="button" class="dex-col-btn dex-fav'+(cs.fav?' is-on':'')+'" data-col="fav" data-name="'+esc(e[0])+'" data-nat="'+(e[2]||'')+'" aria-pressed="'+(cs.fav?'true':'false')+'"'+colHint+'>'+(cs.fav?'\u2605 Favourite':'\u2606 Favourite')+'</button></span></div>'
           
@@ -9048,6 +9056,7 @@ function swapFor(atk){
             b.setAttribute('aria-pressed',on?'true':'false');
             b.classList.toggle('is-on',!!on);
             if(k==='fav') b.textContent=on?'\u2605 Favourite':'\u2606 Favourite';
+            if(k==='shiny') b.textContent=on?'\u2726 Shiny':'Log Shiny';
           });
           /* Shiny toggles swap the entry's sprite immediately; a full
              re-render (filtered list) picks it up via spriteFor anyway. */
@@ -9069,7 +9078,19 @@ function swapFor(atk){
           if(cf&&cf.value!=='all') render();
         };
         if(kind==='fav') C.toggleFav(nm,nat).then(done);
-        else if(kind==='shiny') C.toggleShiny(nm,nat).then(done);
+        else if(kind==='shiny'){
+          /* Turning a shiny OFF needs no proof — it just removes the
+             mark, exactly like the old toggle. Turning one ON goes
+             through the screenshot proof flow (__openShinyProof),
+             which calls toggleShiny itself once the OT + Met checks
+             pass. The suwoo unobtainable grant stays a plain toggle:
+             those entries are always lit for him and are not logged
+             through proof. */
+          var curShiny=C.colState?!!C.colState(nm).shiny:false;
+          if(curShiny||(isUnobtainable(nm)&&isMeSuwoo())) C.toggleShiny(nm,nat).then(done);
+          else if(window.__openShinyProof) window.__openShinyProof(nm,nat);
+          else C.toggleShiny(nm,nat).then(done);
+        }
         else if(kind==='alpha') C.toggleAlpha(nm,nat).then(done);
         else C.toggleCaught(nm,nat).then(done);
         return;
@@ -9234,7 +9255,8 @@ function swapFor(atk){
       <label for="authUsername" id="authUsernameLabel" style="display:none">Username
         <input type="text" id="authUsername" autocomplete="username" placeholder="3–20 letters, numbers or _" maxlength="20" />
       </label>
-      <p class="auth-note" id="authUsernameHint" style="display:none;margin:4px 0 0">Try to make it your PokeMMO name — you can only change it once a month.</p>
+      <p class="auth-note" id="authUsernameHint" style="display:none;margin:4px 0 0">You can only change your username once a month, so pick carefully.</p>
+      <p class="ot-warn" id="authOtWarn" style="display:none;margin:10px 0 12px"><b>Important &mdash; read this first:</b> your username here MUST be exactly your in-game OT name &mdash; the OT name shown on your Pok&eacute;mon&rsquo;s Summary screen in PokeMMO &mdash; letter for letter. Shiny proof checks that name. If your username does not match your OT name exactly, shiny proof will NOT work and you will not be able to log any shinies.</p>
       <p class="auth-error" id="authError" role="alert" hidden></p>
       <p class="auth-success" id="authSuccess" role="status" hidden></p>
       <button type="submit" class="auth-submit" id="authSubmit">Log in</button>
@@ -9242,6 +9264,251 @@ function swapFor(atk){
     <p class="auth-note">Your account saves your Pok&eacute;dex collection, favourites and saved teams &mdash; nothing else changes.</p>
   </div>
 </div>
+<!-- ================= SHINY PROOF ================= -->
+<div class="auth-overlay" id="proofOverlay" hidden>
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="proofTitle">
+    <button type="button" class="auth-close" id="proofClose" aria-label="Close shiny proof">&times;</button>
+    <h2 id="proofTitle">Log Shiny</h2>
+    <p class="auth-sub" id="proofSub">Prove this shiny is yours with two screenshots from PokeMMO.</p>
+    <p class="ot-warn" id="proofOtWarnRegular"><b>Your username must match your OT name.</b> The OT name on the Pok&eacute;mon&rsquo;s Summary screen must be exactly your site username (<b id="proofUsername"></b>), letter for letter. If it does not match, this check fails and the shiny is not logged. There is no way around it &mdash; that match is how we know the Pok&eacute;mon is yours.</p>
+    <p class="ot-warn" id="proofOtWarnOwner" hidden><b>Owner account &mdash; OT check skipped.</b> You are signed in as the site owner (<b>suwoo</b>), so the OT name check is skipped for your account: the OT on your Summary screenshot does not have to match your username. The species name and Met info checks still apply &mdash; your screenshots still have to show this Pok&eacute;mon and its Met info.</p>
+    <ol style="margin:12px 0;padding-left:20px;font-size:.92rem;line-height:1.55">
+      <li>In PokeMMO, open the shiny Pok&eacute;mon and take a screenshot of its <b>Summary</b> tab &mdash; the one showing Pok&eacute;dex, Name, Nature and OT.</li>
+      <li>Take a second screenshot of its <b>Information</b> tab &mdash; the one with the line starting &ldquo;Met at lv. &hellip;&rdquo;</li>
+      <li>Pick both screenshots below, then tap <b>Check my screenshots</b>.</li>
+    </ol>
+    <label class="proof-file" for="proofSummaryFile">1. Summary tab screenshot
+      <input type="file" id="proofSummaryFile" accept="image/*" />
+    </label>
+    <label class="proof-file" for="proofInfoFile">2. Information tab screenshot
+      <input type="file" id="proofInfoFile" accept="image/*" />
+    </label>
+    <p class="auth-note" style="text-align:left;margin:0 0 4px">Your screenshots are read right here on your device and then thrown away &mdash; they are never uploaded or saved anywhere. Only the shiny mark itself is saved to your Pok&eacute;dex.</p>
+    <p class="proof-err" id="proofError" role="alert" hidden></p>
+    <p class="proof-ok" id="proofSuccess" role="status" hidden></p>
+    <p class="proof-status" id="proofStatus" aria-live="polite"></p>
+    <button type="button" class="auth-submit" id="proofCheck">Check my screenshots</button>
+    <button type="button" class="gen-alt" id="proofCancel" style="width:100%;margin-top:8px">Cancel</button>
+  </div>
+</div>
+<script>
+/* ================= SHINY PROOF (client-side OCR) =================
+   Log Shiny flow for the Pokedex. The user uploads two screenshots of
+   the shiny Pokemon in PokeMMO — the Summary tab and the Information
+   tab — and Tesseract.js (loaded lazily from CDN, classic build)
+   reads them IN THE BROWSER. Checks:
+     (a) the OT value read from the Summary's OT line matches the
+         signed-in user's site username (window.__currentUsername)
+         EXACTLY — case-sensitive, character for character. If no OT
+         value can be read from the OT line, the check rejects: there
+         is no fallback that searches the rest of the screenshot text
+         for the username, and no partial or case-insensitive pass.
+         Owner exemption: check (a) is skipped entirely when the
+         signed-in user is the site owner (username "suwoo", profile
+         rank "owner"); checks (b) and (c) still apply to him;
+     (b) the species name being logged appears on the Summary;
+     (c) the Information screenshot carries Met info: a "Met" line
+         with a level and a date.
+   Any failure rejects with a plain-language reason naming exactly
+   what did not match, and nothing is saved. On a pass, the species
+   is marked Shiny through PokeCollection.toggleShiny — the exact
+   same save the old Shiny toggle used (pokedex_collection upsert).
+   The screenshots themselves are NEVER uploaded, stored or kept:
+   they live only in the file inputs / OCR call and are discarded
+   when the dialog closes. No table, no storage, no showcase. */
+(function(){
+  var overlay=document.getElementById('proofOverlay');
+  if(!overlay) return;
+  function $(id){ return document.getElementById(id); }
+  var current={name:'',nat:null};
+  var busy=false;
+  var tessPromise=null;
+  function myUsername(){ return window.__currentUsername||window.__ownUsername||''; }
+  /* Owner exemption: the site owner (signed-in username "suwoo" with
+     profile rank "owner", both read from the live signed-in profile —
+     window.__currentUsername / window.__currentRank, set by the auth
+     module) is exempt from the OT match rule only. For that account
+     the OT check in checkSummary is skipped entirely; the species
+     name and Met info checks still run. Every other account keeps
+     the exact, letter-for-letter OT match. */
+  function isOwnerExempt(){
+    if(!window.__currentUser) return false;
+    if((window.__currentRank||'')!=='owner') return false;
+    return String(myUsername()||'').trim().toLowerCase()==='suwoo';
+  }
+  function loadTesseract(){
+    if(window.Tesseract&&window.Tesseract.recognize) return Promise.resolve(window.Tesseract);
+    if(tessPromise) return tessPromise;
+    tessPromise=new Promise(function(resolve,reject){
+      var s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.async=true;
+      s.onload=function(){ (window.Tesseract&&window.Tesseract.recognize)?resolve(window.Tesseract):reject(new Error('load')); };
+      s.onerror=function(){ reject(new Error('load')); };
+      document.head.appendChild(s);
+    });
+    return tessPromise;
+  }
+  function norm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim(); }
+  function squish(s){ return norm(s).replace(/ /g,''); }
+  function setStatus(txt){ $('proofStatus').textContent=txt||''; }
+  function showErr(msg){ var e=$('proofError'); e.textContent=msg; e.hidden=false; $('proofSuccess').hidden=true; }
+  function showOk(msg){ var e=$('proofSuccess'); e.textContent=msg; e.hidden=false; $('proofError').hidden=true; }
+  function open(name,nat){
+    current={name:name,nat:(nat==null?null:nat)};
+    $('proofTitle').textContent='Log Shiny \u2014 '+name;
+    $('proofSub').textContent='Prove this shiny '+name+' is yours with two screenshots from PokeMMO.';
+    $('proofUsername').textContent=myUsername()||'(no username yet)';
+    var ownerExempt=isOwnerExempt();
+    var warnRegular=$('proofOtWarnRegular'); if(warnRegular) warnRegular.hidden=ownerExempt;
+    var warnOwner=$('proofOtWarnOwner'); if(warnOwner) warnOwner.hidden=!ownerExempt;
+    $('proofSummaryFile').value='';
+    $('proofInfoFile').value='';
+    $('proofError').hidden=true;
+    $('proofSuccess').hidden=true;
+    setStatus('');
+    overlay.hidden=false;
+    document.body.style.overflow='hidden';
+  }
+  function close(){
+    overlay.hidden=true;
+    document.body.style.overflow='';
+    /* Discard the screenshots — they are never saved anywhere. */
+    $('proofSummaryFile').value='';
+    $('proofInfoFile').value='';
+    setStatus('');
+  }
+  window.__openShinyProof=open;
+  $('proofClose').addEventListener('click',close);
+  $('proofCancel').addEventListener('click',close);
+  overlay.addEventListener('click',function(ev){ if(ev.target===overlay) close(); });
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&!overlay.hidden) close(); });
+  function extractOT(text){
+    var m=/\bot\s*:\s*([a-z0-9_]{3,20})/i.exec(text);
+    if(m) return m[1];
+    m=/\b[o0]t\b\s*[\-]?\s*([a-z0-9_]{3,20})/i.exec(text);
+    if(m) return m[1];
+    return '';
+  }
+  function checkSummary(text){
+    var problems=[];
+    var user=myUsername();
+    var ot=extractOT(text);
+    var speciesFound=squish(text).indexOf(squish(current.name))>-1;
+    /* The OT check is an EXACT match only: the value extracted from
+       the OT line must equal the site username character for
+       character, capitals included. There is deliberately no fallback
+       here — if no OT value can be extracted, the check rejects
+       below instead of searching the whole screenshot text for the
+       username appearing anywhere in it.
+       Owner exemption: for the site owner (suwoo, rank "owner" —
+       see isOwnerExempt) this whole OT block is skipped, so a
+       mismatched or unreadable OT never rejects his proof. The
+       species check below and the Met info check still run. */
+    if(!isOwnerExempt()){
+      if(!ot&&!speciesFound){
+        problems.push('We could not read the OT name in your Summary screenshot, and we could not find the name \u201C'+current.name+'\u201D in it either \u2014 this does not look like the Summary tab. Screenshot 1 has to be the Summary tab: the one showing Pok\u00e9dex, Name, Nature and OT. Retake it so the whole tab is visible and sharp, with the OT line easy to read.');
+        return problems;
+      }
+      if(!ot){
+        problems.push('We could not read the OT name in your Summary screenshot \u2014 the OT line could not be found or was not clear enough to read, so this check cannot pass. Retake the screenshot so the whole Summary tab is visible and sharp, with the OT line and the name on it easy to read, then try again.');
+      }else if(user&&ot!==user){
+        problems.push('The OT name in your Summary screenshot is \u201C'+ot+'\u201D, but your site username is \u201C'+user+'\u201D. They have to match exactly, letter for letter \u2014 capitals count too. Shiny proof only works when your site username is exactly your in-game OT name. The shiny was not logged.');
+      }
+    }
+    if(!speciesFound){
+      problems.push('Your Summary screenshot does not show the name \u201C'+current.name+'\u201D. You are logging '+current.name+' \u2014 open that exact Pok\u00e9mon in PokeMMO and retake the Summary screenshot.');
+    }
+    return problems;
+  }
+  function checkInfo(text){
+    var problems=[];
+    var hasMet=/\bmet\b/i.test(text);
+    var hasLevel=/\blv\b\.?\s*\d{1,3}/i.test(text)||/\blevel\s*\d{1,3}/i.test(text);
+    var hasDate=/\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}/.test(text);
+    if(!hasMet){
+      problems.push('Your second screenshot is missing the Met info. Screenshot 2 has to be the Information tab \u2014 the one with a line like \u201CMet at lv. 5 in New Bark Town on 11/23/26\u201D.');
+    }else if(!hasLevel){
+      problems.push('We found the Met line in your Information screenshot, but could not read the level it was met at. Retake the screenshot so the whole \u201CMet at lv. \u2026\u201D line is sharp and fully visible.');
+    }else if(!hasDate){
+      problems.push('We found the Met line in your Information screenshot, but could not find the date it was met (like 11/23/26). Retake the screenshot so the whole Met line, date included, is visible.');
+    }
+    return problems;
+  }
+  function updateRow(){
+    var btns=document.querySelectorAll('.dex-col-btn[data-col="shiny"]');
+    for(var i=0;i<btns.length;i++){
+      var b=btns[i];
+      if(b.getAttribute('data-name')!==current.name) continue;
+      b.classList.add('is-on');
+      b.setAttribute('aria-pressed','true');
+      b.textContent='\u2726 Shiny';
+      var row=b.closest?b.closest('.dex-row'):null;
+      var img=row?row.querySelector('.dex-sprite img'):null;
+      if(img){
+        delete img.dataset.fb;
+        var url=(window.PokeSprite&&window.PokeSprite.aniUrl)?window.PokeSprite.aniUrl(current.name,true):'';
+        if(url) img.src=url;
+        else if(window.__spriteUrlForId&&current.nat) img.src=window.__spriteUrlForId(current.nat,true);
+      }
+      break;
+    }
+  }
+  $('proofCheck').addEventListener('click',function(){
+    if(busy) return;
+    var btn=$('proofCheck');
+    var f1=$('proofSummaryFile').files&&$('proofSummaryFile').files[0];
+    var f2=$('proofInfoFile').files&&$('proofInfoFile').files[0];
+    $('proofError').hidden=true;
+    $('proofSuccess').hidden=true;
+    if(!window.__currentUser){ showErr('Sign in first \u2014 shiny proof checks the OT name against the username of the account you are signed in with.'); return; }
+    if(!myUsername()){ showErr('Your account has no username yet. Pick one on your Account page first \u2014 and it must be exactly your in-game OT name, or this check cannot pass.'); return; }
+    if(!f1||!f2){ showErr('Pick both screenshots first: screenshot 1 is the Summary tab, screenshot 2 is the Information tab. Both are needed \u2014 one on its own is not proof.'); return; }
+    busy=true;
+    btn.disabled=true;
+    setStatus('Loading the screenshot reader\u2026');
+    loadTesseract().then(function(T){
+      setStatus('Reading screenshot 1 (Summary tab)\u2026 this can take up to a minute. Keep this open.');
+      return T.recognize(f1,'eng').then(function(r1){
+        setStatus('Reading screenshot 2 (Information tab)\u2026');
+        return T.recognize(f2,'eng').then(function(r2){
+          return [String((r1&&r1.data&&r1.data.text)||''),String((r2&&r2.data&&r2.data.text)||'')];
+        });
+      });
+    }).then(function(texts){
+      busy=false;
+      btn.disabled=false;
+      setStatus('');
+      var problems=checkSummary(texts[0]).concat(checkInfo(texts[1]));
+      if(problems.length){
+        showErr('This shiny was not logged:\n\u2022 '+problems.join('\n\u2022 '));
+        return;
+      }
+      var C=window.PokeCollection;
+      if(!C||!C.toggleShiny){ showErr('Your proof passed, but the Pok\u00e9dex saver is not loaded. Reload the page and try again.'); return; }
+      var st=C.colState?C.colState(current.name):null;
+      if(st&&st.shiny){ showOk(current.name+' is already logged as Shiny in your Pok\u00e9dex.'); updateRow(); return; }
+      setStatus('Proof passed \u2014 saving your shiny\u2026');
+      C.toggleShiny(current.name,current.nat).then(function(ns){
+        setStatus('');
+        if(ns&&ns.shiny){
+          showOk('Done \u2014 '+current.name+' is now logged as Shiny in your Pok\u00e9dex.');
+          updateRow();
+          setTimeout(close,1800);
+        }else{
+          showErr('Your proof passed, but the shiny mark could not be saved. Reload the page and try again.');
+        }
+      });
+    }).catch(function(){
+      busy=false;
+      btn.disabled=false;
+      setStatus('');
+      showErr('We could not read those screenshots \u2014 the screenshot reader failed to load or run. Check your connection and try again, and make sure both screenshots are clear, full screenshots of the two tabs.');
+    });
+  });
+})();
+</script>
+
 <script>
 /* Supabase library loader — tries several CDNs in turn so one blocked or
    slow CDN (ad-blocker, locked-down preview / test browser, CDN outage)
@@ -9449,7 +9716,8 @@ function swapFor(atk){
     passEl.setAttribute('autocomplete',signup?'new-password':'current-password');
     if(usernameLabel) usernameLabel.style.display=signup?'block':'none';
     if(usernameHint) usernameHint.style.display=signup?'block':'none';
-    if(subEl) subEl.textContent=signup?'Create an account — pick a username, then an email and a password. Try to make your username your PokeMMO name — you can only change it once a month.':'Log in to your account, or create one — it only takes an email and a password.';
+    var otWarn=document.getElementById('authOtWarn'); if(otWarn) otWarn.style.display=signup?'block':'none';
+    if(subEl) subEl.textContent=signup?'Create an account — pick a username, then an email and a password. Your username MUST match your in-game OT name exactly, or shiny proof will not work. You can only change it once a month.':'Log in to your account, or create one — it only takes an email and a password.';
     clearMessages();
   }
   function openModal(){
@@ -10744,6 +11012,7 @@ function swapFor(atk){
       h+='<p class="acct-msg'+(state.editProfileKind==='err'?' is-err':' is-ok')+'">'+esc(state.editProfileMsg)+'</p>';
     }
     h+='</div>';
+    if(isOwn) h+='<div class="ot-warn" style="margin-bottom:14px"><b>Important &mdash; your username must match your OT name.</b> Your site username must be exactly your in-game OT name (the OT shown on a Pok&eacute;mon Summary screen in PokeMMO), letter for letter. Shiny proof reads that OT name and checks it against your username here. If the two do not match exactly, shiny proof will NOT work and you will not be able to log any shinies. If your username is wrong, fix it with Edit Profile above &mdash; you can change it once a month.</div>';
     /* Team section: directly below the profile header, edited only
        inside this section itself (see teamSectionHTML). */
     h+=teamSectionHTML(isOwn,prof);
@@ -11090,7 +11359,7 @@ function swapFor(atk){
     state.user.user_metadata=m;
   }
   function nameCooldownNoteHTML(){
-    var h='<p class="acct-empty">Try to make it your PokeMMO name \u2014 you can only change your username once a month.</p>';
+    var h='<p class="acct-empty">Your username MUST match your in-game OT name exactly, or shiny proof will not work \u2014 you can only change your username once a month.</p>';
     var t=nameChangedAtTs();
     if(t!=null){
       var until=t+NAME_COOLDOWN_MS;
@@ -11613,7 +11882,7 @@ if(!attachSpeciesAutocomplete()){
    opens a popup of its members; each member name links to their
    profile at /account/<username>. */
 var esc=window.__esc||function(s){return String(s);};
-var state={loaded:false,loading:false,waiting:false,list:[],err:'',teamColsMissing:false};
+var state={loaded:false,loading:false,waiting:false,list:[],err:'',teamColsMissing:false,shinyByUser:{}};
 var currentTeamKey='';
 function client(){ return window.__supabaseClient||null; }
 function normTag(v){ return String(v||'').trim().replace(/^\[/,'').replace(/\]$/,'').trim().toUpperCase(); }
@@ -11650,7 +11919,15 @@ function teamsGrouped(){
     if(!map[k]){ map[k]={key:k,rep:u,members:[]}; order.push(map[k]); }
     map[k].members.push(u);
   });
+  /* Rank by total shinies: every member's Shiny count from
+     pokedex_collection added together (2 members with 5 each = 10,
+     which outranks a team with 9). Ties fall back to member count,
+     then team name. */
+  order.forEach(function(tm){
+    tm.totalShinies=tm.members.reduce(function(n,u){ return n+(state.shinyByUser[u.id]||0); },0);
+  });
   order.sort(function(a,b){
+    if(b.totalShinies!==a.totalShinies) return b.totalShinies-a.totalShinies;
     if(b.members.length!==a.members.length) return b.members.length-a.members.length;
     return String(a.rep.team_name||'').toLowerCase().localeCompare(String(b.rep.team_name||'').toLowerCase());
   });
@@ -11669,7 +11946,7 @@ function render(){
   if(state.teamColsMissing){ root.innerHTML='<p class="acct-empty">Teams are not set up yet — once trainers can save a team on their profile, every team will be listed here.</p>'; return; }
   if(!teams.length){ root.innerHTML='<p class="acct-empty">No teams yet — when a trainer puts a team on their profile, it shows up here.</p>'; return; }
   var totalMembers=teams.reduce(function(n,tm){ return n+tm.members.length; },0);
-  root.innerHTML='<p class="teams-summary">'+teams.length+(teams.length===1?' team':' teams')+' &middot; '+totalMembers+(totalMembers===1?' trainer':' trainers')+' &mdash; tap a team to see its members.</p>'
+  root.innerHTML='<p class="teams-summary">'+teams.length+(teams.length===1?' team':' teams')+' &middot; '+totalMembers+(totalMembers===1?' trainer':' trainers')+' &mdash; ranked by total shinies, with every member&rsquo;s shinies added together. Tap a team to see its members.</p>'
     +'<div class="teams-grid">'+teams.map(function(tm){
     var tag=normTag(tm.rep.team_tag), nm=String(tm.rep.team_name||'').trim();
     var preview=tm.members.slice(0,8).map(memberAvatarHTML).join('');
@@ -11677,6 +11954,7 @@ function render(){
     return '<button type="button" class="team-card" data-team-key="'+esc(tm.key)+'">'
       +'<span class="tc-top"><span class="tc-tagchip">['+esc(tag)+']</span><span class="tc-countpill">'+tm.members.length+(tm.members.length===1?' member':' members')+'</span></span>'
       +'<span class="tc-name">'+esc(nm)+'</span>'
+      +'<span><span class="tc-shinypill">✦ '+tm.totalShinies+' shin'+(tm.totalShinies===1?'y':'ies')+' total</span></span>'
       +'<span class="tc-avatars">'+preview+more+'</span>'
       +'<span class="tc-foot">View members &rarr;</span></button>';
   }).join('')+'</div>';
@@ -11688,7 +11966,7 @@ function openTeam(key){
   var modal=document.getElementById('teams-modal');
   if(!tm||!modal) return;
   document.getElementById('teams-modal-title').innerHTML=teamDisplay(tm.rep);
-  document.getElementById('teams-modal-sub').textContent=tm.members.length+(tm.members.length===1?' member':' members')+' — tap a name to open their profile.';
+  document.getElementById('teams-modal-sub').textContent=tm.members.length+(tm.members.length===1?' member':' members')+' \u00b7 \u2726 '+(tm.totalShinies||0)+' shin'+((tm.totalShinies||0)===1?'y':'ies')+' total \u2014 tap a name to open their profile.';
   document.getElementById('teams-modal-list').innerHTML=tm.members.map(function(u){
     var name=u.display_name||'Trainer';
     var pfx=normTag(u.team_tag)?'['+normTag(u.team_tag)+'] ':'';
@@ -11749,6 +12027,18 @@ function load(){
       state.loading=false;
       state.list=(res.data||[]).filter(function(u){ return !!(u&&u.display_name); });
       state.loaded=true; render();
+      /* Total shinies per trainer, for the team ranking: count Shiny
+         marks in pokedex_collection with the same strict validity
+         check the Members page uses, then re-render so the order and
+         the per-team totals on the cards are the real ones. */
+      c.from('pokedex_collection').select('user_id,species_name,shiny').then(function(cr){
+        if(cr.error||!cr.data) return;
+        var counts={};
+        cr.data.forEach(function(r){
+          if(r.shiny&&(!window.__dexCanShiny||window.__dexCanShiny(r.species_name))) counts[r.user_id]=(counts[r.user_id]||0)+1;
+        });
+        state.shinyByUser=counts; render();
+      }).catch(function(){});
     }).catch(function(){
       if(n<3){ setTimeout(function(){ attempt(n+1); },600*(n+1)); return; }
       state.loading=false;
