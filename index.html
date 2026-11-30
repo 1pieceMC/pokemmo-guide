@@ -11989,6 +11989,29 @@ if(tv&&tv.classList.contains('active')) window.__renderTeams();
   var score=0, misses=0, balls=[], spawnAcc=0, flash=0, shake=0;
   var PIKA_SPEED=540, MAXBALLS=3;
   var pika={x:W/2, vx:0, dir:1, moving:false};
+
+  /* ---------- shifting drop zone ----------
+     Balls no longer fall anywhere on the field: they drop inside a
+     zone (a window ~130-190 units wide) whose centre jumps to a new
+     spot every couple of seconds — more often as the run goes on —
+     so camping in one place stops working and Pikachu has to keep
+     moving. The zone is drawn on the field (soft column + chevron)
+     so the player can always see where balls are about to fall. */
+  var zoneCenter=W/2, zoneWidth=168, zoneTimer=0, zoneHold=2.6;
+  function pickNewZone(){
+    var best=W/2, bestDist=-1;
+    for(var i=0;i<6;i++){
+      var c=70+Math.random()*(W-140);
+      var d=Math.abs(c-zoneCenter);
+      if(d>bestDist){ bestDist=d; best=c; }
+      if(d>=110) break;
+    }
+    zoneCenter=best;
+    zoneWidth=132+Math.random()*56;
+    zoneHold=Math.max(1.7, 3.0-elapsed*0.012-score/6000);
+    zoneTimer=0;
+  }
+  function maxBallsNow(){ return (elapsed>=38||score>=550)?4:MAXBALLS; }
   var keys={};
 
   /* Difficulty wave: the song's pace IS the difficulty. It starts
@@ -11996,7 +12019,7 @@ if(tv&&tv.classList.contains('active')) window.__renderTeams();
      and the balls fall faster as it surges. The HUD names the wave
      (Calm / Rising / Intense / Final) instead of a raw tempo. */
   function bpmAt(t){ return Math.max(122, Math.min(170, 146 + 16*Math.sin(t*0.05) + 9*Math.sin(t*0.017+1.3))); }
-  function speedFactor(bpm){ return 0.85 + ((bpm-122)/48)*0.40; }
+  function speedFactor(bpm){ return 0.90 + ((bpm-122)/48)*0.45; }
   function diffLabel(bpm){ return bpm<132?'Calm':(bpm<146?'Rising':(bpm<158?'Intense':'Final')); }
 
   /* ---------- music: original D-minor battle track (WebAudio) ----------
@@ -12129,6 +12152,15 @@ if(tv&&tv.classList.contains('active')) window.__renderTeams();
     ctx.strokeStyle='rgba(90,140,220,.12)'; ctx.lineWidth=1;
     for(var gx=0;gx<=W;gx+=32){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,GROUND); ctx.stroke(); }
     for(var gy=0;gy<=GROUND;gy+=32){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+    /* Current drop zone: a soft column over the field with a
+       chevron and edge ticks at the top, so the player can see
+       where balls are falling from right now — and spot the moment
+       the zone jumps somewhere else. */
+    var zMin=Math.max(0,zoneCenter-zoneWidth/2), zMax=Math.min(W,zoneCenter+zoneWidth/2);
+    ctx.fillStyle='rgba(255,217,77,.06)'; ctx.fillRect(zMin,0,zMax-zMin,GROUND);
+    ctx.fillStyle='rgba(255,217,77,.55)';
+    ctx.beginPath(); ctx.moveTo(zoneCenter-7,6); ctx.lineTo(zoneCenter+7,6); ctx.lineTo(zoneCenter,15); ctx.closePath(); ctx.fill();
+    ctx.fillRect(zMin,0,2,10); ctx.fillRect(zMax-2,0,2,10);
     ctx.fillStyle='#232c3d'; ctx.fillRect(0,GROUND+18,W,H-GROUND-18);
     ctx.fillStyle='#3ec2bc'; ctx.fillRect(0,GROUND+16,W,3);
     if(shake>0){ ctx.save(); ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake); }
@@ -12146,7 +12178,7 @@ if(tv&&tv.classList.contains('active')) window.__renderTeams();
       ctx.fillStyle='#f4f7fb'; ctx.font='800 24px "Bricolage Grotesque",sans-serif'; ctx.textAlign='center';
       ctx.fillText('BALL DROP',W/2,H/2-14);
       ctx.font='600 15px Manrope,sans-serif'; ctx.fillStyle='#a9b4c0';
-      ctx.fillText('Press Start, then steer with A and D',W/2,H/2+14);
+      ctx.fillText('Press Start, then steer with A and D — the drop zone keeps moving',W/2,H/2+14);
     }
     if(paused&&playing){
       ctx.fillStyle='rgba(10,13,20,.62)'; ctx.fillRect(0,0,W,H);
@@ -12158,16 +12190,20 @@ if(tv&&tv.classList.contains('active')) window.__renderTeams();
   }
 
   /* ---------- fair spawning ----------
-     A new ball is dropped only if Pikachu can actually get to it:
+     Balls spawn inside the current drop zone (see pickNewZone), and
+     a new ball is dropped only if Pikachu can actually get to it:
      for every ball already falling, the gap between their arrival
      times at the catch line must cover the run distance between
      them (with slack), unless they land close together anyway.
-     If no fair spot is found, this spawn is simply skipped. */
+     If no fair spot is found in the zone, this spawn is simply
+     skipped — the zone shifts again soon anyway. */
   function timeToCatch(b){ return (CATCH_LINE-(b.y+b.r))/Math.max(1,b.vy); }
   function fairX(vyNew){
     var tNew=(CATCH_LINE-(-24+16))/vyNew;
-    for(var tries=0;tries<8;tries++){
-      var x=30+Math.random()*(W-60), ok=true;
+    var zMin=Math.max(30,zoneCenter-zoneWidth/2), zMax=Math.min(W-30,zoneCenter+zoneWidth/2);
+    if(zMax-zMin<36){ zMin=Math.max(30,zoneCenter-18); zMax=Math.min(W-30,zoneCenter+18); }
+    for(var tries=0;tries<10;tries++){
+      var x=zMin+Math.random()*Math.max(1,zMax-zMin), ok=true;
       for(var i=0;i<balls.length;i++){
         var b=balls[i];
         var dt=Math.abs(timeToCatch(b)-tNew);
@@ -12179,8 +12215,8 @@ if(tv&&tv.classList.contains('active')) window.__renderTeams();
     return -1;
   }
   function spawnBall(bpm){
-    if(balls.length>=MAXBALLS) return;
-    var vy=(104+Math.random()*30)*speedFactor(bpm)*(1+Math.min(0.18,score/25000));
+    if(balls.length>=maxBallsNow()) return;
+    var vy=(112+Math.random()*32)*speedFactor(bpm)*(1+Math.min(0.30,score/18000+elapsed/400));
     var x=fairX(vy);
     if(x<0) return;
     balls.push({x:x, y:-24, r:15+Math.random()*3, vy:vy, tier:pickTier()});
@@ -12210,8 +12246,10 @@ if(tv&&tv.classList.contains('active')) window.__renderTeams();
        not just its centre — stays inside the field at both walls. */
     if(pika.x<48) pika.x=48;
     if(pika.x>W-48) pika.x=W-48;
+    zoneTimer+=dt;
+    if(zoneTimer>=zoneHold) pickNewZone();
     spawnAcc+=dt;
-    var interval=Math.max(1.05,1.55-score/9000)*(115/bpm);
+    var interval=Math.max(0.82,1.38-score/7500-elapsed/220)*(115/bpm);
     if(spawnAcc>=interval){ spawnAcc=0; spawnBall(bpm); }
     for(var i=balls.length-1;i>=0;i--){
       var b=balls[i]; b.y+=b.vy*dt;
@@ -12232,6 +12270,7 @@ if(tv&&tv.classList.contains('active')) window.__renderTeams();
     if(!signedIn()){ refreshGate(); return; }
     ensureAudio();
     score=0; misses=0; balls=[]; spawnAcc=1.2; flash=0; shake=0; elapsed=0;
+    zoneCenter=W/2; zoneWidth=168; zoneTimer=0; zoneHold=2.6;
     pika.x=W/2; pika.moving=false; pika.dir=1;
     scoreEl.textContent='0'; missEl.textContent='0 / 3';
     overEl.hidden=true; over=false; playing=true; paused=false;
