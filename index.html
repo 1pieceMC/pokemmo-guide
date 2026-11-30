@@ -84,6 +84,15 @@
   .auth-error{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:9px 12px;font-size:.88rem;font-weight:700;margin:0 0 12px}
   .auth-success{background:var(--good-bg);border:1px solid var(--good-line);color:var(--good-ink);border-radius:10px;padding:9px 12px;font-size:.88rem;font-weight:700;margin:0 0 12px}
   .auth-note{color:var(--ink2);font-size:.8rem;margin:12px 0 0;text-align:center}
+  .auth-forgot-row{margin:-4px 0 10px;text-align:right}
+  .auth-text-btn{appearance:none;border:0;background:transparent;color:var(--teal);font:inherit;font-weight:800;font-size:.86rem;cursor:pointer;padding:4px 2px;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+  .auth-text-btn:hover{color:var(--red-ink)}
+  .auth-text-btn:disabled{opacity:.55;cursor:wait;text-decoration:none}
+  .auth-gen-row{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+  .auth-gen-btn{appearance:none;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:800;font-size:.86rem;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:38px}
+  .auth-gen-btn:hover{border-color:var(--teal);color:var(--teal)}
+  .auth-gen-note{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:9px 12px;font-size:.85rem;font-weight:700;margin:0 0 12px;text-align:left}
+  .auth-gen-note b{color:var(--warn-ink)}
   .auth-menu-name{display:block;font-size:.95rem;font-weight:800;padding:6px 8px 0;word-break:break-word}
   .auth-menu-email{font-weight:600;color:var(--ink2)}
   /* ---------- account page ---------- */
@@ -9329,6 +9338,15 @@ function swapFor(atk){
       <label for="authPassword">Password
         <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" />
       </label>
+      <p class="auth-forgot-row" id="authForgotRow"><button type="button" class="auth-text-btn" id="authForgotBtn">Forgot password?</button></p>
+      <div id="authSuggestWrap" hidden>
+        <div class="auth-gen-row">
+          <button type="button" class="auth-gen-btn" id="authSuggestBtn">Suggest a strong password</button>
+          <button type="button" class="auth-gen-btn" id="authCopyPassBtn" hidden>Copy password</button>
+        </div>
+        <p class="auth-gen-note"><b>Do NOT reuse your PokeMMO password here</b> &mdash; use a different password for this site. If you use a suggested password, save it somewhere safe before you sign up &mdash; you will need it to log in.</p>
+        <p class="auth-note" id="authSuggestMsg" style="display:none;text-align:left;margin:0 0 12px"></p>
+      </div>
       <label for="authUsername" id="authUsernameLabel" style="display:none">Username
         <input type="text" id="authUsername" autocomplete="username" placeholder="3–20 letters, numbers or _" maxlength="20" />
       </label>
@@ -9339,6 +9357,26 @@ function swapFor(atk){
       <button type="submit" class="auth-submit" id="authSubmit">Log in</button>
     </form>
     <p class="auth-note">Your account saves your Pok&eacute;dex collection, favourites and saved teams &mdash; nothing else changes.</p>
+  </div>
+</div>
+<!-- ================= PASSWORD RECOVERY (landing for reset emails) ================= -->
+<div class="auth-overlay" id="pwRecoveryOverlay" hidden>
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="pwRecoveryTitle">
+    <button type="button" class="auth-close" id="pwRecoveryClose" aria-label="Close password reset dialog">&times;</button>
+    <h2 id="pwRecoveryTitle">Set a new password</h2>
+    <p class="auth-sub">You opened a password reset link from your email. Choose a new password for your PokeMMO Guide account &mdash; use a different one from your PokeMMO password.</p>
+    <form id="pwRecoveryForm" novalidate>
+      <label for="pwRecoveryNew">New password
+        <input type="password" id="pwRecoveryNew" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" />
+      </label>
+      <label for="pwRecoveryConfirm">Confirm new password
+        <input type="password" id="pwRecoveryConfirm" required minlength="6" autocomplete="new-password" placeholder="Type it again" />
+      </label>
+      <p class="auth-error" id="pwRecoveryError" role="alert" hidden></p>
+      <p class="auth-success" id="pwRecoverySuccess" role="status" hidden></p>
+      <button type="submit" class="auth-submit" id="pwRecoverySubmit">Save new password</button>
+      <button type="button" class="gen-alt" id="pwRecoveryCancel" style="width:100%;margin-top:8px">Cancel</button>
+    </form>
   </div>
 </div>
 <!-- ================= SHINY PROOF ================= -->
@@ -9643,6 +9681,21 @@ function swapFor(atk){
   var errEl=document.getElementById('authError');
   var okEl=document.getElementById('authSuccess');
   var submitBtn=document.getElementById('authSubmit');
+  var forgotRow=document.getElementById('authForgotRow');
+  var forgotBtn=document.getElementById('authForgotBtn');
+  var suggestWrap=document.getElementById('authSuggestWrap');
+  var suggestBtn=document.getElementById('authSuggestBtn');
+  var copyPassBtn=document.getElementById('authCopyPassBtn');
+  var suggestMsg=document.getElementById('authSuggestMsg');
+  var recoveryOverlay=document.getElementById('pwRecoveryOverlay');
+  var recoveryForm=document.getElementById('pwRecoveryForm');
+  var recoveryNew=document.getElementById('pwRecoveryNew');
+  var recoveryConfirm=document.getElementById('pwRecoveryConfirm');
+  var recoveryErr=document.getElementById('pwRecoveryError');
+  var recoveryOk=document.getElementById('pwRecoverySuccess');
+  var recoverySubmit=document.getElementById('pwRecoverySubmit');
+  var recoveryClose=document.getElementById('pwRecoveryClose');
+  var recoveryCancel=document.getElementById('pwRecoveryCancel');
   if(!btn||!overlay||!form) return;
 
   var client=null;
@@ -9782,6 +9835,68 @@ function swapFor(atk){
   }
   function clearMessages(){ errEl.hidden=true; okEl.hidden=true; }
 
+  /* The page URL reset / confirmation emails should land back on: the
+     origin + path the user is on now (live site or preview). Supabase
+     still requires that URL to be allowlisted under Authentication ->
+     URL Configuration -> Redirect URLs, otherwise it falls back to the
+     Supabase Site URL. */
+  function siteRedirectUrl(){
+    try{
+      if(/^https?:$/.test(window.location.protocol)&&window.location.origin&&window.location.origin.indexOf('http')===0){
+        return window.location.origin+window.location.pathname;
+      }
+    }catch(e){}
+    return null;
+  }
+  /* Password reset, the Supabase Auth way: Supabase emails the account's
+     own address a reset link that lands back here (the recovery overlay
+     below then lets that signed-in recovery session set a new password
+     via auth.updateUser). No password is ever read, shown or stored by
+     this page, and a reset can only ever be sent for the email given —
+     nobody can change another user's password from here. Shared with
+     the Account page's "Reset password" button via
+     window.__requestPasswordReset. */
+  function requestPasswordReset(email,cb){
+    if(!client){ cb(new Error('Sign-in couldn\u2019t load \u2014 reload the page and try again.')); return; }
+    var opts={};
+    var r=siteRedirectUrl();
+    if(r) opts.redirectTo=r;
+    client.auth.resetPasswordForEmail(email,opts).then(function(res){
+      cb(res&&res.error?res.error:null);
+    }).catch(function(err){ cb(err); });
+  }
+  window.__requestPasswordReset=requestPasswordReset;
+  /* Strong random password for the sign-up suggestion: 20 characters,
+     at least one lowercase, uppercase, digit and symbol, drawn with
+     crypto.getRandomValues. Purely a suggestion — the field stays
+     editable and the user can type their own instead. */
+  function generateStrongPassword(){
+    var sets=[
+      'abcdefghijklmnopqrstuvwxyz',
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      '0123456789',
+      '!@#$%^&*()-_=+[]{}<>?'
+    ];
+    var all=sets.join('');
+    function randInt(max){
+      if(window.crypto&&window.crypto.getRandomValues){
+        var a=new Uint32Array(1);
+        window.crypto.getRandomValues(a);
+        return a[0]%max;
+      }
+      return Math.floor(Math.random()*max);
+    }
+    var chars=[];
+    sets.forEach(function(s){ chars.push(s.charAt(randInt(s.length))); });
+    while(chars.length<20) chars.push(all.charAt(randInt(all.length)));
+    for(var i=chars.length-1;i>0;i--){
+      var j=randInt(i+1);
+      var t=chars[i]; chars[i]=chars[j]; chars[j]=t;
+    }
+    return chars.join('');
+  }
+  window.__generateStrongPassword=generateStrongPassword;
+
   function setMode(next){
     mode=next;
     var signup=(mode==='signup');
@@ -9791,6 +9906,11 @@ function swapFor(atk){
     tabSignup.setAttribute('aria-selected',String(signup));
     submitBtn.textContent=signup?'Create account':'Log in';
     passEl.setAttribute('autocomplete',signup?'new-password':'current-password');
+    if(!signup) passEl.setAttribute('type','password');
+    /* Forgot password belongs to Log in; the strong-password suggestion
+       belongs to Sign up. */
+    if(forgotRow) forgotRow.style.display=signup?'none':'block';
+    if(suggestWrap) suggestWrap.hidden=!signup;
     if(usernameLabel) usernameLabel.style.display=signup?'block':'none';
     if(usernameHint) usernameHint.style.display=signup?'block':'none';
     var otWarn=document.getElementById('authOtWarn'); if(otWarn) otWarn.style.display=signup?'block':'none';
@@ -9909,9 +10029,121 @@ function swapFor(atk){
   });
   closeBtn.addEventListener('click',closeModal);
   overlay.addEventListener('click',function(e){ if(e.target===overlay) closeModal(); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !overlay.hidden) closeModal(); });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape') return;
+    if(!overlay.hidden) closeModal();
+    if(recoveryOverlay && !recoveryOverlay.hidden) closeRecoveryModal();
+  });
   tabLogin.addEventListener('click',function(){ setMode('login'); });
   tabSignup.addEventListener('click',function(){ setMode('signup'); });
+  /* Forgot password (Log in tab): emails a Supabase reset link to the
+     address typed above. Works signed-out — that is the whole point,
+     for users locked out of their account. */
+  if(forgotBtn) forgotBtn.addEventListener('click',function(){
+    clearMessages();
+    var email=emailEl.value.trim();
+    if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ showError('Enter your email address above first, then tap \u201cForgot password?\u201d and we\u2019ll email you a reset link.'); emailEl.focus(); return; }
+    if(!authReady||!client){ showError('Sign-in couldn\u2019t load \u2014 the Supabase library failed to load. Reload the page and try again.'); return; }
+    forgotBtn.disabled=true;
+    forgotBtn.textContent='Sending reset email\u2026';
+    requestPasswordReset(email,function(err){
+      forgotBtn.disabled=false;
+      forgotBtn.textContent='Forgot password?';
+      if(err){ showError(friendlyError(err)); return; }
+      showSuccess('Password reset email sent to '+email+' \u2014 open the link in that email to set a new password. If it doesn\u2019t arrive in a few minutes, check your spam folder.');
+    });
+  });
+  /* Suggest a strong password (Sign up tab): fills the password field
+     with a generated password and shows it in plain text so the user
+     can copy / save it before submitting. Never forced — they can edit
+     it or type their own at any time. */
+  if(suggestBtn) suggestBtn.addEventListener('click',function(){
+    clearMessages();
+    var pw=generateStrongPassword();
+    passEl.value=pw;
+    passEl.setAttribute('type','text');
+    if(copyPassBtn) copyPassBtn.hidden=false;
+    if(suggestMsg){
+      suggestMsg.style.display='block';
+      suggestMsg.textContent='Suggested password filled in above and shown so you can save it \u2014 copy it somewhere safe now. You can still change it or type your own.';
+    }
+    passEl.focus();
+    try{ passEl.select(); }catch(e){}
+  });
+  if(copyPassBtn) copyPassBtn.addEventListener('click',function(){
+    var pw=passEl.value;
+    if(!pw) return;
+    function done(){
+      copyPassBtn.textContent='Copied!';
+      setTimeout(function(){ copyPassBtn.textContent='Copy password'; },1600);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(pw).then(done).catch(function(){
+        passEl.focus(); try{ passEl.select(); document.execCommand('copy'); }catch(e){} done();
+      });
+    }else{
+      passEl.focus(); try{ passEl.select(); document.execCommand('copy'); }catch(e){} done();
+    }
+  });
+  /* ---------- password recovery landing ----------
+     A reset email link returns here with a recovery session: Supabase
+     fires PASSWORD_RECOVERY, and this overlay is where that session
+     sets the new password via auth.updateUser({password}). Without a
+     recovery session the overlay never opens, so nobody can set a
+     password for an account they cannot already sign in to. */
+  function recoveryShowError(msg){
+    if(!recoveryErr) return;
+    recoveryErr.textContent=msg;
+    recoveryErr.hidden=false;
+    if(recoveryOk) recoveryOk.hidden=true;
+  }
+  function recoveryShowSuccess(msg){
+    if(!recoveryOk) return;
+    recoveryOk.textContent=msg;
+    recoveryOk.hidden=false;
+    if(recoveryErr) recoveryErr.hidden=true;
+  }
+  function openRecoveryModal(){
+    if(!recoveryOverlay) return;
+    if(recoveryErr) recoveryErr.hidden=true;
+    if(recoveryOk) recoveryOk.hidden=true;
+    recoveryOverlay.hidden=false;
+    document.body.style.overflow='hidden';
+    setTimeout(function(){ if(recoveryNew) recoveryNew.focus(); },30);
+  }
+  function closeRecoveryModal(){
+    if(!recoveryOverlay) return;
+    recoveryOverlay.hidden=true;
+    document.body.style.overflow='';
+    if(recoveryForm) recoveryForm.reset();
+  }
+  window.__openPasswordRecovery=openRecoveryModal;
+  if(recoveryClose) recoveryClose.addEventListener('click',closeRecoveryModal);
+  if(recoveryCancel) recoveryCancel.addEventListener('click',closeRecoveryModal);
+  if(recoveryOverlay) recoveryOverlay.addEventListener('click',function(e){ if(e.target===recoveryOverlay) closeRecoveryModal(); });
+  if(recoveryForm) recoveryForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var np=recoveryNew?recoveryNew.value:'';
+    var cp=recoveryConfirm?recoveryConfirm.value:'';
+    if(!np||np.length<6){ recoveryShowError('Your new password needs to be at least 6 characters.'); return; }
+    if(np!==cp){ recoveryShowError('The two passwords don\u2019t match \u2014 type the same new password in both boxes.'); return; }
+    if(!client){ recoveryShowError('Sign-in couldn\u2019t load \u2014 reload the page and try again.'); return; }
+    recoverySubmit.disabled=true;
+    recoverySubmit.textContent='Saving\u2026';
+    client.auth.updateUser({password:np}).then(function(res){
+      recoverySubmit.disabled=false;
+      recoverySubmit.textContent='Save new password';
+      if(res.error){ recoveryShowError(friendlyError(res.error)); return; }
+      recoveryShowSuccess('Password changed \u2014 you\u2019re signed in with your new password now.');
+      /* Drop the one-time recovery tokens from the address bar. */
+      try{ history.replaceState(null,'',window.location.pathname+window.location.search); }catch(e2){}
+      setTimeout(closeRecoveryModal,1400);
+    }).catch(function(err){
+      recoverySubmit.disabled=false;
+      recoverySubmit.textContent='Save new password';
+      recoveryShowError(friendlyError(err));
+    });
+  });
   form.addEventListener('submit',function(e){
     e.preventDefault();
     clearMessages();
@@ -10015,11 +10247,19 @@ function swapFor(atk){
         currentUser=(res.data && res.data.session)?res.data.session.user:null;
         renderHeader();
         emitAuth();
+        /* Fallback for a reset-email landing whose PASSWORD_RECOVERY
+           event fired before this listener attached. */
+        try{
+          if(currentUser&&(window.location.hash||'').indexOf('type=recovery')!==-1) openRecoveryModal();
+        }catch(e){}
       }).catch(function(){ renderHeader(); emitAuth(); });
-      client.auth.onAuthStateChange(function(_event,session){
+      client.auth.onAuthStateChange(function(event,session){
         currentUser=session?session.user:null;
         renderHeader();
         emitAuth();
+        /* Arriving from a password reset email: open the set-a-new-
+           password overlay for this recovery session. */
+        if(event==='PASSWORD_RECOVERY') openRecoveryModal();
       });
       return true;
     }catch(err){
@@ -10437,7 +10677,7 @@ function swapFor(atk){
   if(!root) return;
   var SETUP_MSG='Accounts aren\u2019t set up yet \u2014 run supabase-accounts.sql in Supabase Dashboard \u2192 SQL Editor. The guide still works; only profiles and following are paused.';
   var COLLECTION_MSG='Collection tables not set up yet \u2014 run supabase-collection.sql in Supabase Dashboard \u2192 SQL Editor first. The guide still works; only saving is paused.';
-  var state={user:null,viewedId:'',viewedKey:'',viewedName:'',viewedNotFound:false,profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false,editing:false,editName:'',editAvatarSel:'',editAvatarShiny:false,editProfileMsg:'',editProfileKind:'',savingProfile:false,profileGen:0,teamTagDraft:null,teamNameDraft:null,teamMsg:'',teamKind:'',teamColsOk:null};
+  var state={user:null,viewedId:'',viewedKey:'',viewedName:'',viewedNotFound:false,profile:null,myProfile:null,profileTaken:false,favs:[],teams:[],shinyByName:{},favsMsg:'',teamsMsg:'',collRows:[],caughtList:[],caughtMsg:'',avatarSel:'',avatarShiny:false,avatarMsg:'',avatarKind:'',isFollowing:false,followers:0,following:0,followerList:null,followingList:null,listKind:'',accountsOk:null,searchQ:'',searchResults:null,searchFollowed:{},searchMsg:'',editMsg:'',editKind:'',followMsg:'',loading:false,loaded:false,editing:false,editName:'',editAvatarSel:'',editAvatarShiny:false,editProfileMsg:'',editProfileKind:'',savingProfile:false,profileGen:0,teamTagDraft:null,teamNameDraft:null,teamMsg:'',teamKind:'',teamColsOk:null,pwMsg:'',pwKind:'',pwSending:false};
   function client(){ return window.__supabaseClient||null; }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function isMissingTable(err){
@@ -11005,6 +11245,43 @@ function swapFor(atk){
     }).catch(function(){ state.teamMsg='Couldn\u2019t save your team.'; state.teamKind='err'; render(); });
   }
 
+  /* ---- password reset (own profile) ----
+     Uses Supabase Auth's reset flow only: resetPasswordForEmail sends
+     a reset link to the signed-in account's OWN email, and the link
+     lands back on the site where the auth module's recovery overlay
+     sets the new password. There is no custom password store here, the
+     current password is never read or shown, and the email always
+     comes from the signed-in session — so this can never reset
+     another user's password. */
+  function sendPasswordReset(){
+    var me=state.user, c=client();
+    if(!me||!me.email||state.pwSending) return;
+    if(!c){ state.pwMsg='Sign-in couldn\u2019t load \u2014 reload the page and try again.'; state.pwKind='err'; render(); return; }
+    state.pwSending=true;
+    state.pwMsg='Sending reset email\u2026'; state.pwKind=''; render();
+    function done(err){
+      state.pwSending=false;
+      if(err){
+        var m=String((err&&err.message)||'unknown error');
+        state.pwMsg=/email rate limit|too many requests/i.test(m)?'Too many reset emails \u2014 please wait a few minutes and try again.':'Couldn\u2019t send the reset email ('+m+').';
+        state.pwKind='err';
+      }else{
+        state.pwMsg='Password reset email sent to '+me.email+' \u2014 open the link in that email to set a new password. If it doesn\u2019t arrive in a few minutes, check your spam folder.';
+        state.pwKind='ok';
+      }
+      render();
+    }
+    if(typeof window.__requestPasswordReset==='function'){
+      window.__requestPasswordReset(me.email,done);
+    }else{
+      var opts={};
+      try{
+        if(/^https?:$/.test(window.location.protocol)&&window.location.origin) opts.redirectTo=window.location.origin+window.location.pathname;
+      }catch(e){}
+      c.auth.resetPasswordForEmail(me.email,opts).then(function(res){ done(res&&res.error?res.error:null); }).catch(function(err){ done(err); });
+    }
+  }
+
   function render(){
     var me=state.user;
     if(state.viewedNotFound){
@@ -11092,6 +11369,14 @@ function swapFor(atk){
     }
     h+='</div>';
     if(isOwn) h+='<div class="ot-warn" style="margin-bottom:14px"><b>Important &mdash; your username must match your OT name.</b> Your site username must be exactly your in-game OT name (the OT shown on a Pok&eacute;mon Summary screen in PokeMMO), letter for letter. Shiny proof reads that OT name and checks it against your username here. If the two do not match exactly, shiny proof will NOT work and you will not be able to log any shinies. If your username is wrong, fix it with Edit Profile above &mdash; you can change it once a month.</div>';
+    /* Password section (own profile only): sends a Supabase Auth reset
+       email to the account's own email — see sendPasswordReset(). The
+       current password is never shown or stored anywhere on this page. */
+    if(isOwn&&me&&me.email){
+      h+='<div class="card acct-sec"><h3>Password</h3><p class="sec-sub">Reset or change your password by email. We\u2019ll send a password reset link to <b>'+esc(me.email)+'</b> \u2014 open it to set a new password. Use a different password here from your PokeMMO password.</p><div class="acct-form" style="align-items:center"><button type="button" class="gen-go" data-act="acct-reset-password"'+(state.pwSending?' disabled':'')+'>'+(state.pwSending?'Sending\u2026':'Reset password')+'</button></div>';
+      if(state.pwMsg) h+='<p class="acct-msg'+(state.pwKind==='err'?' is-err':' is-ok')+'">'+esc(state.pwMsg)+'</p>';
+      h+='</div>';
+    }
     /* Team section: directly below the profile header, edited only
        inside this section itself (see teamSectionHTML). */
     h+=teamSectionHTML(isOwn,prof);
@@ -11162,6 +11447,7 @@ function swapFor(atk){
     state.avatarSel=''; state.avatarShiny=false;
     state.editing=false; state.editName=''; state.editAvatarSel=''; state.editAvatarShiny=false; state.editProfileMsg=''; state.editProfileKind='';
     state.teamTagDraft=null; state.teamNameDraft=null; state.teamMsg=''; state.teamKind='';
+    state.pwMsg=''; state.pwKind=''; state.pwSending=false;
     var me=state.user;
     var c=client();
     if(!c){ state.loaded=true; render(); return; }
@@ -11670,6 +11956,7 @@ function swapFor(atk){
     else if(act==='acct-save-profile'){ saveProfileEdit(); }
     else if(act==='acct-save-team'){ saveTeam(); }
     else if(act==='acct-leave-team'){ leaveTeam(); }
+    else if(act==='acct-reset-password'){ sendPasswordReset(); }
     else if(act==='acct-cancel-edit'){ cancelEditProfile(); }
     else if(act==='acct-pick-edit-avatar'){
       syncEditNameFromDom();
