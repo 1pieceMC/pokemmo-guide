@@ -2467,7 +2467,7 @@
     </div>
     <section class="block">
 <div class="sec-head"><h2>GTL Price Checker</h2><span class="tag">Tools</span></div>
-    <p class="sec-sub" style="margin-bottom:6px">Species, IVs, nature, Alpha / shiny and moveset in — a rough listing range out. Not a quote: check completed sales in-game before listing.</p>
+    <p class="sec-sub" style="margin-bottom:6px">Species, IVs, nature, gender, Alpha / shiny and moveset in — a rough listing range out. Not a quote: check completed sales in-game before listing.</p>
     <div class="gen" id="gtlChecker">
       <label class="flabel" for="pc-species">Species</label>
       <input type="text" id="pc-species" placeholder="e.g. Gengar, Ditto, Dragonite…" autocomplete="off" />
@@ -2476,6 +2476,14 @@
       <p style="font-size:.88rem;color:var(--ink2);margin:8px 0 0">Type exactly what's on the Pokémon's summary screen. The 31s set the price — the other numbers are shown in your estimate so the full spread is visible.</p>
       <label class="flabel" for="pc-nature">Nature</label>
       <select id="pc-nature"></select>
+      <label class="flabel" for="pc-gender">Gender</label>
+      <select id="pc-gender">
+        <option value="">Any / not sure — no gender adjustment</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+        <option value="genderless">Genderless</option>
+      </select>
+      <p id="pc-gender-hint" style="font-size:.88rem;color:var(--ink2);margin:8px 0 0">Gender can move the price for breeding stock — pick the Pokémon's real gender. The estimate shows the gender effect as its own line in the price breakdown.</p>
       <label class="flabel">Alpha or shiny?</label>
       <div class="stat-toggles" role="group" aria-label="Special status">
         <button type="button" class="stat-btn" id="pc-alpha" aria-pressed="false">Alpha<small>Has Hidden Ability</small></button>
@@ -2488,7 +2496,7 @@
         <button type="button" class="gen-alt" id="pc-example">Example</button>
       </div>
       <div class="gen-out" id="pc-out" aria-live="polite"></div>
-      <p style="font-size:.88rem;color:var(--ink2);margin:14px 0 0">Rough estimate only — prices move daily. Always check completed sales for the same species in-game before you list.</p>
+      <p style="font-size:.88rem;color:var(--ink2);margin:14px 0 0">Rough estimate only — prices move daily. Always check completed sales for the same species and gender in-game before you list.</p>
     </div>
     <div class="card" style="margin-top:14px">
       <h4>Looking for free Poké Balls instead?</h4>
@@ -3291,6 +3299,108 @@ function makeIVGrid(wrap,prefix){
 }
 makeIVGrid(document.getElementById("bg-ivs-a"),"bg-a-");
 makeIVGrid(document.getElementById("bg-ivs-b"),"bg-b-");
+/* ---- IV entry: clamp 0-31, no auto-advance ----
+   Shared by the Breeding Generator and the GTL Price Checker grids.
+   Any value above 31 is clamped to 31 and anything below 0 to 0,
+   right in the slot it was typed in — nothing is carried into the
+   next slot and no input is lost. Typing never moves focus: the
+   user moves to the next slot themselves with Tab or a click. */
+function clampIV(v){
+  var n=parseInt(v,10);
+  if(isNaN(n)) return "";
+  if(n<0) return "0";
+  if(n>31) return "31";
+  return String(n);
+}
+function wireIVs(list){
+  list=list.filter(Boolean);
+  list.forEach(function(el){
+    el.setAttribute("inputmode","numeric");
+    el.setAttribute("min","0"); el.setAttribute("max","31");
+    el.addEventListener("keydown",function(ev){
+      var k=ev.key;
+      if(k==="-"||k==="+"||k==="."||k==="e"||k==="E"){ ev.preventDefault(); return; }
+    });
+    el.addEventListener("input",function(){
+      if(/^\s*-/.test(el.value)){ el.value="0"; return; }
+      var digits=el.value.replace(/[^0-9]/g,"");
+      if(digits!==el.value) el.value=digits;
+      if(digits==="") return;
+      if(parseInt(digits,10)>31) el.value="31";
+    });
+    el.addEventListener("change",function(){
+      if(el.value==="") return;
+      el.value=clampIV(el.value);
+    });
+  });
+}
+wireIVs(STATS.map(function(st){return document.getElementById("bg-a-"+st.k);})
+  .concat(STATS.map(function(st){return document.getElementById("bg-b-"+st.k);})));
+/* ---- Real gender ratios (Gen 1-5 species) + GTL gender pricing ----
+   kind: normal / male (male-only) / female (female-only) / genderless.
+   f: female percentage for normal species. Anything not listed is the
+   standard 50/50. */
+var GR_GENDERLESS=["Magnemite","Magneton","Magnezone","Voltorb","Electrode","Porygon","Porygon2","Porygon-Z","Staryu","Starmie","Ditto","Articuno","Zapdos","Moltres","Mewtwo","Mew","Unown","Lunatone","Solrock","Baltoy","Claydol","Beldum","Metang","Metagross","Regirock","Regice","Registeel","Rayquaza","Jirachi","Deoxys","Bronzor","Bronzong","Rotom","Manaphy","Phione","Darkrai","Shaymin","Arceus","Shedinja","Klink","Klang","Klinklang","Cryogonal","Golett","Golurk","Keldeo","Meloetta","Genesect","Celebi","Lugia","Ho-Oh","Uxie","Mesprit","Azelf","Dialga","Palkia","Giratina","Victini","Reshiram","Zekrom","Kyurem"];
+var GR_MALE_ONLY=["Nidoran \u2642","Nidorino","Nidoking","Tauros","Tyrogue","Hitmonlee","Hitmonchan","Hitmontop","Volbeat","Mothim","Gallade","Rufflet","Braviary","Throh","Sawk","Latios","Tornadus","Thundurus","Landorus"];
+var GR_FEMALE_ONLY=["Nidoran \u2640","Nidorina","Nidoqueen","Kangaskhan","Happiny","Chansey","Blissey","Smoochum","Jynx","Miltank","Illumise","Wormadam","Vespiquen","Froslass","Petilil","Lilligant","Vullaby","Mandibuzz","Latias","Cresselia"];
+var GR_M875=["Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Charizard","Squirtle","Wartortle","Blastoise","Eevee","Vaporeon","Jolteon","Flareon","Espeon","Umbreon","Leafeon","Glaceon","Sylveon","Omanyte","Omastar","Kabuto","Kabutops","Aerodactyl","Snorlax","Munchlax","Chikorita","Bayleef","Meganium","Cyndaquil","Quilava","Typhlosion","Totodile","Croconaw","Feraligatr","Togepi","Togetic","Togekiss","Treecko","Grovyle","Sceptile","Torchic","Combusken","Blaziken","Mudkip","Marshtomp","Swampert","Relicanth","Lileep","Cradily","Anorith","Armaldo","Cranidos","Rampardos","Shieldon","Bastiodon","Combee","Turtwig","Grotle","Torterra","Chimchar","Monferno","Infernape","Piplup","Prinplup","Empoleon","Snivy","Servine","Serperior","Tepig","Pignite","Emboar","Oshawott","Dewott","Samurott","Tirtouga","Carracosta","Archen","Archeops","Zorua","Zoroark","Pansage","Simisage","Pansear","Simisear","Panpour","Simipour"];
+var GR_M75=["Abra","Kadabra","Alakazam","Machop","Machoke","Machamp","Growlithe","Arcanine","Elekid","Electabuzz","Electivire","Magby","Magmar","Magmortar","Makuhita","Hariyama","Timburr","Gurdurr","Conkeldurr"];
+var GR_F75=["Cleffa","Clefairy","Clefable","Igglybuff","Jigglypuff","Wigglytuff","Vulpix","Ninetales","Azurill","Skitty","Delcatty","Luvdisc","Glameow","Purugly","Minccino","Cinccino","Gothita","Gothorita","Gothitelle"];
+var GR_MAP={};
+function grReg(name,info){ GR_MAP[name.toLowerCase()]=info; GR_MAP[name.toLowerCase().replace(/\s+/g,"")]=info; }
+GR_GENDERLESS.forEach(function(n){grReg(n,{kind:"genderless",f:null,label:"Genderless"});});
+GR_MALE_ONLY.forEach(function(n){grReg(n,{kind:"male",f:0,label:"Male only"});});
+GR_FEMALE_ONLY.forEach(function(n){grReg(n,{kind:"female",f:100,label:"Female only"});});
+GR_M875.forEach(function(n){grReg(n,{kind:"normal",f:12.5,label:"87.5% male / 12.5% female"});});
+GR_M75.forEach(function(n){grReg(n,{kind:"normal",f:25,label:"75% male / 25% female"});});
+GR_F75.forEach(function(n){grReg(n,{kind:"normal",f:75,label:"25% male / 75% female"});});
+function genderInfoFor(name){
+  var key=String(name||"").trim().toLowerCase();
+  if(!key) return {kind:"normal",f:50,label:"50% male / 50% female"};
+  if(key.indexOf("rotom")===0) return {kind:"genderless",f:null,label:"Genderless"};
+  return GR_MAP[key]||GR_MAP[key.replace(/\s+/g,"")]||{kind:"normal",f:50,label:"50% male / 50% female"};
+}
+function eggGroupsFor(name){
+  var E=window.__EGG; if(!E||!name) return "";
+  if(E[name]) return E[name];
+  var lk=String(name).trim().toLowerCase();
+  for(var k in E){ if(k.toLowerCase()===lk) return E[k]; }
+  return "";
+}
+function genderAdjustment(species,gender,n31,shiny){
+  var info=genderInfoFor(species);
+  var breeder=n31<=3;
+  var pct=0,reason="",note="";
+  var eggStr=eggGroupsFor(species);
+  var groups=eggStr?eggStr.split(" / "):[];
+  var wide=groups.indexOf("Field")>=0||groups.length>=2;
+  var eggTxt=eggStr?("its egg group ("+eggStr+")"):"its egg group";
+  if(!gender){
+    reason="No gender picked \u2014 no gender adjustment. Pick Male, Female or Genderless above to price the gender effect in.";
+  } else if(gender==="genderless"){
+    if(info.kind==="genderless"){ reason=species+" is genderless, so there is no male/female price split."; note="Genderless Pok\u00e9mon breed with Ditto, so buyers pay for IVs, nature and species \u2014 not gender."; }
+    else reason=species+" isn\u2019t genderless ("+info.label+") \u2014 no adjustment applied. Pick its real gender above.";
+  } else if(gender==="female"){
+    if(info.kind==="genderless"){ reason=species+" is genderless \u2014 there is no female version, so no adjustment."; }
+    else if(info.kind==="male"){ reason=species+" is male-only \u2014 a female doesn\u2019t exist, so no adjustment. Check the species or the gender."; }
+    else if(info.kind==="female"){ reason=species+" is female-only \u2014 gender is fixed for this species, so the price is driven by species, IVs and nature."; }
+    else if(info.f===12.5){ pct=breeder?30:10; reason="Female "+species+" are rare \u2014 this species is 87.5% male \u2014 and the baby is always the female\u2019s species, so females are the breeding bottleneck."; note="Picking a female at the Daycare for an 87.5% male species costs $21,000, vs $5,000 for a 50/50 species \u2014 that scarcity is priced in. Females also pass their Hidden Ability about 60% of the time; a male can only pass it when bred with Ditto."; }
+    else if(info.f===25){ pct=breeder?15:5; reason="Females are the less common gender for "+species+" (75% male), and the baby follows the female\u2019s species, so breeding females carry a premium."; note="Females pass their Hidden Ability about 60% of the time; a male can only pass it when bred with Ditto."; }
+    else if(info.f===50){ pct=breeder?5:0; reason=breeder?("The baby is always the female\u2019s species, so a breeding female of a wanted species carries a small premium even at a 50/50 ratio."):("50/50 species and a finished Pok\u00e9mon \u2014 gender adds nothing here."); note="Females pass their Hidden Ability about 60% of the time; a male can only pass it when bred with Ditto."; }
+    else if(info.f===75){ pct=0; reason="Females are the common gender for "+species+" (75% female), so there\u2019s no scarcity premium."; note="Females still pass their Hidden Ability about 60% of the time; a male can only pass it when bred with Ditto."; }
+  } else if(gender==="male"){
+    if(info.kind==="genderless"){ reason=species+" is genderless \u2014 there is no male version, so no adjustment."; }
+    else if(info.kind==="female"){ reason=species+" is female-only \u2014 a male doesn\u2019t exist, so no adjustment. Check the species or the gender."; }
+    else if(info.kind==="male"){ reason=species+" is male-only \u2014 gender is fixed for this species, so the price is driven by species, IVs and nature."; }
+    else if(wide&&info.f!==12.5){ pct=breeder?15:5; reason="A good male breeds into anything in "+eggTxt+" \u2014 males in wide egg groups are versatile breeder stock."; note="A male only passes its Hidden Ability when bred with Ditto; a female passes hers about 60% of the time."; }
+    else if(wide&&info.f===12.5){ pct=breeder?5:0; reason="Males can breed across "+eggTxt+", but males of this 87.5% male species are plentiful, so the premium is small."; note="A male only passes its Hidden Ability when bred with Ditto; a female passes hers about 60% of the time."; }
+    else { pct=breeder?5:0; reason="Males are the usual breeder stock \u2014 one good male can pass its IVs and nature into "+eggTxt+"."; note="A male only passes its Hidden Ability when bred with Ditto; a female passes hers about 60% of the time."; }
+  }
+  if(shiny&&pct>0){ pct=Math.round(pct/2); reason+=" Shiny prices are mostly about the species, so the gender premium is halved here."; }
+  if(n31>=4){ note=(note?note+" ":"")+"For a finished competitive Pok\u00e9mon like this, gender matters much less \u2014 IVs, nature, ability and species drive the price \u2014 except for gender-specific species."; }
+  return {pct:pct,reason:reason,note:note,info:info};
+}
+
 function readParent(prefix){
   var vals={};
   STATS.forEach(function(st){
@@ -3424,8 +3534,28 @@ if(bgClear)bgClear.addEventListener("click",function(){
 /* ================= GTL PRICE CHECKER (simple) ================= */
 var pcNature=document.getElementById("pc-nature");
 fillNature(pcNature,"Any / neutral nature","");
+var pcGender=document.getElementById("pc-gender");
+var pcGenderHint=document.getElementById("pc-gender-hint");
+function updatePcGenderHint(){
+  var spEl=document.getElementById("pc-species");
+  var sp=(spEl&&spEl.value||"").trim();
+  var info=genderInfoFor(sp);
+  if(pcGender){
+    if(info.kind==="genderless") pcGender.value="genderless";
+    else if(info.kind==="male") pcGender.value="male";
+    else if(info.kind==="female") pcGender.value="female";
+  }
+  if(!pcGenderHint) return;
+  if(!sp) pcGenderHint.textContent="Gender can move the price for breeding stock \u2014 pick the Pok\u00e9mon\u2019s real gender. The estimate shows the gender effect as its own line in the price breakdown.";
+  else if(info.kind==="genderless") pcGenderHint.textContent=sp+" is genderless \u2014 it breeds with Ditto, and gender doesn\u2019t change its price.";
+  else if(info.kind==="male") pcGenderHint.textContent=sp+" is male-only \u2014 a gender-specific species, so its gender is fixed.";
+  else if(info.kind==="female") pcGenderHint.textContent=sp+" is female-only \u2014 a gender-specific species, so its gender is fixed.";
+  else pcGenderHint.textContent=sp+": "+info.label+". Females set the baby\u2019s species; males breed across their egg group.";
+}
+(function(){var spEl=document.getElementById("pc-species");if(spEl)spEl.addEventListener("input",updatePcGenderHint);})();
 var pcIvsWrap=document.getElementById("pc-ivs");
 (function(){if(!pcIvsWrap)return;STATS.forEach(function(st){var d=document.createElement("div");d.className="iv";d.innerHTML='<label for="pc-iv-'+st.k+'">'+esc(st.s)+' IV</label><input type="number" id="pc-iv-'+st.k+'" min="0" max="31" placeholder="0" />';pcIvsWrap.appendChild(d);});})();
+wireIVs(STATS.map(function(st){return document.getElementById("pc-iv-"+st.k);}));
 function readPCIVs(){var vals={};STATS.forEach(function(st){var el=document.getElementById("pc-iv-"+st.k);var v=el&&el.value!==""?parseInt(el.value,10):0;if(isNaN(v))v=0;vals[st.k]=Math.max(0,Math.min(31,v));});return vals;}
 function toggleBtn(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");});return b;}
 var pcShiny=toggleBtn("pc-shiny"),pcAlpha=toggleBtn("pc-alpha");
@@ -3436,6 +3566,7 @@ function estimatePrice(){
   var species=(document.getElementById("pc-species").value||"").trim()||"This Pokémon";
   var pcVals=readPCIVs();var ivs=STATS.filter(function(st){return pcVals[st.k]===31;}).map(function(st){return st.k;});var n=ivs.length;var spread=STATS.map(function(st){return st.s+" "+pcVals[st.k];}).join(" · ");
   var nature=pcNature.value;
+  var gender=pcGender?pcGender.value:"";
   var shiny=pressed(pcShiny),alpha=pressed(pcAlpha);
   var movesRaw=(document.getElementById("pc-moves").value||"").trim();
   var moves=movesRaw?movesRaw.split(",").map(function(x){return x.trim();}).filter(Boolean):[];
@@ -3461,13 +3592,21 @@ function estimatePrice(){
     if(alpha){ low=Math.round(low*1.5); high=Math.round(high*2); why+=" Alpha: roughly 1.5–2× on top (it always has its Hidden Ability and 2 guaranteed 31s). Common Alphas are the exception — those flood the GTL cheap."; }
   }
   if(moves.length>=3){ low=Math.round(low*1.1); high=Math.round(high*1.2); }
+  var baseLow=low, baseHigh=high;
+  var gAdj=genderAdjustment(species,gender,n,shiny);
+  if(gAdj.pct>0){ low=low*(1+gAdj.pct/100); high=high*(1+gAdj.pct/100); }
   low=roundNice(low); high=roundNice(Math.max(high,low));
   var listAt=roundNice(low*0.97);
+  var baseLowR=roundNice(baseLow), baseHighR=roundNice(Math.max(baseHigh,baseLow));
+  var adjLowD=low-baseLowR, adjHighD=high-baseHighR;
+  var genderLabel=gender==="female"?"Female":gender==="male"?"Male":gender==="genderless"?"Genderless":"Not picked";
+  var breakdownHtml='<p style="font-size:.94rem"><b>Price breakdown:</b> Base price (IVs, nature, Alpha / shiny, moves): '+fmt(baseLowR)+' \u2013 '+fmt(baseHighR)+' \u00b7 <b>Gender ('+genderLabel+'): '+(gAdj.pct>0?('+'+gAdj.pct+'% (+'+fmt(adjLowD)+' to +'+fmt(adjHighD)+')'):'no change')+'</b> \u2014 '+esc(gAdj.reason)+'</p>'+(gAdj.note?'<p style="font-size:.94rem"><b>Gender note:</b> '+esc(gAdj.note)+'</p>':"");
   var moveNote = moves.length ? "<p style='font-size:.94rem'><b>Moveset:</b> "+esc(moves.join(", "))+(moves.length>=3?" — a full, useful moveset helps it sell faster and supports the top of the range (+10–20% already included).":" — listed for the buyer; a full set of 4 useful moves helps it sell faster.")+"</p>" : "<p style='font-size:.94rem'><b>Moveset:</b> none entered — priced on IVs / nature / status only.</p>";
   var html='<h4 class="subh" style="font-size:1.15rem">Estimate: '+esc(species)+' — '+fmt(low)+' – '+fmt(high)+'</h4>'
     +'<div class="verdict"><div class="price"><b>'+fmt(low)+' – '+fmt(high)+'</b><span>rough GTL range</span></div><div class="price"><b>'+fmt(listAt)+'</b><span>suggested first listing</span></div></div>'
     +'<p style="font-size:.94rem">'+esc(why)+'</p>'
-    +'<p style="font-size:.94rem"><b>Inputs:</b> '+n+'×31'+(ivs.length?" ("+esc(names(ivs))+")":"")+' · IVs: '+esc(spread)+' · Nature: '+esc(nature||"any / neutral")+(shiny?" · SHINY":"")+(alpha?" · ALPHA":"")+'</p>'
+    + breakdownHtml
+    +'<p style="font-size:.94rem"><b>Inputs:</b> '+n+'×31'+(ivs.length?" ("+esc(names(ivs))+")":"")+' · IVs: '+esc(spread)+' · Nature: '+esc(nature||"any / neutral")+' · Gender: '+esc(genderLabel)+' ('+esc(gAdj.info.label)+')'+(shiny?" · SHINY":"")+(alpha?" · ALPHA":"")+'</p>'
     + moveNote
     +'<div class="note" style="margin-top:10px"><b>Before you list:</b> check completed sales in-game for this exact species — if the live market disagrees with this range, the live market wins.</div>';
   out.innerHTML=html;
@@ -3478,6 +3617,7 @@ if(pcEx)pcEx.addEventListener("click",function(){
   document.getElementById("pc-species").value="Gengar";
   (function(){var ex={hp:31,atk:7,def:31,spa:31,spd:31,spe:31};STATS.forEach(function(st){var el=document.getElementById("pc-iv-"+st.k);if(el)el.value=ex[st.k];});})();
   pcNature.value="Timid";
+  if(pcGender)pcGender.value="female";
   document.getElementById("pc-moves").value="Shadow Ball, Sludge Bomb, Focus Blast, Thunderbolt";
   if(pcShiny)pcShiny.setAttribute("aria-pressed","false");if(pcAlpha)pcAlpha.setAttribute("aria-pressed","false");
   estimatePrice();
@@ -8959,6 +9099,7 @@ function swapFor(atk){
         return '<span class="type-badge" style="background:'+c+';color:'+(dark?'#23232a':'#fff')+'">'+esc(t)+'</span>';
       }).join('');
     }
+    window.__EGG=EGG;
     function eggBadges(name){
       var g=EGG[name]; if(!g) return '';
       return '<div class="egg-badges" aria-label="Egg groups">'+g.split(' / ').map(function(x){return '<span class="egg-badge">'+esc(x)+'</span>';}).join('')+'</div>';
@@ -10009,13 +10150,13 @@ function swapFor(atk){
       window.__pushRoute('/account/'+encodeURIComponent(ownName),false);
       window.__showView('view-account',true);
     }else if(window.__navigateView) window.__navigateView('view-account');
-    else window.location.href='/account';
+    else window.location.assign('/account');
   });
   if(membersBtn) membersBtn.addEventListener('click',function(){
     menu.hidden=true;
     btn.setAttribute('aria-expanded','false');
     if(window.__navigateView) window.__navigateView('view-members');
-    else window.location.href='/members';
+    else window.location.assign('/members');
   });
   signOutBtn.addEventListener('click',function(){
     if(!client) return;
