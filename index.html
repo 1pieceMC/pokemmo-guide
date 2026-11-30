@@ -11369,10 +11369,12 @@ function swapFor(atk){
     }
     h+='</div>';
     if(isOwn) h+='<div class="ot-warn" style="margin-bottom:14px"><b>Important &mdash; your username must match your OT name.</b> Your site username must be exactly your in-game OT name (the OT shown on a Pok&eacute;mon Summary screen in PokeMMO), letter for letter. Shiny proof reads that OT name and checks it against your username here. If the two do not match exactly, shiny proof will NOT work and you will not be able to log any shinies. If your username is wrong, fix it with Edit Profile above &mdash; you can change it once a month.</div>';
-    /* Password section (own profile only): sends a Supabase Auth reset
-       email to the account's own email — see sendPasswordReset(). The
+    /* Password section (own profile, edit mode ONLY): sends a Supabase
+       Auth reset email to the account's own email — see
+       sendPasswordReset(). It is hidden in normal profile view and only
+       appears while the user is editing their profile (isEditing). The
        current password is never shown or stored anywhere on this page. */
-    if(isOwn&&me&&me.email){
+    if(isEditing&&me&&me.email){
       h+='<div class="card acct-sec"><h3>Password</h3><p class="sec-sub">Reset or change your password by email. We\u2019ll send a password reset link to <b>'+esc(me.email)+'</b> \u2014 open it to set a new password. Use a different password here from your PokeMMO password.</p><div class="acct-form" style="align-items:center"><button type="button" class="gen-go" data-act="acct-reset-password"'+(state.pwSending?' disabled':'')+'>'+(state.pwSending?'Sending\u2026':'Reset password')+'</button></div>';
       if(state.pwMsg) h+='<p class="acct-msg'+(state.pwKind==='err'?' is-err':' is-ok')+'">'+esc(state.pwMsg)+'</p>';
       h+='</div>';
