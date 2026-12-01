@@ -5,7 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='4' width='52' height='56' rx='8' fill='%23d3382c'/%3E%3Crect x='6' y='4' width='13' height='56' rx='6' fill='%239e241b'/%3E%3Crect x='25' y='13' width='26' height='21' rx='3' fill='%23bfe8f5'/%3E%3Crect x='28' y='17' width='20' height='3' fill='%237ec8dd'/%3E%3Crect x='28' y='23' width='14' height='3' fill='%237ec8dd'/%3E%3Ccircle cx='40' cy='46' r='5.5' fill='%23ffffff'/%3E%3Ccircle cx='29' cy='46' r='3' fill='%23ffd23e'/%3E%3C/svg%3E" />
-<title>suwoo's PokeMMO Guide &amp; Tool</title>
+<title>suwoo's PokeMMO Guide &amp; Tool — Beginner-friendly PokeMMO guide, tools, Pokedex and GTL prices</title>
+<meta name="description" id="meta-description" content="A beginner-friendly PokeMMO guide written in plain language, with step-by-step walkthroughs for all five regions plus free tools: a full Pokedex, GTL price checker, breeding generator, team optimizer, EV training spots, item finder and cosmetics list." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" id="meta-canonical" href="https://pokemmo-guide.netlify.app/" />
+<meta property="og:title" id="meta-og-title" content="suwoo's PokeMMO Guide &amp; Tool — Beginner-friendly PokeMMO guide, tools, Pokedex and GTL prices" />
+<meta property="og:description" id="meta-og-description" content="A beginner-friendly PokeMMO guide written in plain language, with step-by-step walkthroughs for all five regions plus free tools: a full Pokedex, GTL price checker, breeding generator, team optimizer, EV training spots, item finder and cosmetics list." />
+<meta property="og:type" content="website" />
+<meta property="og:url" id="meta-og-url" content="https://pokemmo-guide.netlify.app/" />
+<meta property="og:site_name" content="suwoo's PokeMMO Guide &amp; Tool" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" id="meta-twitter-title" content="suwoo's PokeMMO Guide &amp; Tool — Beginner-friendly PokeMMO guide, tools, Pokedex and GTL prices" />
+<meta name="twitter:description" id="meta-twitter-description" content="A beginner-friendly PokeMMO guide written in plain language, with step-by-step walkthroughs for all five regions plus free tools: a full Pokedex, GTL price checker, breeding generator, team optimizer, EV training spots, item finder and cosmetics list." />
+<meta name="twitter:url" id="meta-twitter-url" content="https://pokemmo-guide.netlify.app/" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "suwoo's PokeMMO Guide & Tool",
+  "url": "https://pokemmo-guide.netlify.app/",
+  "description": "A beginner-friendly PokeMMO guide written in plain language, with step-by-step walkthroughs for all five regions plus free tools: a full Pokedex, GTL price checker, breeding generator, team optimizer, EV training spots, item finder and cosmetics list.",
+  "inLanguage": "en"
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -3642,7 +3664,46 @@ if(pcEx)pcEx.addEventListener("click",function(){
     var VIEW_ROUTE = {}; Object.keys(ROUTES).forEach(function(k){ VIEW_ROUTE[ROUTES[k]] = k; });
     var TOOL_PAGES = {'view-tools':true,'view-ev-tool':true,'view-breeding-tool':true,'view-gtl-tool':true,'view-item-finder':true,'view-team-tool':true,'view-cosmetics-tool':true,'view-pokedex-tool':true};
     var SECTIONS = {'traps':1,'updates':1,'regions':1,'systems':1,'breeding':1,'money':1,'postgame':1};
-    var TITLES = {'view-guide':'suwoo’s PokeMMO Guide & Tool','view-tools':'Tools — suwoo’s PokeMMO Guide & Tool','view-ev-tool':'EV Training — suwoo’s PokeMMO Guide & Tool','view-breeding-tool':'Breeding Generator — suwoo’s PokeMMO Guide & Tool','view-gtl-tool':'GTL Price Checker — suwoo’s PokeMMO Guide & Tool','view-item-finder':'Item Finder Map — suwoo’s PokeMMO Guide & Tool','view-team-tool':'Team Optimizer — suwoo’s PokeMMO Guide & Tool','view-cosmetics-tool':'Cosmetics — suwoo’s PokeMMO Guide & Tool','view-pokedex-tool':'Pokédex — suwoo’s PokeMMO Guide & Tool','view-events':'Events — suwoo’s PokeMMO Guide & Tool','view-changelogs':'Changelogs — suwoo’s PokeMMO Guide & Tool','view-account':'Account — suwoo’s PokeMMO Guide & Tool','view-members':'Members — suwoo’s PokeMMO Guide & Tool','view-teams':'Teams — suwoo’s PokeMMO Guide & Tool','view-arcade':'Ball Drop Arcade — suwoo’s PokeMMO Guide & Tool','view-about':'About Me & The Journey — suwoo’s PokeMMO Guide & Tool','view-404':'Page not found — suwoo’s PokeMMO Guide & Tool'};
+    var SITE_ORIGIN = 'https://pokemmo-guide.netlify.app';
+    var TITLES = {'view-guide':"suwoo's PokeMMO Guide & Tool — Beginner-friendly PokeMMO guide, tools, Pokedex and GTL prices",'view-tools':"Tools — suwoo's PokeMMO Guide & Tool",'view-ev-tool':"EV Training — suwoo's PokeMMO Guide & Tool",'view-breeding-tool':"Breeding Generator — suwoo's PokeMMO Guide & Tool",'view-gtl-tool':"GTL Price Checker — suwoo's PokeMMO Guide & Tool",'view-item-finder':"Item Finder Map — suwoo's PokeMMO Guide & Tool",'view-team-tool':"Team Optimizer — suwoo's PokeMMO Guide & Tool",'view-cosmetics-tool':"Cosmetics — suwoo's PokeMMO Guide & Tool",'view-pokedex-tool':"Pokédex — suwoo's PokeMMO Guide & Tool",'view-events':"Events — suwoo's PokeMMO Guide & Tool",'view-changelogs':"Changelogs — suwoo's PokeMMO Guide & Tool",'view-account':"Account — suwoo's PokeMMO Guide & Tool",'view-members':"Members — suwoo's PokeMMO Guide & Tool",'view-teams':"Teams — suwoo's PokeMMO Guide & Tool",'view-arcade':"Ball Drop Arcade — suwoo's PokeMMO Guide & Tool",'view-about':"About — suwoo's PokeMMO Guide & Tool",'view-404':"Page not found — suwoo's PokeMMO Guide & Tool"};
+    /* One plain-language description per page, kept in step with TITLES:
+       show() writes these into the meta description (and the Open Graph /
+       Twitter tags) on every navigation, so each route presents itself to
+       search engines as its own page instead of a duplicate of the home page. */
+    var DESCRIPTIONS = {
+      'view-guide': 'A beginner-friendly PokeMMO guide written in plain language, with step-by-step walkthroughs for all five regions plus free tools: a full Pokedex, GTL price checker, breeding generator, team optimizer, EV training spots, item finder and cosmetics list.',
+      'view-tools': 'All the free PokeMMO tools in one place: breeding generator, GTL price checker, team optimizer, EV training spots, Pokedex, item finder and cosmetics — each one explained in plain language for beginners.',
+      'view-ev-tool': 'Find the best EV training spots in PokeMMO for HP, Attack, Defense, Special Attack, Special Defense and Speed, with horde locations and levels for every region.',
+      'view-breeding-tool': 'Plan PokeMMO breeding step by step: choose the IVs and nature you want, see the full breeding tree, which braces to buy, and what the finished Pokemon will cost to breed.',
+      'view-gtl-tool': 'Estimate what a Pokemon is worth on the PokeMMO GTL (Global Trade Link) from its species, IVs, nature, gender and shiny or alpha status, with a clear breakdown of what changes the price.',
+      'view-item-finder': 'Find items in PokeMMO by picking a category first — TMs, held items, healing items and more — then see them pinned on the map with a matching list of exact locations below.',
+      'view-team-tool': 'Build and check a PokeMMO team: look up the best build and moveset for a single Pokemon, or optimize a full team of six with type coverage checks and swap suggestions.',
+      'view-cosmetics-tool': 'Browse the full list of PokeMMO cosmetics — hats, hair, tops, backpacks and more — with a filter for each slot and where or how to get every piece.',
+      'view-pokedex-tool': 'Search the full PokeMMO Pokedex for all 649 Pokemon: types, abilities, egg groups, full evolution chains and where to catch each species, with real Gen 5 sprites.',
+      'view-teams': "Browse PokeMMO teams on suwoo's PokeMMO Guide & Tool — see team tags and names, who is in each team, and how the teams rank by member shinies.",
+      'view-events': 'The PokeMMO events calendar on suwoo\'s PokeMMO Guide & Tool: current and upcoming in-game events, season changes and scheduled checks, so you never miss limited-time rewards.',
+      'view-changelogs': "Changelogs for suwoo's PokeMMO Guide & Tool: every update to the guide, tools, Pokedex and events calendar, newest first.",
+      'view-about': "About suwoo and the journey behind this beginner-friendly PokeMMO guide — why it was made, what is inside it, and how to support it.",
+      'view-arcade': "Play the Ball Drop Arcade on suwoo's PokeMMO Guide & Tool: drop spinning Poke Balls and Gen 5 item sprites through the pegs and chase a high score.",
+      'view-account': "Your account on suwoo's PokeMMO Guide & Tool: your profile, Pokedex progress, favourite Pokemon, saved teams and follows.",
+      'view-members': "Browse member profiles on suwoo's PokeMMO Guide & Tool and see their Pokedex progress, badges and teams.",
+      'view-404': "That page does not exist on suwoo's PokeMMO Guide & Tool. Head back to the guide, the tools, the Pokedex or the events calendar instead."
+    };
+    function setMeta(sel, attr, val){ var el = document.querySelector(sel); if(el && val) el.setAttribute(attr, val); }
+    function setSeo(id){
+      var t = TITLES[id]; if(t) document.title = t;
+      var d = DESCRIPTIONS[id]; if(!d) return;
+      var route = VIEW_ROUTE[id];
+      var url = SITE_ORIGIN + ((id === 'view-guide' || !route) ? '/' : route);
+      setMeta('meta[name="description"]', 'content', d);
+      setMeta('link[rel="canonical"]', 'href', url);
+      setMeta('meta[property="og:title"]', 'content', t || document.title);
+      setMeta('meta[property="og:description"]', 'content', d);
+      setMeta('meta[property="og:url"]', 'content', url);
+      setMeta('meta[name="twitter:title"]', 'content', t || document.title);
+      setMeta('meta[name="twitter:description"]', 'content', d);
+      setMeta('meta[name="twitter:url"]', 'content', url);
+    }
     function isToolPage(id){ return !!TOOL_PAGES[id]; }
     function tabFor(id){ return isToolPage(id) ? 'view-tools' : id; }
     function navFor(id){ if(id==='view-guide') return 'guide'; if(isToolPage(id)) return 'tools'; if(id==='view-events') return 'events'; if(id==='view-changelogs') return 'changelogs'; if(id==='view-teams') return 'teams'; return ''; }
@@ -3716,7 +3777,7 @@ if(pcEx)pcEx.addEventListener("click",function(){
         if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
       });
       if(wrapEl) wrapEl.classList.toggle('on-tool-page', id !== 'view-guide');
-      if(TITLES[id]) document.title = TITLES[id];
+      setSeo(id);
       if(id === 'view-account' && window.__renderAccount) window.__renderAccount();
       if(id === 'view-members' && window.__renderMembers) window.__renderMembers();
       if(id === 'view-teams' && window.__renderTeams) window.__renderTeams();

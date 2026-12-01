@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /arcade
+Disallow: /account
+
+Sitemap: https://pokemmo-guide.netlify.app/sitemap.xml

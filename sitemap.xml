@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://pokemmo-guide.netlify.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/guide</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/tools</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/ev-training</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/breeding</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/gtl-checker</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/team-optimizer</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/cosmetics</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/pokedex</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/item-finder</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/teams</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/events</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/changelogs</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://pokemmo-guide.netlify.app/members</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+</urlset>
